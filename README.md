@@ -4,7 +4,6 @@
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
 This draft implements the Phase 0 safeguards and Phase 1 engineering core recommended by the skills landscape review.
-It is not a wholesale fork of Superpowers, gstack, David Ondrej's skills, or Matt Pocock's skills.
 
 ## Design rules
 
@@ -153,3 +152,7 @@ The following owners are intentionally absent from this first draft:
 - Specialist packs: opt-in iOS QA and repair, PDF inspection and creation, diagram generation, and motion design.
 
 Merge, release, deploy, and canary workflows also remain separate, explicitly authorized operations rather than hidden extensions of `ship`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Upstream-derived material retains its original copyright and license notices; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [sources.yaml](sources.yaml).
