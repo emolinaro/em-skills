@@ -42,7 +42,8 @@ The installer deliberately uses each agent's own root so ownership and removal r
 
 ## Install
 
-Requires Ruby 2.6 or newer and a filesystem supporting symlinks. Keep this checkout at a stable path while installed.
+Requires git and Bash 3.2 or newer, including stock macOS Bash, on a filesystem supporting symlinks. Keep this checkout at a stable path while installed.
+Ruby, npm, and other language runtimes are not required to install or use the skills.
 No arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`.
 An unknown or empty selection prints usage and fails before writing.
 
@@ -67,9 +68,10 @@ Reinstallation leaves correct links untouched. Install preflights every selected
 `--check` writes nothing, reports every missing or foreign skill with its agent name, and fails on drift.
 `--uninstall` removes only symlinks resolving inside this checkout's `skills/`, including stale links whose final source directory was removed; it reports unrelated entries left alone.
 Empty skill roots and unrelated config files stay intact. Symlinked config-root components are refused so they cannot redirect writes or removals into another tree.
+Config roots nested beneath a skill link planned by the same install are also refused before writing.
 Environment overrides must be absolute paths (a leading `~/` is expanded); no config file is edited.
 
-## Portability and validation
+## Portability and developer validation
 
 The repository's portable frontmatter profile allows **only `name` and `description`**, both required strings from the [Agent Skills specification](https://agentskills.io/specification).
 This is the discovery core used by all four agents, not the union of everything a particular parser tolerates.
@@ -82,6 +84,10 @@ Agents may ignore fields they do not implement; this repository never depends on
 Lint scans installed content under `skills/`, including descriptions, references, and helpers, for harness names, agent config paths, native tool identifiers, and router/bootstrap dependencies.
 Ordinary English verbs such as read and write (including sentence-initial Read and Write) remain valid; references to named tools do not.
 Skill instructions must work when discovered and loaded directly on any supported agent.
+
+The developer tools `scripts/lint-skills`, `scripts/test-discovery`, and the tooling test harness require Ruby 2.6 or newer.
+This is a development-only dependency, separate from installing and using the skills.
+Native discovery checks additionally use any installed agent binaries, as described below.
 
 Run the local gates:
 
