@@ -4,7 +4,6 @@
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
 This draft implements the Phase 0 safeguards and Phase 1 engineering core recommended by the skills landscape review.
-It is not a wholesale fork of Superpowers, gstack, David Ondrej's skills, or Matt Pocock's skills.
 
 ## Design rules
 
@@ -37,7 +36,7 @@ Paths are relative to HOME or the project unless an environment override is set.
 | Codex (`codex`) | `~/.codex/skills` or `$CODEX_HOME/skills` | `.agents/skills` from the working directory through repository ancestors | User, Codex home | Also reads `~/.agents/skills`. Native prompt rendering verified both chosen user and project roots. Other spec metadata is not a portable behavior control. |
 | Claude Code (`claude-code`; binary `claude`) | `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills` | `.claude/skills` | User, Claude config root | Same directory layout. Has additional invocation/tool/model frontmatter that this repository forbids. Offline check verifies layout plus loader visibility from `claude --debug-file` skill-loading lines. |
 
-See [the versioned discovery evidence](docs/agent-discovery.md) for exact installed commands, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification.
+See [the dated discovery evidence](docs/agent-discovery.md) for commands that resolve installed paths at read time, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification. Re-verify this evidence after an agent upgrade; agent release numbers are not pinned in these docs.
 Shared compatibility roots mean narrowing installation does not guarantee that only the selected agent can discover a skill.
 The installer deliberately uses each agent's own root so ownership and removal remain explicit.
 
@@ -153,3 +152,7 @@ The following owners are intentionally absent from this first draft:
 - Specialist packs: opt-in iOS QA and repair, PDF inspection and creation, diagram generation, and motion design.
 
 Merge, release, deploy, and canary workflows also remain separate, explicitly authorized operations rather than hidden extensions of `ship`.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Upstream-derived material retains its original copyright and license notices; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and [sources.yaml](sources.yaml).
