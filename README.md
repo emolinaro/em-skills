@@ -35,7 +35,7 @@ Paths are relative to HOME or the project unless an environment override is set.
 | pi (`pi`) | `~/.pi/agent/skills` or `$PI_CODING_AGENT_DIR/skills` | `.pi/skills`; `.agents/skills` in the project and ancestors | User, native pi root | Also reads `~/.agents/skills`. Project discovery requires trust. Unknown frontmatter is ignored. |
 | OpenCode (`opencode`) | `~/.config/opencode/skills` or `$XDG_CONFIG_HOME/opencode/skills` | `.opencode/skills`; compatible `.agents/skills` and `.claude/skills` | User, native OpenCode root | Also reads shared user `.agents/skills` and `.claude/skills`. Unknown keys are ignored; metadata does not control invocation. |
 | Codex (`codex`) | `~/.codex/skills` or `$CODEX_HOME/skills` | `.agents/skills` from the working directory through repository ancestors | User, Codex home | Also reads `~/.agents/skills`. Native prompt rendering verified both chosen user and project roots. Other spec metadata is not a portable behavior control. |
-| Claude Code (`claude-code`; binary `claude`) | `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills` | `.claude/skills` | User, Claude config root | Same directory layout. Has additional invocation/tool/model frontmatter that this repository forbids. Offline check verifies layout; its loader is not executed. |
+| Claude Code (`claude-code`; binary `claude`) | `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills` | `.claude/skills` | User, Claude config root | Same directory layout. Has additional invocation/tool/model frontmatter that this repository forbids. Offline check verifies layout plus loader visibility from `claude --debug-file` skill-loading lines. |
 
 See [the versioned discovery evidence](docs/agent-discovery.md) for exact installed commands, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification.
 Shared compatibility roots mean narrowing installation does not guarantee that only the selected agent can discover a skill.
@@ -93,9 +93,9 @@ bash tests/tooling.test.sh
 ```
 
 By default, `scripts/test-discovery` creates and removes its own temporary HOME, installs all four agents there, reports user and project roots, and verifies every link.
-On macOS it also runs the installed pi bundled loader, OpenCode's offline listing, and Codex's rendered skill catalog in an OS sandbox that denies network access and writes outside the temporary tree, with credentials and inherited config overrides absent.
-Claude Code has no suitable non-interactive listing in the inspected CLI help, so its result explicitly says directory-layout verification only.
-Unavailable binaries, missing pi bundled modules, or absence of the OS sandbox produce an explicit layout-only result, never a claim of native loading.
+On macOS it also runs the installed pi bundled loader, OpenCode's offline listing, Codex's rendered skill catalog, and Claude Code's `--debug-file` skill-loading report in an OS sandbox that denies network access and writes outside the temporary tree, with credentials and inherited config overrides absent.
+Claude Code runs without credentials and exits over missing authentication; the check reads its skill-loading debug lines instead and reports loader visibility only when the installed version writes parseable lines.
+Unavailable binaries, missing pi bundled modules, an unparseable Claude Code debug log, or absence of the OS sandbox produce an explicit not-verified or layout-only result, never a claim of native loading.
 A native loader that runs but misses a skill fails the check. No model prompts or paid calls are made.
 
 ```sh

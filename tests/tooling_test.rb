@@ -210,5 +210,65 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   invoke(scratch, blocked_home, success: false)
   assert(snapshot(blocked_home) == before, "late-agent collision caused a partial all-agent install")
 
+  # Claude Code loader visibility. sandbox-exec cannot apply a second,
+  # different profile inside itself, so probing runs directly here; each probe
+  # sandboxes its own agent process against the fixture tree in scratch.
+  load ROOT.join("scripts/test-discovery").to_s
+  skills_paths = AgentSkills.skills
+  probe_scratch = scratch.join("claude-probe")
+  probe_project = probe_scratch.join("project")
+  FileUtils.mkdir_p([probe_scratch.join("tmp"), probe_project.join(".git")])
+  probe_env = lambda do |home|
+    { "PATH" => ENV.fetch("PATH"), "HOME" => home.to_s, "TMPDIR" => probe_scratch.join("tmp").to_s,
+      "XDG_CONFIG_HOME" => home.join(".config").to_s, "XDG_DATA_HOME" => home.join(".local/share").to_s,
+      "XDG_CACHE_HOME" => home.join(".cache").to_s, "XDG_STATE_HOME" => home.join(".local/state").to_s }
+  end
+
+  if File.executable?("/usr/bin/sandbox-exec")
+    empty_home = scratch.join("claude-empty-home")
+    FileUtils.mkdir_p(empty_home)
+    fake_bin = probe_scratch.join("bin")
+    FileUtils.mkdir_p(fake_bin)
+    fake_claude = fake_bin.join("claude")
+    fake_claude.write("#!/bin/sh\nexit 1\n")
+    FileUtils.chmod(0o755, fake_claude)
+    unparseable = native_probe("claude-code", probe_env.call(empty_home).merge("PATH" => "#{fake_bin}:#{ENV.fetch('PATH')}"),
+                               probe_scratch, probe_project, skills_paths)
+    assert(unparseable.start_with?("loader not verified:"), "unparseable debug log reported loader visibility: #{unparseable}")
+
+    if executable("claude", probe_env.call(empty_home))
+      claude_home = scratch.join("claude-home")
+      FileUtils.mkdir_p(claude_home)
+      invoke(scratch, claude_home, "--agent", "claude-code")
+      passed = native_probe("claude-code", probe_env.call(claude_home), probe_scratch, probe_project, skills_paths)
+      assert(passed == "PASS: #{SKILLS.length} skills seen via claude --debug-file skill-loading log; network denied, credentials absent",
+             "claude-code loader probe reported #{passed}")
+
+      zero = nil
+      begin
+        native_probe("claude-code", probe_env.call(empty_home), probe_scratch, probe_project, skills_paths)
+      rescue RuntimeError => e
+        zero = e.message
+      end
+      assert(zero.to_s.include?("saw 0 of #{SKILLS.length}"), "empty fixture HOME did not report zero loaded skills: #{zero}")
+
+      discovery_tmp = scratch.join("discovery-full")
+      FileUtils.mkdir_p(discovery_tmp)
+      output, status = Open3.capture2e({ "PATH" => ENV.fetch("PATH"), "TMPDIR" => discovery_tmp.to_s },
+                                       ROOT.join("scripts/test-discovery").to_s,
+                                       chdir: discovery_tmp.to_s, unsetenv_others: true)
+      assert(status.success?, "full discovery report failed:\n#{output}")
+      ROOTS.each_key { |agent| assert(output.include?("\n#{agent}:\n"), "full discovery omitted #{agent}") }
+      assert(output.include?("Agent loader: PASS: #{SKILLS.length} skills seen via claude --debug-file"),
+             "full discovery did not report claude-code loader visibility:\n#{output}")
+      assert(Dir.glob(discovery_tmp.join("em-skills-discovery-*")).empty?, "full discovery left its fixture behind")
+      puts "PASS claude-code: loader visibility, empty-HOME zero case, unparseable fallback"
+    else
+      puts "SKIP claude-code loader probes: claude is not installed"
+    end
+  else
+    puts "SKIP claude-code loader probes: OS sandbox unavailable"
+  end
+
   puts "tooling tests passed for #{SKILLS.length} skills across #{ROOTS.length} agents (temporary HOME trees only)"
 end

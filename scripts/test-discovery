@@ -11,15 +11,15 @@ require_relative "lib/agent_skills"
 
 # Native probes run only in a home this process creates, with a clean environment
 # and an OS sandbox denying network and writes outside that temporary tree.
-def executable(name)
-  ENV.fetch("PATH", "").split(File::PATH_SEPARATOR).each do |dir|
+def executable(name, env)
+  env.fetch("PATH", "").split(File::PATH_SEPARATOR).each do |dir|
     candidate = File.join(dir, name)
     return File.realpath(candidate) if File.file?(candidate) && File.executable?(candidate)
   end
   nil
 end
 
-def sandboxed_capture(command, env, scratch, project)
+def sandboxed_run(command, env, scratch, project)
   profile = "(version 1)(allow default)(deny network*)(deny file-write*)" \
             "(allow file-write* (subpath #{scratch.to_s.to_json}) (literal \"/dev/null\"))"
   output = nil
@@ -29,7 +29,7 @@ def sandboxed_capture(command, env, scratch, project)
     readers = [Thread.new { stdout.read }, Thread.new { stderr.read }]
     begin
       Timeout.timeout(25) do
-        output = [readers[0].value, readers[1].value, process.value.success?]
+        output = [readers[0].value, readers[1].value, process.value]
       end
     rescue Timeout::Error
       Process.kill("KILL", -process.pid)
@@ -38,18 +38,22 @@ def sandboxed_capture(command, env, scratch, project)
       raise "native loader timed out after 25 seconds"
     end
   end
-  stdout, stderr, success = output
-  raise "native loader failed: #{stderr.lines.first.to_s.strip}" unless success
+  output
+end
+
+def sandboxed_capture(command, env, scratch, project)
+  stdout, stderr, status = sandboxed_run(command, env, scratch, project)
+  raise "native loader failed: #{stderr.lines.first.to_s.strip}" unless status.success?
 
   JSON.parse(stdout)
 end
 
 def native_probe(agent, env, scratch, project, skills)
-  return "not executed: no offline non-interactive skill listing in installed CLI help" if agent == "claude-code"
   return "not executed: OS network/write sandbox unavailable" unless File.executable?("/usr/bin/sandbox-exec")
 
-  binary = executable(agent)
-  return "not executed: #{agent} is not installed" unless binary
+  binary_name = agent == "claude-code" ? "claude" : agent
+  binary = executable(binary_name, env)
+  return "not executed: #{binary_name} is not installed" unless binary
 
   case agent
   when "pi"
@@ -59,7 +63,7 @@ def native_probe(agent, env, scratch, project, skills)
       File.expand_path("../libexec/lib/node_modules/@mariozechner/pi-coding-agent/dist/core/skills.js", File.dirname(binary))
     ]
     loader = candidates.find { |path| File.file?(path) }
-    node = executable("node")
+    node = executable("node", env)
     return "not executed: bundled loadSkills module or node unavailable" unless loader && node
 
     script = "import {loadSkills} from #{('file://' + loader).to_json}; " \
@@ -86,6 +90,27 @@ def native_probe(agent, env, scratch, project, skills)
       text.include?("- #{name}:") && text.include?("/#{name}/SKILL.md")
     end
     method = "codex debug prompt-input (rendered skill catalog)"
+  when "claude-code"
+    debug_log = scratch.join("claude-code-debug.log")
+    FileUtils.rm_f(debug_log)
+    _stdout, _stderr, status = sandboxed_run([binary, "--debug-file", debug_log.to_s, "-p", "hello"], env, scratch, project)
+    log = debug_log.file? ? debug_log.binread : ""
+    loaded_root = log[/Loading skills from:[^\n]*?\buser=([^,\n]+)/, 1]
+    loaded_count = log[/Loaded \d+ unique skills \([^\n]*?\buser: (\d+)/, 1]&.to_i
+    if loaded_root.nil? || loaded_count.nil?
+      return "loader not verified: installed claude wrote no parseable skill-loading debug lines (exit status #{status.exitstatus})"
+    end
+    raise "#{agent}: native loader saw #{loaded_count} of #{skills.length} user skills" unless loaded_count == skills.length
+
+    expected_root = AgentSkills.user_roots(env).fetch(agent).to_s
+    begin
+      root_verified = File.realpath(loaded_root) == File.realpath(expected_root)
+    rescue Errno::ENOENT, Errno::ENOTDIR, Errno::ELOOP
+      root_verified = loaded_root == expected_root
+    end
+    raise "#{agent}: native loader reported user root #{loaded_root}, expected #{expected_root}" unless root_verified
+
+    return "PASS: #{loaded_count} skills seen via claude --debug-file skill-loading log; network denied, credentials absent"
   end
   missing = skills.map { |skill| skill.basename.to_s } - found
   raise "#{agent}: native loader missed #{missing.join(', ')}" unless missing.empty?
@@ -142,50 +167,52 @@ def checklist
   end
 end
 
-home = nil
-project = Dir.pwd
-layout_only = false
-show_checklist = false
-parser = OptionParser.new do |options|
-  options.banner = "Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]"
-  options.separator "Default: install and verify all agents in a disposable HOME; never use real config."
-  options.on("--home DIR", "Read-only layout report for an existing HOME, with environment root overrides") { |dir| home = dir }
-  options.on("--project DIR", "Project base for the existing-HOME report") { |dir| project = dir }
-  options.on("--layout-only", "Skip sandboxed native loader probes") { layout_only = true }
-  options.on("--checklist", "Also print manual activation and behavior prompts") { show_checklist = true }
-  options.on("-h", "--help") { puts options; exit }
-end
-
-begin
-  parser.parse!
-  raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
-
-  if home
-    success = report(ENV.to_h.merge("HOME" => home), project)
-  else
-    success = Dir.mktmpdir("em-skills-discovery-") do |dir|
-      scratch = Pathname.new(dir).realpath
-      fixture_home = scratch.join("home")
-      fixture_project = scratch.join("project")
-      [fixture_home, fixture_project.join(".git"), scratch.join("tmp")].each { |path| FileUtils.mkdir_p(path) }
-      env = {
-        "PATH" => ENV.fetch("PATH"), "HOME" => fixture_home.to_s, "TMPDIR" => scratch.join("tmp").to_s,
-        "XDG_CONFIG_HOME" => fixture_home.join(".config").to_s,
-        "XDG_DATA_HOME" => fixture_home.join(".local/share").to_s,
-        "XDG_CACHE_HOME" => fixture_home.join(".cache").to_s,
-        "XDG_STATE_HOME" => fixture_home.join(".local/state").to_s,
-        "OPENCODE_DISABLE_MODELS_FETCH" => "1", "OPENCODE_DISABLE_AUTOUPDATE" => "1"
-      }
-      puts "Disposable discovery fixture: #{scratch}"
-      raise "fixture installation failed" unless system(env, AgentSkills::ROOT.join("install/skills").to_s, unsetenv_others: true)
-
-      report(env, fixture_project, native_scratch: scratch, layout_only: layout_only)
-    end
+if $PROGRAM_NAME == __FILE__
+  home = nil
+  project = Dir.pwd
+  layout_only = false
+  show_checklist = false
+  parser = OptionParser.new do |options|
+    options.banner = "Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]"
+    options.separator "Default: install and verify all agents in a disposable HOME; never use real config."
+    options.on("--home DIR", "Read-only layout report for an existing HOME, with environment root overrides") { |dir| home = dir }
+    options.on("--project DIR", "Project base for the existing-HOME report") { |dir| project = dir }
+    options.on("--layout-only", "Skip sandboxed native loader probes") { layout_only = true }
+    options.on("--checklist", "Also print manual activation and behavior prompts") { show_checklist = true }
+    options.on("-h", "--help") { puts options; exit }
   end
-  checklist if show_checklist
-  exit(success ? 0 : 1)
-rescue OptionParser::ParseError, ArgumentError, KeyError, SystemCallError, RuntimeError => e
-  warn "test-discovery: #{e.message}"
-  warn parser if e.is_a?(OptionParser::ParseError)
-  exit 1
+
+  begin
+    parser.parse!
+    raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
+
+    if home
+      success = report(ENV.to_h.merge("HOME" => home), project)
+    else
+      success = Dir.mktmpdir("em-skills-discovery-") do |dir|
+        scratch = Pathname.new(dir).realpath
+        fixture_home = scratch.join("home")
+        fixture_project = scratch.join("project")
+        [fixture_home, fixture_project.join(".git"), scratch.join("tmp")].each { |path| FileUtils.mkdir_p(path) }
+        env = {
+          "PATH" => ENV.fetch("PATH"), "HOME" => fixture_home.to_s, "TMPDIR" => scratch.join("tmp").to_s,
+          "XDG_CONFIG_HOME" => fixture_home.join(".config").to_s,
+          "XDG_DATA_HOME" => fixture_home.join(".local/share").to_s,
+          "XDG_CACHE_HOME" => fixture_home.join(".cache").to_s,
+          "XDG_STATE_HOME" => fixture_home.join(".local/state").to_s,
+          "OPENCODE_DISABLE_MODELS_FETCH" => "1", "OPENCODE_DISABLE_AUTOUPDATE" => "1"
+        }
+        puts "Disposable discovery fixture: #{scratch}"
+        raise "fixture installation failed" unless system(env, AgentSkills::ROOT.join("install/skills").to_s, unsetenv_others: true)
+
+        report(env, fixture_project, native_scratch: scratch, layout_only: layout_only)
+      end
+    end
+    checklist if show_checklist
+    exit(success ? 0 : 1)
+  rescue OptionParser::ParseError, ArgumentError, KeyError, SystemCallError, RuntimeError => e
+    warn "test-discovery: #{e.message}"
+    warn parser if e.is_a?(OptionParser::ParseError)
+    exit 1
+  end
 end
