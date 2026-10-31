@@ -167,6 +167,9 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Check the web server logs for errors. Check the URL in the configuration file before deploying.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
+    Enter the form data into the database migration. Select the form generator template in the CLI.
+    Type the form fields into the seed file. Submit the form via the postal service.
+    Check the form markup in the template file.
     You must not open the browser without approval. You should not fill the form during review.
     The agent must never click the button.
   TEXT
