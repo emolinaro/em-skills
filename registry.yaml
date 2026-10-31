@@ -91,7 +91,7 @@ intents:
   - intent: skill-authoring
     owner: skill-authoring
     positive:
-      - "Create a new Pi skill and prove its positive and near-miss discovery prompts."
+      - "Create a new agent skill and prove its positive and near-miss discovery prompts."
       - "Refactor this oversized skill without creating a duplicate intent owner."
     near_miss:
       - "Write ordinary project documentation for this API."

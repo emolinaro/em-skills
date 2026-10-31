@@ -183,8 +183,8 @@ skills:
       - Portable one-concern format and progressive disclosure.
       - Baseline pressure tests, an edit ladder, size checks, and drift checks.
     local_changes:
-      - Rewritten for this registry, Pi discovery, and deterministic lint.
-    last_reviewed: 2026-10-31
+      - Rewritten for this registry, portable discovery across supported agents, and deterministic lint.
+    last_reviewed: 2026-10-31 # Re-reviewed for the agent-neutral discovery checklist.
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse
