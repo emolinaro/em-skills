@@ -126,8 +126,14 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   # or a different tool. Pure product prose and authorization gates stay valid.
   frontmatter = original[/\A---\n.*?\n---\n/m]
   mechanism_cases = {
-    "chrome-devtools-axi" => ["Open the browser and inspect the page.", "Capture screenshots at both viewport sizes."],
-    "gh-axi" => ["Read the pull request comments.", "Use the forge to list issues.", "Fetch the repository's open issues."],
+    "chrome-devtools-axi" => ["Open the browser and inspect the page.", "Capture screenshots at both viewport sizes.",
+                               "Go to the website and fill the form.", "Click through the checkout flow.",
+                               "Fill the login form and submit.", "Take a snapshot of the page after each step.",
+                               "Click a button in the browser and verify the result.", "Reload the page and take a screenshot.",
+                               "Scroll the web page and read the URL.", "Fill in the web app's sign-up form."],
+    "gh-axi" => ["Read the pull request comments.", "Use the forge to list issues.", "Fetch the repository's open issues.",
+                 "Approve the pull request after CI passes.", "Label the GitHub issue as a bug.",
+                 "Assign the issue to the current owner.", "Reopen the pull request with a comment."],
     "lavish-axi" => ["Open a visual review surface for feedback."],
     "quota-axi" => ["Read the remaining quota.", "Check quota usage before starting."],
     "tasks-axi" => ["Read the backlog state.", "Update the backlog with the next task."]
@@ -151,6 +157,11 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Browser compatibility is a product requirement. Quota limits affect billing.
     A backlog can contain product ideas. A forge is not a local Git checkout.
     Do not open a pull request without approval. Stop before pull-request creation.
+    Buttons or commands for every meaningful event. Long and short labels.
+    The specification, issue, acceptance criteria, and explicit exclusions.
+    Reproduce each issue before editing. Handle data-loss issues before cosmetic items.
+    The owner can approve a new minimum version. If evidence is incomplete, label the item as a question.
+    Provide a stable URL parameter for each variant. Keep the checkout path short.
   TEXT
   invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   reference.write("Read the backlog state.\n")

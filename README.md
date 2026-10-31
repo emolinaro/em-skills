@@ -109,6 +109,9 @@ Lint scans installed content under `skills/`, including descriptions, references
 Ordinary English verbs such as read and write (including sentence-initial Read and Write) remain valid; agent-native tool identifiers do not.
 Operational browser, forge, visual review surface, backlog, and quota-read instructions must name the corresponding axi owner in the body or reference containing them.
 Lint reports `mechanism owner required: <tool>` for unnamed operations. Product prose and authorization prohibitions alone do not require a mechanism; a name in discovery frontmatter does not satisfy a body's ownership rule.
+Enforcement pairs operational verbs with mechanism nouns: browser verbs such as open, navigate, go, click, fill, submit, capture, and take against nouns such as browser, page, form, field, button, link, tab, checkout, login, URL, screenshot, and snapshot, and forge verbs such as read, list, merge, approve, label, assign, and reopen against forge, GitHub, GitLab, pull request, and issue.
+A trigger needs both an operational verb and a mechanism noun in one clause, so descriptive product prose that mentions browsers, buttons, or issues without an operational verb stays valid; clauses that merely forbid an action are exempt.
+Known boundary: an instruction whose verb and noun both fall outside these lists is not caught, and purely noun-anchored matching was rejected because product prose legitimately mentions browsers, buttons, and issues.
 Skill instructions must work when discovered and loaded directly on any supported agent.
 
 The developer tools `scripts/lint-skills`, `scripts/test-discovery`, and the tooling test harness require Ruby 2.6 or newer.

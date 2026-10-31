@@ -118,8 +118,8 @@ end
 # concept. Authorization prohibitions do not themselves reach for a mechanism.
 # Each body/reference must name its owner; frontmatter is discovery metadata.
 mechanism_patterns = {
-  "chrome-devtools-axi" => /\b(?:open|navigate|drive|automate|inspect|browse|visit|test|exercise|control|use)\b[^.!?;\n]*\b(?:browser|web(?:\s+page|\s+flow|\s+site)?s?|website)s?\b|\b(?:capture|take|save)\b[^.!?;\n]*\bscreenshots?\b|\bbrowser\s+for\s+web\b/i,
-  "gh-axi" => /\b(?:use|read|fetch|inspect|list|open|create|update|edit|review|check|query|close|merge|comment|publish)\b[^.!?;\n]*\b(?:forge|github|gitlab|pull[ -]requests?|PRs?)\b|\b(?:fetch|list|file|close)\b[^.!?;\n]*\bissues?\b|\bgh\s+(?:pr|issue|api|run|repo)\b/i,
+  "chrome-devtools-axi" => /\b(?:open|navigate|go|drive|automate|inspect|browse|visit|view|test|exercise|control|use|click|fill|submit|type|enter|press|tap|select|clear|check|uncheck|toggle|hover|scroll|reload|refresh|upload|download|screenshot|log\s+in|sign\s+in)\b[^.!?;\n]*\b(?:browsers?|web(?:\s+pages?|\s+flows?|\s+sites?|\s+apps?)?|webpages?|websites?|pages?|forms?|fields?|buttons?|links?|tabs?|checkouts?|log-?ins?|sign-?ins?|URLs?)\b|\b(?:capture|take|save)\b[^.!?;\n]*\b(?:screenshots?|snapshots?)\b|\bbrowser\s+for\s+web\b/i,
+  "gh-axi" => /\b(?:use|read|fetch|inspect|list|open|create|update|edit|review|check|query|close|merge|comment|publish|approve|label|assign|reopen|triage|submit|unlock|transfer|pin|unpin|delete)\b[^.!?;\n]*\b(?:forge|github|gitlab|pull[ -]requests?|PRs?)\b|\b(?:fetch|list|file|close|create|update|edit|comment|approve|label|assign|reopen|triage|submit)\b[^.!?;\n]*\bissues?\b|\bgh\s+(?:pr|issue|api|run|repo)\b/i,
   "lavish-axi" => /\b(?:open|create|build|show|use|present)\b[^.!?;\n]*\b(?:visual|interactive|comparison)\s+review\s+surface\b/i,
   "quota-axi" => /\b(?:read|check|inspect|query|fetch|get|show|monitor)\b[^.!?;\n]*\bquotas?\b|\bquota\s+(?:reads?|readings?)\b/i,
   "tasks-axi" => /\b(?:read|check|inspect|query|fetch|get|list|show|update|edit|triage|manage|add|remove)\b[^.!?;\n]*\bbacklog\b|\bbacklog\s+state\b/i
