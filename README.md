@@ -37,7 +37,7 @@ Paths are relative to HOME or the project unless an environment override is set.
 | Codex (`codex`) | `~/.codex/skills` or `$CODEX_HOME/skills` | `.agents/skills` from the working directory through repository ancestors | User, Codex home | Also reads `~/.agents/skills`. Native prompt rendering verified both chosen user and project roots. Other spec metadata is not a portable behavior control. |
 | Claude Code (`claude-code`; binary `claude`) | `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills` | `.claude/skills` | User, Claude config root | Same directory layout. Has additional invocation/tool/model frontmatter that this repository forbids. Offline check verifies layout plus loader visibility from `claude --debug-file` skill-loading lines. |
 
-See [the versioned discovery evidence](docs/agent-discovery.md) for exact installed commands, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification.
+See [the dated discovery evidence](docs/agent-discovery.md) for commands that resolve installed paths at read time, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification. Re-verify this evidence after an agent upgrade; agent release numbers are not pinned in these docs.
 Shared compatibility roots mean narrowing installation does not guarantee that only the selected agent can discover a skill.
 The installer deliberately uses each agent's own root so ownership and removal remain explicit.
 
