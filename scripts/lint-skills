@@ -133,7 +133,8 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
     next if body.match?(/(?<![\w-])#{Regexp.escape(owner)}(?![\w-])/)
 
     body.each_line.with_index(1) do |line, number|
-      operational = line.split(/[.!?;]/).map do |clause|
+      stripped = line.gsub(/(?:https?:\/\/|www\.)\S+/, " ").gsub(/\b\w+\.\w+\b/, " ")
+      operational = stripped.split(/[.!?;]/).map do |clause|
         head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
         next if head.nil? || head.strip.empty?
         head
@@ -171,7 +172,7 @@ end
 registry_path = ROOT.join("registry.yaml")
 registry = registry_path.file? ? load_yaml(registry_path, errors) : nil
 if registry.nil?
-  errors << "registry.yaml: missing or unreadable" unless registry_path.file?
+  errors << "registry.yaml: missing or unreadable"
 elsif !registry.is_a?(Hash) || !registry["intents"].is_a?(Array)
   errors << "registry.yaml: intents must be a list"
 else
@@ -226,7 +227,7 @@ end
 sources_path = ROOT.join("sources.yaml")
 sources = sources_path.file? ? load_yaml(sources_path, errors) : nil
 if sources.nil?
-  errors << "sources.yaml: missing or unreadable" unless sources_path.file?
+  errors << "sources.yaml: missing or unreadable"
 elsif !sources.is_a?(Hash) || !sources["skills"].is_a?(Hash)
   errors << "sources.yaml: skills must be a mapping"
 else

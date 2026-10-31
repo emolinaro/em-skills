@@ -165,6 +165,8 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     The owner can approve a new minimum version. If evidence is incomplete, label the item as a question.
     Provide a stable URL parameter for each variant. Keep the checkout path short.
     Check the web server logs for errors. Check the URL in the configuration file before deploying.
+    The documentation lives at https://docs.example.com/getting-started and api.example.com.
+    Read package.json to find the entry point. See also www.example.com and settings.yaml.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -198,9 +200,17 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("owner is required") && output.include?("must record shipped owner_skill"), "null owner crashed or lost diagnostics: #{output}")
   assert(!output.include?("NoMethodError"), "null owner raised a backtrace: #{output}")
+  registry_file.write("")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("registry.yaml: missing or unreadable"), "empty registry bypassed validation: #{output}")
+  assert(!output.include?("NoMethodError") && !output.include?("undefined method"), "empty registry crashed: #{output}")
   registry_file.write(registry_original)
   sources_file = fixture.join("sources.yaml")
   sources_original = sources_file.read
+  sources_file.write("")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("sources.yaml: missing or unreadable"), "empty sources bypassed provenance validation: #{output}")
+  sources_file.write(sources_original)
   start = sources_original.index("external_tools:\n")
   sources_file.write(sources_original[0...start] + "external_tools:\n  - chrome-devtools-axi\n  - gh-axi\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
@@ -215,7 +225,12 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    "1. Fill the login form, then stop before submitting.",
    "Nevertheless, open the browser and take the snapshot.",
    "Check the quota for providers whose limits must not be exceeded.",
-   "Update the backlog for items that must not be automated yet."].each do |body|
+   "Update the backlog for items that must not be automated yet.",
+   "Open https://staging.example.com in the browser.",
+   "Visit https://app.example.com in the browser.",
+   "Open example.com in the browser.",
+   "Open settings.json in the browser and click save.",
+   "Read the pull request at https://github.com/org/repo/pull/12 and list issues."].each do |body|
     skill.write(frontmatter + "\n#{body}\n")
     output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
     assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
@@ -360,6 +375,22 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
                        command: null_owner_fixture.join("scripts/test-discovery"), success: false)
   assert(null_output.include?("owner"), "null-owner checklist lost all diagnostics: #{null_output}")
   assert(!null_output.include?("NoMethodError") && !null_output.include?("undefined method"), "null-owner checklist crashed: #{null_output}")
+  block = "  - intent: browser-control\n    owner: \"external:chrome-devtools-axi\"\n    owner_skill: chrome-devtools-axi\n    guide: browser-control\n    positive:\n      - \"Open this page and retain a screenshot, console messages, and network evidence.\"\n      - \"Use the authorized browser session to fill this test form and inspect the result.\"\n    near_miss:\n      - \"Review the page's source code without opening a browser.\"\n    project_overrides: []\n"
+  pristine = null_registry.read
+  raise "fixture block missing" unless pristine.include?(block)
+  shapes = {
+    "string-entry" => pristine.sub(block, "  - broken-entry\n"),
+    "empty-registry" => "",
+    "positive-scalar" => pristine.sub("    positive:\n      - \"Open this page and retain a screenshot, console messages, and network evidence.\"\n", "    positive: broken\n"),
+    "near-miss-scalar" => pristine.sub("    near_miss:\n      - \"Review the page's source code without opening a browser.\"\n", "    near_miss: broken\n")
+  }
+  shapes.each do |label, content|
+    null_registry.write(content)
+    shape_output = invoke(scratch, all_home, "--checklist", "--home", all_home.to_s,
+                          command: null_owner_fixture.join("scripts/test-discovery"), success: false)
+    assert(!shape_output.include?("NoMethodError") && !shape_output.include?("undefined method"), "#{label} checklist crashed: #{shape_output}")
+    null_registry.write(pristine)
+  end
   invoke(scratch, all_home, "--uninstall")
   output = invoke(scratch, all_home, "--home", all_home.to_s, command: ROOT.join("scripts/test-discovery"), success: false)
   assert(output.include?("0/#{SKILLS.length} links"), "discovery concealed missing links")
