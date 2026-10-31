@@ -1,3 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
-exec "$(dirname "${BASH_SOURCE[0]}")/skills" --agent pi "$@"
+script_dir=$(cd -P -- "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)
+exec "$script_dir/skills" --agent pi "$@"

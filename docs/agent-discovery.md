@@ -4,9 +4,21 @@ Observed on **2026-10-31** on the task machine. Discovery evidence must be re-ve
 
 The initial inventory was `command -v pi opencode codex claude`, followed by each binary's `--version` and `--help`, and `ls -l` of the returned executables. All four commands resolved under `/opt/homebrew/bin`. Resolve installation targets at read time rather than copying release-specific package directories into these instructions:
 
-```sh
+```bash
+# Print each installed agent's absolute executable path after following symlinks.
 for agent in pi opencode codex claude; do
-  ruby -e 'puts File.realpath(ARGV.fetch(0))' "$(command -v "$agent")"
+  agent_path=$(command -v "$agent") || exit 1
+  while :; do
+    agent_dir=$(cd -P -- "$(dirname "$agent_path")" && pwd -P) || exit 1
+    agent_path="$agent_dir/$(basename "$agent_path")"
+    [ -L "$agent_path" ] || break
+    agent_target=$(readlink "$agent_path") || exit 1
+    case "$agent_target" in
+      /*) agent_path=$agent_target ;;
+      *) agent_path=$agent_dir/$agent_target ;;
+    esac
+  done
+  printf '%s\n' "$agent_path"
 done
 ```
 
