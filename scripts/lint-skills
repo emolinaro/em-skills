@@ -8,6 +8,7 @@ ROOT = Pathname.new(__dir__).parent.realpath
 SKILLS_ROOT = ROOT.join("skills")
 MAX_LINES = 200
 MAX_WORDS = 1_500
+PORTABLE_KEYS = %w[name description].freeze
 errors = []
 
 def frequencies(values)
@@ -77,16 +78,39 @@ skill_dirs.each do |skill_dir|
     next
   end
 
+  (frontmatter.keys - PORTABLE_KEYS).each do |key|
+    errors << "skills/#{name}/SKILL.md: non-portable frontmatter key #{key}"
+  end
+
   declared_name = frontmatter["name"]
   description = frontmatter["description"]
   errors << "skills/#{name}/SKILL.md: name must equal directory" unless declared_name == name
   errors << "skills/#{name}/SKILL.md: invalid capability name" unless name.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/)
+  errors << "skills/#{name}/SKILL.md: name exceeds 64 characters" if name.length > 64
 
   if !description.is_a?(String) || description.strip.empty?
     errors << "skills/#{name}/SKILL.md: description is required"
   else
     errors << "skills/#{name}/SKILL.md: description must start with 'Use when'" unless description.start_with?("Use when")
     errors << "skills/#{name}/SKILL.md: description exceeds 1,024 characters" if description.length > 1_024
+  end
+end
+
+# Scan descriptions, bodies, references, and helpers only in the installed skill
+# tree. Tool identifiers need context when they also spell ordinary verbs.
+portability_patterns = {
+  "agent-specific harness name" => /\b(?:pi|codex|claude(?:[ -]code)?|opencode)\b/i,
+  "agent-specific config path" => %r{(?:^|[\s`"'/(~])\.(?:pi|claude|codex|opencode|agents)(?:[/\\]|\b)|\.config[/\\]opencode\b|\b(?:CLAUDE|GEMINI)\.md\b|\b(?:PI_CODING_AGENT_DIR|CLAUDE_CONFIG_DIR|CODEX_HOME|OPENCODE_CONFIG_DIR)\b},
+  "agent-specific tool name" => /\b(?:Bash|Glob|Grep|Task|TodoWrite|TodoRead|WebFetch|WebSearch|MultiEdit|exec_command|write_stdin|apply_patch)\b|`(?:Read|Write|Edit)`|\b(?:Read|Write|Edit)\s*\(|\b(?:Read|Write|Edit|Skill)\s+tool\b|\b(?i:use|using|call|invoke|via|with)\s+(?:the\s+)?(?:Read|Write|Edit|Skill)\b|\/skill:|\bfunctions\.exec\b/,
+  "router or bootstrap dependency" => /\b(?:router|bootstrap|SessionStart|using-superpowers)\b/i
+}.freeze
+
+SKILLS_ROOT.glob("**/*", File::FNM_DOTMATCH).select(&:file?).each do |path|
+  path.read.each_line.with_index(1) do |line, number|
+    portability_patterns.each do |label, pattern|
+      match = line.match(pattern)
+      errors << "#{path.relative_path_from(ROOT)}:#{number}: #{label}: #{match[0]}" if match
+    end
   end
 end
 

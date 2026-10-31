@@ -1,6 +1,6 @@
 ---
 name: skill-authoring
-description: Use when creating, editing, splitting, reviewing, or retiring a Pi skill, especially when discovery is noisy, a body has drifted, or two skills compete for one intent; do not use for ordinary project documentation.
+description: Use when creating, editing, splitting, reviewing, or retiring an agent skill, especially when discovery is noisy, a body has drifted, or two skills compete for one intent; do not use for ordinary project documentation.
 ---
 
 # Skill authoring
@@ -35,7 +35,7 @@ skills/<name>/
   scripts/        # optional deterministic helpers
 ```
 
-Frontmatter requires only `name` and `description`.
+Frontmatter permits only `name` and `description`; both are required.
 The name must equal the directory.
 The description begins with `Use when`, states concrete triggers, and names the nearest exclusion.
 Keep workflow details out of the description so discovery causes the body to load.
@@ -73,12 +73,12 @@ Keep required attribution with distributed copies.
 
 1. Red: run the baseline and record the failure.
 2. Green: write the minimum guidance that addresses that failure.
-3. Re-run positive, near-miss, explicit, and pressure cases in fresh Pi sessions.
+3. Re-run positive, near-miss, explicit, and pressure cases in fresh sessions for every supported agent.
 4. Refactor: close demonstrated loopholes and remove words that change nothing.
 5. Repeat until the behavior is stable across fresh sessions.
 
 Test with the weakest model expected to use the skill.
-Do not rely on an always-on router or non-portable frontmatter.
+Each skill must work when discovered from its description and loaded directly.
 
 ## Repository gates
 
@@ -86,11 +86,11 @@ Run:
 
 ```sh
 ./scripts/lint-skills
-./scripts/test-discovery
+./scripts/test-discovery --checklist
 bash tests/tooling.test.sh
 ```
 
-Inspect the generated checklist and run it in fresh Pi sessions before considering activation proven.
+Inspect the generated checklist and run it in fresh sessions for every supported agent before considering activation proven.
 Installation, push, pull-request creation, or retirement of an existing active owner requires the relevant human decision.
 
 ## Finished

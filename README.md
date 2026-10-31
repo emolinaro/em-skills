@@ -1,6 +1,6 @@
 # em-skills
 
-`em-skills` is a small personal skill set for the Pi harness.
+`em-skills` is a small personal skill set for pi, OpenCode, Codex, and Claude Code.
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
 This draft implements the Phase 0 safeguards and Phase 1 engineering core recommended by the skills landscape review.
@@ -10,7 +10,7 @@ It is not a wholesale fork of Superpowers, gstack, David Ondrej's skills, or Mat
 
 - One intent has one owner in `registry.yaml`.
 - Skill names describe capabilities, never vendors or personas.
-- Pi-native descriptions begin with a concrete trigger and include the nearest exclusion.
+- Portable descriptions begin with a concrete trigger and include the nearest exclusion.
 - Each `SKILL.md` stays at or below 200 lines and 1,500 words.
 - Optional references sit one hop from the skill body under `references/`.
 - Deterministic checks belong in scripts, while skill prose carries judgment and decision points.
@@ -24,23 +24,67 @@ The `worktree-use` skill teaches the authority boundary and calls the installed 
 no-mistakes is the sole delivery-gate owner.
 The `delivery-gate` skill teaches the invocation boundary and calls the installed command directly without copying its review, test, push, pull-request, or CI state machine.
 
-## Install for Pi
+## Supported agents
 
-The installer manages only links for skills in this repository under `~/.pi/agent/skills`.
-It refuses to overwrite an unrelated file, directory, or symlink.
+The same `skills/<name>/SKILL.md` directory is symlinked into each selected user root.
+No settings, plugins, or startup hooks are installed. Project roots are documented here but are not an installer mode.
+Paths are relative to HOME or the project unless an environment override is set.
+
+| Agent (`--agent`) | User-scope skill directory | Project-scope skill directory | Default installer scope | Notes |
+| --- | --- | --- | --- | --- |
+| pi (`pi`) | `~/.pi/agent/skills` or `$PI_CODING_AGENT_DIR/skills` | `.pi/skills`; `.agents/skills` in the project and ancestors | User, native pi root | Also reads `~/.agents/skills`. Project discovery requires trust. Unknown frontmatter is ignored. |
+| OpenCode (`opencode`) | `~/.config/opencode/skills` or `$XDG_CONFIG_HOME/opencode/skills` | `.opencode/skills`; compatible `.agents/skills` and `.claude/skills` | User, native OpenCode root | Also reads shared user `.agents/skills` and `.claude/skills`. Unknown keys are ignored; metadata does not control invocation. |
+| Codex (`codex`) | `~/.codex/skills` or `$CODEX_HOME/skills` | `.agents/skills` from the working directory through repository ancestors | User, Codex home | Also reads `~/.agents/skills`. Native prompt rendering verified both chosen user and project roots. Other spec metadata is not a portable behavior control. |
+| Claude Code (`claude-code`; binary `claude`) | `~/.claude/skills` or `$CLAUDE_CONFIG_DIR/skills` | `.claude/skills` | User, Claude config root | Same directory layout. Has additional invocation/tool/model frontmatter that this repository forbids. Offline check verifies layout; its loader is not executed. |
+
+See [the versioned discovery evidence](docs/agent-discovery.md) for exact installed commands, bundled files, shared-root details, scope limits, and the distinction between loader and layout verification.
+Shared compatibility roots mean narrowing installation does not guarantee that only the selected agent can discover a skill.
+The installer deliberately uses each agent's own root so ownership and removal remain explicit.
+
+## Install
+
+Requires Ruby 2.6 or newer and a filesystem supporting symlinks. Keep this checkout at a stable path while installed.
+No arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`.
+An unknown or empty selection prints usage and fails before writing.
 
 ```sh
-./install/pi
-./install/pi --check
+./install/skills
+./install/skills --check
+./install/skills --uninstall
+
+./install/skills --agent pi
+./install/skills --agent opencode --agent codex
+./install/skills --agent pi,codex,claude-code
+./install/skills --agent all --check
+./install/skills --agent claude-code --uninstall
+./install/skills --help
 ```
 
-To remove only links owned by this repository:
+`install/pi` remains a thin compatibility alias for `install/skills --agent pi`.
+Default installation uses the user roots in the matrix, honoring the named environment overrides.
+`OPENCODE_CONFIG_DIR` is an additional OpenCode config search path, not this installer's global destination; use `XDG_CONFIG_HOME` to relocate that destination.
 
-```sh
-./install/pi --uninstall
-```
+Reinstallation leaves correct links untouched. Install preflights every selected destination and refuses existing foreign files, directories, or symlinks, including broken links.
+`--check` writes nothing, reports every missing or foreign skill with its agent name, and fails on drift.
+`--uninstall` removes only symlinks resolving inside this checkout's `skills/`, including stale links whose final source directory was removed; it reports unrelated entries left alone.
+Empty skill roots and unrelated config files stay intact. Symlinked config-root components are refused so they cannot redirect writes or removals into another tree.
+Environment overrides must be absolute paths (a leading `~/` is expanded); no config file is edited.
 
-Run the repository checks before installation or after any change:
+## Portability and validation
+
+The repository's portable frontmatter profile allows **only `name` and `description`**, both required strings from the [Agent Skills specification](https://agentskills.io/specification).
+This is the discovery core used by all four agents, not the union of everything a particular parser tolerates.
+Names match their directory, use lowercase letters/digits with single hyphens, and are at most 64 characters.
+Descriptions begin with `Use when` and are at most 1,024 characters.
+Optional specification fields (`license`, `compatibility`, `metadata`) remain outside this deliberately minimal profile; provenance lives in `sources.yaml` and notices in `THIRD_PARTY_NOTICES.md`.
+The experimental `allowed-tools` field and agent extensions such as `user-invocable`, `argument-hint`, `tools`, `model`, and invocation/hook controls are forbidden.
+Agents may ignore fields they do not implement; this repository never depends on those fields for behavior.
+
+Lint scans installed content under `skills/`, including descriptions, references, and helpers, for harness names, agent config paths, native tool identifiers, and router/bootstrap dependencies.
+Ordinary English verbs such as read and write (including sentence-initial Read and Write) remain valid; references to named tools do not.
+Skill instructions must work when discovered and loaded directly on any supported agent.
+
+Run the local gates:
 
 ```sh
 ./scripts/lint-skills
@@ -48,7 +92,25 @@ Run the repository checks before installation or after any change:
 bash tests/tooling.test.sh
 ```
 
-`scripts/test-discovery` prints the positive, near-miss, and explicit-invocation checklist to run in fresh Pi sessions.
+By default, `scripts/test-discovery` creates and removes its own temporary HOME, installs all four agents there, reports user and project roots, and verifies every link.
+On macOS it also runs the installed pi bundled loader, OpenCode's offline listing, and Codex's rendered skill catalog in an OS sandbox that denies network access and writes outside the temporary tree, with credentials and inherited config overrides absent.
+Claude Code has no suitable non-interactive listing in the inspected CLI help, so its result explicitly says directory-layout verification only.
+Unavailable binaries, missing pi bundled modules, or absence of the OS sandbox produce an explicit layout-only result, never a claim of native loading.
+A native loader that runs but misses a skill fails the check. No model prompts or paid calls are made.
+
+```sh
+# Fast portable layout gate, still using its own disposable HOME:
+./scripts/test-discovery --layout-only
+# Read-only report for a specified HOME; no agent process is started:
+./scripts/test-discovery --home "$HOME" --project "$PWD"
+# Include positive, near-miss, and explicit invocation prompts for manual testing:
+./scripts/test-discovery --checklist
+```
+
+The tooling suite isolates HOME and XDG directories for every installer command, strips inherited environment overrides, verifies unrelated skills/config files and idempotency, and tests collision and lint failures.
+On macOS, an OS sandbox also prevents test subprocesses from writing outside their temporary tree or using the network.
+Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
+Hosted CI remains frozen; these are local gates.
 
 ## Add a skill
 
@@ -65,7 +127,7 @@ bash tests/tooling.test.sh
 ## Retire a skill
 
 1. Confirm its intent has a proven replacement or is no longer wanted.
-2. Run `./install/pi --uninstall` before removing its source directory.
+2. Run `./install/skills --uninstall` before removing its source directory.
 3. Remove its registry and provenance entries without assigning the intent to two owners during transition.
 4. Remove the skill directory and reinstall the remaining set.
 5. Run lint, tooling tests, and discovery tests, then record the replacement evidence in the commit.

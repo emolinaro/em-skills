@@ -1,0 +1,99 @@
+#!/usr/bin/env ruby
+
+require "fileutils"
+require "optparse"
+require_relative "../scripts/lib/agent_skills"
+
+mode = :install
+selected = []
+parser = OptionParser.new do |options|
+  options.banner = "Usage: #{File.basename($PROGRAM_NAME)} [--agent NAME[,NAME] ...] [--check|--uninstall]"
+  options.separator "Agents: #{AgentSkills::AGENTS.join(', ')}, all (default). Scope: user."
+  options.on("--agent NAMES", "Repeatable or comma-separated agent selection") do |names|
+    raise OptionParser::InvalidArgument, "empty agent selection" if names.empty?
+
+    names.split(",", -1).each do |name|
+      unless (AgentSkills::AGENTS + ["all"]).include?(name)
+        raise OptionParser::InvalidArgument, "unknown agent #{name.inspect}"
+      end
+      selected.concat(name == "all" ? AgentSkills::AGENTS : [name])
+    end
+  end
+  options.on("--check", "Check every selected skill without writing") do
+    raise OptionParser::InvalidOption, "choose --check or --uninstall" unless mode == :install
+
+    mode = :check
+  end
+  options.on("--uninstall", "Remove only links into this repository's skills") do
+    raise OptionParser::InvalidOption, "choose --check or --uninstall" unless mode == :install
+
+    mode = :uninstall
+  end
+  options.on("-h", "--help", "Show usage") { puts options; exit }
+end
+
+begin
+  parser.parse!
+  raise OptionParser::InvalidArgument, ARGV.join(" ") unless ARGV.empty?
+
+  selected = AgentSkills::AGENTS if selected.empty?
+  roots = AgentSkills.user_roots
+  selected = selected.uniq
+  selected.each { |agent| AgentSkills.validate_root!(roots.fetch(agent)) }
+  skills = AgentSkills.skills
+  failures = []
+
+  # Preflight all selected agents before creating anything. A foreign path
+  # never gets overwritten, including a broken symlink or an empty directory.
+  unless mode == :uninstall
+    selected.each do |agent|
+      skills.each do |source|
+        target = roots.fetch(agent).join(source.basename)
+        next if AgentSkills.correct_link?(target, source)
+        next if mode == :install && !target.exist? && !target.symlink?
+
+        failures << "#{agent}/#{source.basename}: #{mode == :check ? 'missing or foreign install' : 'refusing to replace unrelated path'} #{target}"
+      end
+    end
+  end
+  unless failures.empty?
+    failures.each { |failure| warn "em-skills: #{failure}" }
+    exit 1
+  end
+
+  selected.each do |agent|
+    root = roots.fetch(agent)
+    changed = 0
+    case mode
+    when :install
+      FileUtils.mkdir_p(root)
+      skills.each do |source|
+        target = root.join(source.basename)
+        next if AgentSkills.correct_link?(target, source)
+
+        File.symlink(source, target)
+        changed += 1
+      end
+      puts "em-skills: #{agent}: installed #{skills.length} skills (#{changed} new links) at #{root}"
+    when :check
+      puts "em-skills: #{agent}: checked #{skills.length} skills at #{root}"
+    when :uninstall
+      (root.directory? ? root.children.sort : []).each do |target|
+        if AgentSkills.owned_link?(target)
+          target.unlink
+          changed += 1
+        else
+          warn "em-skills: #{agent}: leaving unrelated path #{target}"
+        end
+      end
+      puts "em-skills: #{agent}: uninstalled #{changed} managed links at #{root}"
+    end
+  end
+rescue OptionParser::ParseError => e
+  warn "em-skills: #{e.message}"
+  warn parser
+  exit 2
+rescue ArgumentError, KeyError, SystemCallError => e
+  warn "em-skills: #{e.message}"
+  exit 1
+end

@@ -1,0 +1,214 @@
+require "fileutils"
+require "json"
+require "open3"
+require "pathname"
+require "tmpdir"
+
+ROOT = Pathname.new(__dir__).parent.realpath
+SKILLS = ROOT.join("skills").children.select { |path| path.join("SKILL.md").file? }.map { |path| path.basename.to_s }.sort
+# Expected public locations are independent of the installer's path resolver.
+ROOTS = { "pi" => ".pi/agent/skills", "opencode" => ".config/opencode/skills",
+          "codex" => ".codex/skills", "claude-code" => ".claude/skills" }.freeze
+
+def assert(condition, message)
+  raise message unless condition
+end
+
+def snapshot(root)
+  root.glob("**/*", File::FNM_DOTMATCH).sort.each_with_object({}) do |path, result|
+    next if path.cleanpath == root || %w[. ..].include?(path.basename.to_s)
+
+    stat = path.lstat
+    result[path.relative_path_from(root).to_s] = [stat.ftype, stat.ino, stat.mode, stat.mtime,
+                                                path.symlink? ? path.readlink.to_s : (path.file? ? path.binread : nil)]
+  end
+end
+
+def invoke(scratch, home, *args, command: ROOT.join("install/skills"), overrides: {}, success: true)
+  env = { "PATH" => ENV.fetch("PATH"), "HOME" => home.to_s,
+          "TMPDIR" => scratch.to_s, "XDG_CONFIG_HOME" => home.join(".config").to_s,
+          "XDG_DATA_HOME" => home.join(".local/share").to_s,
+          "XDG_CACHE_HOME" => home.join(".cache").to_s,
+          "XDG_STATE_HOME" => home.join(".local/state").to_s }.merge(overrides)
+  # Assert all effective config destinations are within this test's tree even
+  # if the invoking shell has real-home agent overrides or credentials set.
+  env.reject { |key, _| key == "PATH" }.each do |key, value|
+    assert(Pathname.new(value).cleanpath.to_s.start_with?("#{scratch}/") || value == scratch.to_s,
+           "#{key} escaped temporary tree: #{value}")
+  end
+  argv = [command.to_s, *args]
+  if File.executable?("/usr/bin/sandbox-exec")
+    profile = "(version 1)(allow default)(deny network*)(deny file-write*)" \
+              "(allow file-write* (subpath #{scratch.to_s.to_json}) (literal \"/dev/null\"))"
+    argv = ["/usr/bin/sandbox-exec", "-p", profile, *argv]
+  end
+  output, status = Open3.capture2e(env, *argv, chdir: scratch.to_s, unsetenv_others: true)
+  assert(status.success? == success, "unexpected exit #{status.exitstatus}: #{argv.inspect}\n#{output}")
+  output
+end
+
+Dir.mktmpdir("em-skills-tooling-") do |dir|
+  scratch = Pathname.new(dir).realpath
+  home = scratch.join("home")
+  FileUtils.mkdir_p(home)
+  invoke(scratch, home, command: ROOT.join("scripts/lint-skills"))
+
+  # Execute lint against copied artifacts, checking its diagnostic contract.
+  fixture = scratch.join("fixture")
+  FileUtils.mkdir_p(fixture)
+  %w[scripts skills registry.yaml sources.yaml].each { |name| FileUtils.cp_r(ROOT.join(name), fixture) }
+  skill = fixture.join("skills/qa/SKILL.md")
+  original = skill.read
+  reference = fixture.join("skills/prototype/references/logic.md")
+  reference_original = reference.read
+  cases = {
+    "dangling reference" => "\n[missing reference](references/missing.md)\n",
+    "agent-specific config path" => "\nLoad ~/.claude/skills/example/SKILL.md.\n",
+    "agent-specific harness name" => "\nStart a fresh Pi session.\n",
+    "agent-specific tool name" => "\nUse the Read tool, then Bash.\n",
+    "router or bootstrap dependency" => "\nThe bootstrap hook loads this skill.\n"
+  }
+  cases.each do |diagnostic, addition|
+    skill.write(original + addition)
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+    assert(output.include?("skills/qa/SKILL.md") && output.include?(diagnostic), "lint omitted #{diagnostic}: #{output}")
+  end
+  %w[user-invocable argument-hint tools model allowed-tools disable-model-invocation license compatibility metadata custom-key].each do |key|
+    skill.write(original.sub("---\n", "---\n#{key}: value\n"))
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+    assert(output.include?("skills/qa/SKILL.md: non-portable frontmatter key #{key}"), "lint omitted key #{key}")
+  end
+  skill.write(original)
+  [".pi/skills", ".codex/skills", ".opencode/skills", "~/.config/opencode/skills", "CLAUDE.md", "$CODEX_HOME/skills"].each do |path|
+    reference.write(reference_original + "\nLoad #{path}.\n")
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+    assert(output.include?("references/logic.md") && output.include?("agent-specific config path"), "lint accepted reference path #{path}")
+  end
+  reference.write(reference_original + "\nRead the result. Write a test. Edit the explanation; read and write files.\n")
+  skill.write(original + "\nRead the output and write a report.\n")
+  invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+
+  ROOTS.each do |agent, relative|
+    agent_home = scratch.join(agent)
+    root = agent_home.join(relative)
+    FileUtils.mkdir_p(root.join("unrelated-skill"))
+    root.join("unrelated-skill/marker").write("keep skill\n")
+    root.parent.join("settings.json").write("keep config\n")
+    before = snapshot(agent_home).reject { |_, value| value[0] == "directory" }
+    output = invoke(scratch, agent_home, "--agent", agent, "--check", success: false)
+    assert(output.include?("#{agent}/#{SKILLS.first}: missing or foreign install"), "check omitted per-skill failure")
+    invoke(scratch, agent_home, "--agent", agent)
+    SKILLS.each do |name|
+      target = root.join(name)
+      assert(target.symlink? && target.realpath == ROOT.join("skills", name), "#{agent}/#{name} not installed")
+    end
+    unexpected = snapshot(agent_home).keys.reject do |path|
+      before.key?(path) || path == relative || relative.start_with?("#{path}/") ||
+        SKILLS.any? { |name| path == "#{relative}/#{name}" } || path == "#{relative}/unrelated-skill"
+    end
+    assert(unexpected.empty?, "#{agent} wrote unexpected paths: #{unexpected}")
+    installed = snapshot(agent_home)
+    invoke(scratch, agent_home, "--agent", agent, "--check")
+    invoke(scratch, agent_home, "--agent", "#{agent},#{agent}")
+    assert(snapshot(agent_home) == installed, "#{agent} reinstall/check changed filesystem metadata or contents")
+    invoke(scratch, agent_home, "--agent", agent, "--uninstall")
+    SKILLS.each { |name| assert(!root.join(name).symlink? && !root.join(name).exist?, "#{agent} left #{name}") }
+    assert(snapshot(agent_home).reject { |_, value| value[0] == "directory" } == before, "#{agent} changed unrelated files")
+    invoke(scratch, agent_home, "--agent", agent, "--check", success: false)
+
+    # A colliding file, directory, foreign link, and dangling link all survive
+    # install, check, and uninstall, including links to a similarly named repo.
+    collision = root.join(SKILLS.first)
+    foreign = scratch.join("skills-foreign-#{agent}")
+    FileUtils.mkdir_p(foreign)
+    [:file, :directory, :link, :dangling].each do |kind|
+      case kind
+      when :file then collision.write("unrelated\n")
+      when :directory then collision.mkdir
+      when :link then File.symlink(foreign, collision)
+      when :dangling then File.symlink(scratch.join("absent-#{agent}"), collision)
+      end
+      preserved = snapshot(agent_home)
+      invoke(scratch, agent_home, "--agent", agent, success: false)
+      invoke(scratch, agent_home, "--agent", agent, "--check", success: false)
+      output = invoke(scratch, agent_home, "--agent", agent, "--uninstall")
+      assert(output.include?("leaving unrelated path #{collision}"), "uninstall did not report foreign path")
+      assert(snapshot(agent_home) == preserved, "#{agent} changed #{kind} collision")
+      kind == :directory ? collision.rmdir : collision.unlink
+    end
+    puts "PASS #{agent}: install/check/reinstall/uninstall, preservation and collisions"
+  end
+
+  all_home = scratch.join("all")
+  FileUtils.mkdir_p(all_home)
+  invoke(scratch, all_home)
+  invoke(scratch, all_home, "--check", "--agent", "all")
+  ROOTS.each_value do |relative|
+    SKILLS.each { |name| assert(all_home.join(relative, name).symlink?, "default install missed #{relative}/#{name}") }
+  end
+  discovery = invoke(scratch, all_home, "--home", all_home.to_s, "--checklist", command: ROOT.join("scripts/test-discovery"))
+  ROOTS.each_key { |agent| assert(discovery.include?("#{agent}:"), "discovery omitted #{agent}") }
+  SKILLS.each { |name| assert(discovery.include?("skills/#{name}/SKILL.md"), "checklist omitted #{name}") }
+  invoke(scratch, all_home, "--uninstall")
+  output = invoke(scratch, all_home, "--home", all_home.to_s, command: ROOT.join("scripts/test-discovery"), success: false)
+  assert(output.include?("0/#{SKILLS.length} links"), "discovery concealed missing links")
+  invoke(scratch, all_home, "--agent", "pi,codex", "--agent", "opencode")
+  assert(!all_home.join(ROOTS.fetch("claude-code"), SKILLS.first).exist?, "selection installed an unselected agent")
+  invoke(scratch, all_home, "--uninstall")
+  invoke(scratch, all_home, command: ROOT.join("install/pi"))
+  assert(all_home.join(ROOTS.fetch("pi"), SKILLS.first).symlink?, "pi alias failed")
+  assert(!all_home.join(ROOTS.fetch("codex"), SKILLS.first).exist?, "pi alias installed another agent")
+  invoke(scratch, all_home, "--uninstall", command: ROOT.join("install/pi"))
+  pi_root = all_home.join(ROOTS.fetch("pi"))
+  relative_source = ROOT.join("skills", SKILLS.first).relative_path_from(pi_root)
+  File.symlink(relative_source, pi_root.join(SKILLS.first))
+  invoke(scratch, all_home, "--agent", "pi")
+  invoke(scratch, all_home, "--agent", "pi", "--check")
+  assert(pi_root.join(SKILLS.first).readlink == relative_source, "reinstall replaced a valid relative link")
+  File.symlink(ROOT.join("skills/retired-test-skill"), pi_root.join("retired-test-skill"))
+  invoke(scratch, all_home, "--agent", "pi", "--uninstall")
+  assert(!pi_root.join("retired-test-skill").symlink?, "uninstall left an owned stale link")
+  [%w[--agent unknown], %w[--agent pi,unknown], ["--agent", ""], %w[--agent pi,],
+   %w[--agent], %w[--check --uninstall], %w[unexpected]].each do |args|
+    before = snapshot(all_home)
+    output = invoke(scratch, all_home, *args, success: false)
+    assert(output.include?("Usage:"), "bad arguments did not print usage: #{args}")
+    assert(snapshot(all_home) == before, "invalid arguments wrote files")
+  end
+
+  override_home = scratch.join("overrides")
+  FileUtils.mkdir_p(override_home)
+  overrides = { "PI_CODING_AGENT_DIR" => override_home.join("pi-custom").to_s,
+                "XDG_CONFIG_HOME" => override_home.join("xdg-custom").to_s,
+                "CODEX_HOME" => override_home.join("codex-custom").to_s,
+                "CLAUDE_CONFIG_DIR" => override_home.join("claude-custom").to_s }
+  invoke(scratch, override_home, overrides: overrides)
+  overrides.each do |key, path|
+    expected = Pathname.new(path).join(key == "XDG_CONFIG_HOME" ? "opencode/skills" : "skills")
+    SKILLS.each { |name| assert(expected.join(name).symlink?, "#{key} override ignored") }
+  end
+  invoke(scratch, override_home, "--check", overrides: overrides)
+  invoke(scratch, override_home, "--uninstall", overrides: overrides)
+
+  # Config symlinks must never redirect a write or deletion, even when all
+  # destinations are inside the test tree. All-agent preflight is atomic.
+  redirected_home = scratch.join("redirected")
+  outside = scratch.join("unrelated-config")
+  FileUtils.mkdir_p([redirected_home, outside])
+  outside.join("marker").write("keep\n")
+  File.symlink(outside, redirected_home.join(".claude"))
+  before = snapshot(scratch)
+  invoke(scratch, redirected_home, success: false)
+  invoke(scratch, redirected_home, "--uninstall", success: false)
+  assert(snapshot(scratch) == before, "installer followed a config symlink")
+
+  blocked_home = scratch.join("blocked")
+  collision = blocked_home.join(ROOTS.fetch("claude-code"), SKILLS.first)
+  FileUtils.mkdir_p(collision.parent)
+  collision.write("foreign file\n")
+  before = snapshot(blocked_home)
+  invoke(scratch, blocked_home, success: false)
+  assert(snapshot(blocked_home) == before, "late-agent collision caused a partial all-agent install")
+
+  puts "tooling tests passed for #{SKILLS.length} skills across #{ROOTS.length} agents (temporary HOME trees only)"
+end
