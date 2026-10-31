@@ -1,0 +1,116 @@
+version: 1
+intents:
+  - intent: completion-verification
+    owner: verify-completion
+    positive:
+      - "The implementation is done. Verify everything before you tell me it is complete."
+      - "Can I safely say this fix passes?"
+    near_miss:
+      - "What tests would you recommend for this design?"
+    project_overrides: []
+  - intent: review-feedback-reception
+    owner: receiving-code-review
+    positive:
+      - "A reviewer left these comments. Check them and implement only the sound ones."
+      - "This review suggestion seems questionable. Evaluate it against the codebase."
+    near_miss:
+      - "Review my current diff for production risks."
+    project_overrides: []
+  - intent: risky-change-validation
+    owner: risky-changes
+    positive:
+      - "We are changing billing defaults. Validate the real-world assumptions before implementation."
+      - "Is this provider-data filter safe to ship to customers?"
+    near_miss:
+      - "Rename this private test helper."
+    project_overrides: []
+  - intent: persistent-goal-loop
+    owner: goal-loop
+    positive:
+      - "Draft a persistent goal loop that stops when coverage reaches 80 percent."
+      - "Set up an autonomous run with an exact validation command and stop condition."
+    near_miss:
+      - "Make a normal implementation plan for this one-hour task."
+    project_overrides: []
+  - intent: module-design
+    owner: codebase-design
+    positive:
+      - "Design a smaller interface around this module and choose the right seam."
+      - "Find opportunities to deepen this shallow package."
+    near_miss:
+      - "Change this button's visual spacing."
+    project_overrides: []
+  - intent: throwaway-prototype
+    owner: prototype
+    positive:
+      - "Build a throwaway prototype to test whether this state model feels right."
+      - "Show several disposable UI variants before we choose the production design."
+    near_miss:
+      - "Implement the approved UI in production with tests."
+    project_overrides: []
+  - intent: bug-diagnosis
+    owner: diagnose-bug
+    positive:
+      - "Users see duplicate charges. Reproduce and diagnose the root cause before fixing it."
+      - "Investigate this intermittent performance regression from the user-facing path."
+    near_miss:
+      - "Add this already-specified feature using TDD."
+    project_overrides: []
+  - intent: advisory-code-review
+    owner: code-review
+    positive:
+      - "Review this branch and report findings without changing anything."
+      - "Check this diff against the specification and our coding standards."
+    near_miss:
+      - "Run the final delivery gate, push the branch, and open a pull request."
+    project_overrides: []
+  - intent: test-driven-development
+    owner: test-driven-development
+    positive:
+      - "Implement this behavior test-first and prove the test turns red."
+      - "Fix this bug with a failing regression test before production code."
+    near_miss:
+      - "Create a disposable prototype with no production intent."
+    project_overrides: []
+  - intent: user-surface-qa
+    owner: qa
+    positive:
+      - "QA this feature through the browser and report evidence without fixing it."
+      - "Test the CLI the way a user runs it and capture the failure evidence."
+    near_miss:
+      - "Review these source changes without running the product."
+    project_overrides: []
+  - intent: delivery-preflight
+    owner: ship
+    positive:
+      - "Prepare this work for delivery and stop before any push or pull request."
+      - "Run the local formatter, lint, test, documentation, and review preflight."
+    near_miss:
+      - "Use no-mistakes to gate and publish this committed branch."
+    project_overrides: []
+  - intent: skill-authoring
+    owner: skill-authoring
+    positive:
+      - "Create a new Pi skill and prove its positive and near-miss discovery prompts."
+      - "Refactor this oversized skill without creating a duplicate intent owner."
+    near_miss:
+      - "Write ordinary project documentation for this API."
+    project_overrides: []
+  - intent: worktree-lifecycle
+    owner: "external:treehouse"
+    guide: worktree-use
+    positive:
+      - "I need an isolated worktree. Explain how to use Treehouse safely in this supervised session."
+      - "What does treehouse get --lease do, and who should return the slot?"
+    near_miss:
+      - "Create a normal Git branch in my current assigned worktree."
+    project_overrides: []
+  - intent: gate-and-publish
+    owner: "external:no-mistakes"
+    guide: delivery-gate
+    positive:
+      - "Run no-mistakes on this committed feature branch and publish if every gate passes."
+      - "Use the installed delivery gate, including push and pull-request creation."
+    near_miss:
+      - "Review this uncommitted diff and do not publish anything."
+    project_overrides: []

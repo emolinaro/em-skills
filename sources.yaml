@@ -1,0 +1,232 @@
+version: 1
+last_reviewed: 2026-10-31
+skills:
+  verify-completion:
+    upstreams:
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/verification-before-completion/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Fresh evidence must precede every completion claim.
+      - Verification must match the exact claim being made.
+    local_changes:
+      - Renamed to a capability name and tightened for Pi discovery.
+      - Preserved explicit human gates for publication actions.
+    last_reviewed: 2026-10-31
+  receiving-code-review:
+    upstreams:
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/receiving-code-review/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Verify feedback against codebase reality before implementing it.
+      - Clarify related ambiguous items before partial implementation.
+    local_changes:
+      - Condensed examples while retaining technical pushback and per-item verification.
+    last_reviewed: 2026-10-31
+  risky-changes:
+    upstreams:
+      - repository: https://github.com/davidondrej/skills
+        revision: d5c727c82e55df04374888c1d708a1a65354d2ba
+        path: skills/ops-and-setup/risky-changes/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Validate product assumptions with research and realistic data, not tests alone.
+      - Record measurements and obtain product approval before shipping material behavior.
+    local_changes:
+      - Added explicit approval and deployment-authorization boundaries.
+    last_reviewed: 2026-10-31
+  goal-loop:
+    upstreams:
+      - repository: https://github.com/davidondrej/skills
+        revision: d5c727c82e55df04374888c1d708a1a65354d2ba
+        path: skills/agent-orchestration/goal-loop/SKILL.md
+        license: MIT
+    imported_ideas:
+      - A persistent goal needs an objective, constraints, validation, and a stop condition.
+      - Runtime support and lifecycle controls must be checked rather than assumed.
+    local_changes:
+      - Removed product links and narrowed lifecycle guidance to installed runtime help.
+    last_reviewed: 2026-10-31
+  codebase-design:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/codebase-design/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Deep-module vocabulary based on interfaces, seams, adapters, leverage, and locality.
+      - Public interfaces should also be the primary test surface.
+    local_changes:
+      - Moved optional deepening material into one-hop references.
+      - Removed mandatory parallel-agent assumptions.
+    last_reviewed: 2026-10-31
+  prototype:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/prototype/SKILL.md
+        license: MIT
+    imported_ideas:
+      - A prototype is a throwaway artifact that answers one design question.
+      - Logic and visual questions require different prototype shapes.
+    local_changes:
+      - Preserved the logic and UI branches in one-hop references.
+      - Removed branch publication instructions and added explicit disposal approval.
+    last_reviewed: 2026-10-31
+  diagnose-bug:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/diagnosing-bugs/SKILL.md
+        license: MIT
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/systematic-debugging/SKILL.md
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: investigate/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Start from an end-user-aligned feedback loop that can turn red.
+      - Trace causes backward, use condition checks, and escalate after three failed hypotheses.
+    local_changes:
+      - Rewritten as a portable reproduce-first diagnostic loop.
+    last_reviewed: 2026-10-31
+  code-review:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: review/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/code-review/SKILL.md
+        license: MIT
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/receiving-code-review/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Review standards and specification compliance as separate axes.
+      - Check production risk, trust boundaries, data loss, side effects, migrations, and gate integrity.
+    local_changes:
+      - Rewritten as read-only advisory review with a no-mistakes handoff.
+    last_reviewed: 2026-10-31
+  test-driven-development:
+    upstreams:
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/test-driven-development/SKILL.md
+        license: MIT
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/tdd/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Red must be observed before production implementation.
+      - Tests should exercise public seams through vertical behavior slices.
+      - Tautologies and implementation-detail assertions do not prove behavior.
+    local_changes:
+      - Condensed into a portable enforcement skill with explicit exception approval.
+    last_reviewed: 2026-10-31
+  qa:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: qa/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: qa-only/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Drive the closest end-user surface and preserve screenshot, console, and network evidence.
+      - Separate report-only QA from explicitly authorized fix mode.
+    local_changes:
+      - Merged both modes into one portable skill without browser-runtime assumptions.
+    last_reviewed: 2026-10-31
+  ship:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: ship/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Prepare changes through formatter, lint, test, documentation, and advisory-review gates.
+    local_changes:
+      - Reduced to a local preflight that stops before publication.
+      - Delegates the authorized delivery state machine to installed no-mistakes and never merges.
+    last_reviewed: 2026-10-31
+  skill-authoring:
+    upstreams:
+      - repository: https://github.com/davidondrej/skills
+        revision: d5c727c82e55df04374888c1d708a1a65354d2ba
+        path: skills/skill-authoring/effective-agent-skills/SKILL.md
+        license: MIT
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/writing-skills/SKILL.md
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: write-skill/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/productivity/writing-for-agents/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Portable one-concern format and progressive disclosure.
+      - Baseline pressure tests, an edit ladder, size checks, and drift checks.
+    local_changes:
+      - Rewritten for this registry, Pi discovery, and deterministic lint.
+    last_reviewed: 2026-10-31
+  worktree-use:
+    upstreams:
+      - repository: https://github.com/kunchenguid/treehouse
+        revision: f168807c583ec3afaec7635806b3688d5530e945
+        path: cmd/get.go and cmd/return.go
+        license: MIT
+    imported_ideas:
+      - Durable lease semantics and conservative worktree return behavior.
+    local_changes:
+      - Authored only an environment authority guide and command reference.
+      - Does not copy or reimplement Treehouse lifecycle logic.
+    last_reviewed: 2026-10-31
+  delivery-gate:
+    upstreams:
+      - repository: https://github.com/kunchenguid/no-mistakes
+        revision: 5732d1ed88a1572fa6115d6ede5d69bfec097946
+        path: skills/no-mistakes/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Explicitly authorized exact-head validation and publication through a managed state machine.
+    local_changes:
+      - Authored only an invocation and authority guide for the installed version.
+      - Does not copy or reimplement the managed pipeline body.
+    last_reviewed: 2026-10-31
+external_tools:
+  treehouse:
+    repository: https://github.com/kunchenguid/treehouse
+    reviewed_revision: f168807c583ec3afaec7635806b3688d5530e945
+    reviewed_version: v3.1.8
+    installed_revision: a2651e736cc2f4d16810688aedb476baa6162797
+    installed_version: v3.1.7
+    license: MIT
+    consumed_as_is: true
+    local_guide: worktree-use
+    last_reviewed: 2026-10-31
+  no-mistakes:
+    repository: https://github.com/kunchenguid/no-mistakes
+    reviewed_revision: 5732d1ed88a1572fa6115d6ede5d69bfec097946
+    reviewed_version: v1.106.1
+    installed_revision: 4822244e763fd4c3d7f48be6433f92df10bb5b33
+    installed_version: v1.84.0
+    license: MIT
+    consumed_as_is: true
+    local_guide: delivery-gate
+    last_reviewed: 2026-10-31

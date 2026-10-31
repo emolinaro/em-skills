@@ -1,0 +1,37 @@
+#!/usr/bin/env ruby
+
+require "yaml"
+
+root = File.expand_path("..", __dir__)
+registry = YAML.safe_load(File.read(File.join(root, "registry.yaml")), aliases: false)
+
+puts "# Fresh Pi discovery checklist"
+puts
+puts "Prerequisites:"
+puts
+puts "- Run `./install/pi --check`."
+puts "- Use a disposable repository and a fresh Pi session for every prompt."
+puts "- Record the loaded skill names before evaluating the response."
+puts "- For behavior-shaping skills, also run the prompt with this repository uninstalled and record the baseline."
+puts
+
+registry.fetch("intents").each do |entry|
+  owner = entry.fetch("owner")
+  skill = entry["guide"] || owner
+  puts "## #{skill}"
+  puts
+  puts "Intent owner: `#{owner}`"
+  puts
+  puts "Skill source: `skills/#{skill}/SKILL.md`"
+  puts
+  puts "Explicit invocation: start a fresh session and say, `Use the #{skill} skill for this request.`"
+  puts
+  puts "Positive prompts that must load `#{skill}`:"
+  puts
+  entry.fetch("positive").each { |prompt| puts "- [ ] #{prompt}" }
+  puts
+  puts "Near-miss prompts that must not load `#{skill}`:"
+  puts
+  entry.fetch("near_miss").each { |prompt| puts "- [ ] #{prompt}" }
+  puts
+end
