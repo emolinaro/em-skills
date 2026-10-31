@@ -130,10 +130,12 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
                                "Go to the website and fill the form.", "Click through the checkout flow.",
                                "Fill the login form and submit.", "Take a snapshot of the page after each step.",
                                "Click a button in the browser and verify the result.", "Reload the page and take a screenshot.",
-                               "Scroll the web page and read the URL.", "Fill in the web app's sign-up form."],
+                               "Scroll the web page and read the URL.", "Fill in the web app's sign-up form.",
+                               "Check the login form for validation errors."],
     "gh-axi" => ["Read the pull request comments.", "Use the forge to list issues.", "Fetch the repository's open issues.",
                  "Approve the pull request after CI passes.", "Label the GitHub issue as a bug.",
-                 "Assign the issue to the current owner.", "Reopen the pull request with a comment."],
+                 "Assign the issue to the current owner.", "Reopen the pull request with a comment.",
+                 "Triage the repository's open pull requests."],
     "lavish-axi" => ["Open a visual review surface for feedback."],
     "quota-axi" => ["Read the remaining quota.", "Check quota usage before starting."],
     "tasks-axi" => ["Read the backlog state.", "Update the backlog with the next task."]
@@ -162,6 +164,11 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Reproduce each issue before editing. Handle data-loss issues before cosmetic items.
     The owner can approve a new minimum version. If evidence is incomplete, label the item as a question.
     Provide a stable URL parameter for each variant. Keep the checkout path short.
+    Check the web server logs for errors. Check the URL in the configuration file before deploying.
+    Check the link target in the README. Use page objects to model the flows.
+    Triage the issues found in the local test run.
+    You must not open the browser without approval. You should not fill the form during review.
+    The agent must never click the button.
   TEXT
   invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   reference.write("Read the backlog state.\n")
