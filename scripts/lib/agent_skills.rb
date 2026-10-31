@@ -60,15 +60,4 @@ module AgentSkills
   rescue Errno::ENOENT, Errno::ELOOP, Errno::ENOTDIR
     false
   end
-
-  def self.owned_link?(target)
-    return false unless target.symlink?
-
-    # realdirpath resolves existing ancestors but also permits a removed final
-    # directory, so uninstall can clean a stale link left by a retired skill.
-    resolved = target.dirname.join(target.readlink).realdirpath
-    resolved.to_s.start_with?("#{SOURCE.realpath}/")
-  rescue Errno::ENOENT, Errno::ELOOP, Errno::ENOTDIR
-    false
-  end
 end
