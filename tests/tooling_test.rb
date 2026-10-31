@@ -172,6 +172,10 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Check the form markup in the template file.
     You must not open the browser without approval. You should not fill the form during review.
     The agent must never click the button.
+    - Never open the browser during setup. * Must not fill the login form unattended.
+    1. Should not click through the checkout flow without a human decision.
+    Nevertheless, the browser stays closed. Forever hold the browser path.
+    Do not open a pull request without approval; the gate does not authorize pushing to the forge.
   TEXT
   invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   reference.write("Read the backlog state.\n")
@@ -206,6 +210,16 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   skill.write(frontmatter + "\nOpen the browser but you must not click anything.\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("mechanism owner required: chrome-devtools-axi"), "mixed clause escaped owner lint: #{output}")
+  ["Fill the login form, and you must not submit it without approval.",
+   "- Open the browser but never click anything.",
+   "1. Fill the login form, then stop before submitting.",
+   "Nevertheless, open the browser and take the snapshot.",
+   "Check the quota for providers whose limits must not be exceeded.",
+   "Update the backlog for items that must not be automated yet."].each do |body|
+    skill.write(frontmatter + "\n#{body}\n")
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+    assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
+  end
   skill.write(frontmatter + "\nMerge the pull request and you must not delete the branch afterwards.\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("mechanism owner required: gh-axi"), "mixed forge clause escaped owner lint: #{output}")

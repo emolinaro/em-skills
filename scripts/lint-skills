@@ -136,7 +136,7 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
       operational = line.split(/[.!?;]/).map do |clause|
         head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
         next if head.nil? || head.strip.empty?
-        head unless head.match?(/\A\s*(?:[-*]|\d+\.)?\s*(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i)
+        head
       end.compact
       next unless operational.any? { |clause| clause.match?(pattern) }
 
