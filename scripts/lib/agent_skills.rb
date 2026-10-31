@@ -1,4 +1,5 @@
-# Shared path and link contracts for the installer and offline discovery report.
+# Path and link contracts for the offline discovery report and tooling tests.
+# install/skills implements the same contracts in Bash; keep the two in agreement.
 require "pathname"
 
 module AgentSkills
