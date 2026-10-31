@@ -64,6 +64,9 @@ Use the smallest change that solves the observed failure:
 Keep `SKILL.md` at or below 200 lines and 1,500 words.
 Check every instruction against current tools, project authority, and upstream behavior.
 Do not copy generated suite bodies or vendor runtime state machines.
+When a skill needs a mechanism, name its axi owner: `gh-axi` for forge work, `chrome-devtools-axi` for browsers, `lavish-axi` for visual review surfaces, `quota-axi` for quota reads, and `tasks-axi` for backlog state.
+Reference the installed owner skills, including `lavish` for `lavish-axi`; never duplicate their shims or describe a home-grown alternative.
+The dotfiles installation is the single installation path. This set only verifies prerequisites; it never installs, upgrades, pins, or vendors those tools.
 
 For imported ideas, read the upstream license first.
 Record repository, exact revision, path, license, imported ideas, local changes, and review date in `sources.yaml`.

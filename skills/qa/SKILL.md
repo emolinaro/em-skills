@@ -12,7 +12,7 @@ Use `fix` mode only when the user explicitly asks you to fix defects found durin
 
 Drive the product the way the user does:
 
-- Browser for web flows.
+- Browser through `chrome-devtools-axi` for web flows; use `browser-control` for its task boundaries and retained evidence.
 - Real device or simulator for device behavior.
 - CLI process for command-line behavior.
 - Public API client for API contracts.

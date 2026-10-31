@@ -7,7 +7,7 @@ usage() {
 Usage: skills [--agent NAME[,NAME] ...] [--check|--uninstall]
 Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
     --agent NAMES   Repeatable or comma-separated agent selection
-    --check         Check every selected skill without writing
+    --check         Check selected skills and external mechanisms without writing
     --uninstall     Remove only links into this repository's skills
     -h, --help      Show usage
 USAGE
@@ -175,6 +175,7 @@ if [[ ${#selected[@]} -eq 0 ]]; then selected=("${all_agents[@]}"); fi
 
 resolve_path "${BASH_SOURCE[0]}" || fail 'cannot resolve installer path'
 physical_directory "${resolved%/*}/.." || fail 'cannot resolve checkout directory'
+repo_root=$resolved
 physical_directory "$resolved/skills" || fail 'cannot resolve source skills directory'
 source_root=$resolved
 
@@ -247,6 +248,9 @@ if [[ "$mode" != uninstall ]]; then
       failures=1
     done
   done
+fi
+if [[ "$mode" == check ]]; then
+  bash "$repo_root/scripts/verify-mechanisms" || failures=1
 fi
 [[ $failures -eq 0 ]] || exit 1
 

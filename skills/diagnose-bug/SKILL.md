@@ -19,6 +19,7 @@ Write down:
 - The closest end-user surface that can reproduce it: browser, device, CLI, API, worker, or integration.
 
 Run that path before reading toward a favorite theory.
+Use `chrome-devtools-axi` for browser reproduction and `browser-control` for command and evidence guidance.
 Capture the exact output, screenshot, console entries, network exchange, logs, timing, and exit status that establish the baseline.
 
 If the failure cannot be reproduced, improve observability or narrow environmental differences.

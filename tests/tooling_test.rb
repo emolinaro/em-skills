@@ -9,6 +9,10 @@ SKILLS = ROOT.join("skills").children.select { |path| path.join("SKILL.md").file
 # Expected public locations are independent of the installer's path resolver.
 ROOTS = { "pi" => ".pi/agent/skills", "opencode" => ".config/opencode/skills",
           "codex" => ".codex/skills", "claude-code" => ".claude/skills" }.freeze
+MECHANISMS = { "chrome-devtools-axi" => "chrome-devtools-axi", "gh-axi" => "gh-axi",
+               "lavish-axi" => "lavish", "quota-axi" => "quota-axi", "tasks-axi" => "tasks-axi" }.freeze
+DOTFILES = "https://github.com/emolinaro/dotfiles".freeze
+SHIPPED_SKILLS = Pathname.new(ENV.fetch("HOME")).join(".agents/skills")
 
 def assert(condition, message)
   raise message unless condition
@@ -24,7 +28,35 @@ def snapshot(root)
   end
 end
 
-def invoke(scratch, home, *args, command: ROOT.join("install/skills"), overrides: {}, success: true)
+def installed_command(name)
+  path = ENV.fetch("PATH").split(File::PATH_SEPARATOR).map { |dir| Pathname.new(dir).join(name) }
+            .find { |candidate| candidate.file? && candidate.executable? }
+  assert(path, "missing CLI #{name}; install prerequisites through #{DOTFILES}")
+  path.realpath
+end
+
+def link_shipped_skills(home)
+  MECHANISMS.each_value do |name|
+    source = SHIPPED_SKILLS.join(name, "SKILL.md")
+    assert(source.file?, "missing skill shim #{name}/SKILL.md; install prerequisites through #{DOTFILES}")
+    destination = home.join(".agents/skills", name)
+    FileUtils.mkdir_p(destination)
+    File.symlink(source.realpath, destination.join("SKILL.md"))
+  end
+end
+
+def mechanism_path(scratch, label, omit: nil)
+  bin = scratch.join(label)
+  FileUtils.mkdir_p(bin)
+  (MECHANISMS.keys + %w[bash node]).each do |name|
+    File.symlink(installed_command(name), bin.join(name)) unless name == omit
+  end
+  # Keep only system utilities plus selected real executables, never the
+  # caller's tool directories. No tool is removed from the actual installation.
+  "#{bin}:/usr/bin:/bin"
+end
+
+def invoke(scratch, home, *args, command: ROOT.join("install/skills"), overrides: {}, success: true, exit_code: nil, read_only: false)
   env = { "PATH" => ENV.fetch("PATH"), "HOME" => home.to_s,
           "TMPDIR" => scratch.to_s, "XDG_CONFIG_HOME" => home.join(".config").to_s,
           "XDG_DATA_HOME" => home.join(".local/share").to_s,
@@ -38,12 +70,13 @@ def invoke(scratch, home, *args, command: ROOT.join("install/skills"), overrides
   end
   argv = [command.to_s, *args]
   if File.executable?("/usr/bin/sandbox-exec")
-    profile = "(version 1)(allow default)(deny network*)(deny file-write*)" \
-              "(allow file-write* (subpath #{scratch.to_s.to_json}) (literal \"/dev/null\"))"
+    profile = "(version 1)(allow default)(deny network*)(deny file-write*)(allow file-write* (literal \"/dev/null\"))"
+    profile += "(allow file-write* (subpath #{scratch.to_s.to_json}))" unless read_only
     argv = ["/usr/bin/sandbox-exec", "-p", profile, *argv]
   end
   output, status = Open3.capture2e(env, *argv, chdir: scratch.to_s, unsetenv_others: true)
   assert(status.success? == success, "unexpected exit #{status.exitstatus}: #{argv.inspect}\n#{output}")
+  assert(status.exitstatus == exit_code, "expected exit #{exit_code}, got #{status.exitstatus}: #{output}") if exit_code
   output
 end
 
@@ -87,14 +120,121 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   reference.write(reference_original + "\nRead the result. Write a test. Edit the explanation; read and write files.\n")
   skill.write(original + "\nRead the output and write a report.\n")
   invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+  reference.write(reference_original)
+
+  # Mechanism ownership is checked in the body, not satisfied by a description
+  # or a different tool. Pure product prose and authorization gates stay valid.
+  frontmatter = original[/\A---\n.*?\n---\n/m]
+  mechanism_cases = {
+    "chrome-devtools-axi" => ["Open the browser and inspect the page.", "Capture screenshots at both viewport sizes."],
+    "gh-axi" => ["Read the pull request comments.", "Use the forge to list issues.", "Fetch the repository's open issues."],
+    "lavish-axi" => ["Open a visual review surface for feedback."],
+    "quota-axi" => ["Read the remaining quota.", "Check quota usage before starting."],
+    "tasks-axi" => ["Read the backlog state.", "Update the backlog with the next task."]
+  }
+  mechanism_cases.each do |owner, bodies|
+    bodies.each do |body|
+      skill.write(frontmatter + "\n#{body}\n")
+      output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+      assert(output.include?("skills/qa/SKILL.md:") && output.include?("mechanism owner required: #{owner}"),
+             "lint omitted owner #{owner}: #{output}")
+      skill.write(frontmatter + "\n#{body} Use `#{owner}`.\n")
+      invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+    end
+  end
+  skill.write(frontmatter.sub("Use when", "Use when gh-axi is needed and") + "\nRead pull request comments with tasks-axi.\n")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("mechanism owner required: gh-axi"), "description or wrong owner bypassed lint")
+  skill.write(frontmatter + <<~TEXT)
+
+    Read the source and review the local diff. Write a regression test.
+    Browser compatibility is a product requirement. Quota limits affect billing.
+    A backlog can contain product ideas. A forge is not a local Git checkout.
+    Do not open a pull request without approval. Stop before pull-request creation.
+  TEXT
+  invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+  reference.write("Read the backlog state.\n")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("references/logic.md:1: mechanism owner required: tasks-axi"), "reference escaped owner lint")
+  reference.write("Read the backlog state with tasks-axi.\n")
+  invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+  skill.write(original)
+  reference.write(reference_original)
+  registry_file = fixture.join("registry.yaml")
+  registry_original = registry_file.read
+  registry_file.write(registry_original.sub("    owner_skill: lavish\n", "    owner_skill: lavish-axi\n"))
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("external owner lavish-axi must record shipped owner_skill lavish-axi"), "lint accepted mismatched shim ownership")
+  registry_file.write(registry_original.sub("    owner_skill: lavish\n", ""))
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("external owner requires a local guide or shipped owner_skill"), "lint accepted an external owner without a skill")
+  registry_file.write(registry_original)
+  puts "PASS lint: unnamed mechanisms rejected, owners and non-mechanism prose accepted"
+
+  # Real dotfiles tools and real shipped shims, with all writes confined to
+  # fixture setup. Verification itself must leave the entire HOME unchanged.
+  mechanism_home = scratch.join("mechanisms")
+  link_shipped_skills(mechanism_home)
+  verify = ROOT.join("scripts/verify-mechanisms")
+  full_path = mechanism_path(scratch, "mechanism-bin")
+  before = snapshot(scratch)
+  output = invoke(scratch, mechanism_home, command: verify,
+                  overrides: { "PATH" => full_path, "LAVISH_AXI_STATE_DIR" => scratch.join("unused-lavish-state").to_s },
+                  exit_code: 0, read_only: true)
+  assert(output.include?("5 CLIs and 5 skill shims"), "verification omitted success summary: #{output}")
+  assert(snapshot(scratch) == before, "verification changed the filesystem")
+  before = snapshot(mechanism_home)
+  MECHANISMS.each do |cli, shim|
+    missing_path = mechanism_path(scratch, "without-#{cli}", omit: cli)
+    output = invoke(scratch, mechanism_home, command: verify, overrides: { "PATH" => missing_path }, success: false, exit_code: 1, read_only: true)
+    assert(output.include?("missing CLI: #{cli}") && output.include?(DOTFILES), "missing tool diagnostic: #{output}")
+    assert(output.scan("missing CLI:").length == 1, "absence affected other CLIs: #{output}")
+    assert(snapshot(mechanism_home) == before, "missing-tool check changed HOME")
+
+    shim_home = scratch.join("without-shim-#{shim}")
+    link_shipped_skills(shim_home)
+    shim_home.join(".agents/skills", shim, "SKILL.md").unlink
+    preserved = snapshot(shim_home)
+    output = invoke(scratch, shim_home, command: verify, overrides: { "PATH" => full_path }, success: false, exit_code: 1, read_only: true)
+    assert(output.include?("missing skill shim: #{shim_home}/.agents/skills/#{shim}/SKILL.md (CLI #{cli})") && output.include?(DOTFILES),
+           "missing shim diagnostic: #{output}")
+    assert(snapshot(shim_home) == preserved, "missing-shim check repaired HOME")
+  end
+  failed_bin = scratch.join("failed-help")
+  FileUtils.mkdir_p(failed_bin)
+  failed_bin.join("gh-axi").write("#!/bin/sh\nexit 23\n")
+  FileUtils.chmod(0o755, failed_bin.join("gh-axi"))
+  output = invoke(scratch, mechanism_home, command: verify, overrides: { "PATH" => "#{failed_bin}:#{full_path}" }, success: false, exit_code: 1, read_only: true)
+  assert(output.include?("CLI --help failed: gh-axi") && output.include?(DOTFILES), "failing help was accepted: #{output}")
+  invoke(scratch, mechanism_home)
+  installed = snapshot(mechanism_home)
+  invoke(scratch, mechanism_home, "--check", overrides: { "PATH" => full_path }, exit_code: 0, read_only: true)
+  output = invoke(scratch, mechanism_home, "--check", overrides: { "PATH" => "#{scratch}/without-gh-axi:/usr/bin:/bin" }, success: false, exit_code: 1, read_only: true)
+  assert(output.include?("missing CLI: gh-axi"), "install --check omitted mechanism failure")
+  assert(snapshot(mechanism_home) == installed, "install --check changed HOME")
+  empty_home = scratch.join("missing-mechanisms")
+  FileUtils.mkdir_p(empty_home)
+  output = invoke(scratch, empty_home, command: verify, overrides: { "PATH" => "/usr/bin:/bin" }, success: false, exit_code: 1, read_only: true)
+  MECHANISMS.each do |cli, shim|
+    assert(output.include?("missing CLI: #{cli}") && output.include?("/.agents/skills/#{shim}/SKILL.md (CLI #{cli})"),
+           "verification stopped before reporting every failure: #{output}")
+  end
+  invoke(scratch, empty_home, "--help", command: verify, overrides: { "PATH" => "/usr/bin:/bin" }, read_only: true)
+  invoke(scratch, empty_home, "--unknown", command: verify, success: false, exit_code: 2, read_only: true)
+  # Explicitly exercise stock macOS Bash, not just whichever bash PATH selects.
+  invoke(scratch, mechanism_home, verify.to_s, command: "/bin/bash", read_only: true)
+  invoke(scratch, mechanism_home, ROOT.join("install/skills").to_s, "--check", command: "/bin/bash", read_only: true)
+  puts "PASS mechanisms: real tools/shims, missing PATH tools/shims, failed help, read-only install --check"
 
   ROOTS.each do |agent, relative|
     agent_home = scratch.join(agent)
     root = agent_home.join(relative)
     FileUtils.mkdir_p(root.join("unrelated-skill"))
+    link_shipped_skills(agent_home)
     root.join("unrelated-skill/marker").write("keep skill\n")
     root.parent.join("settings.json").write("keep config\n")
-    before = snapshot(agent_home).reject { |_, value| value[0] == "directory" }
+    existing = snapshot(agent_home)
+    before = existing.reject { |_, value| value[0] == "directory" }
     output = invoke(scratch, agent_home, "--agent", agent, "--check", success: false)
     assert(output.include?("#{agent}/#{SKILLS.first}: missing or foreign install"), "check omitted per-skill failure")
     invoke(scratch, agent_home, "--agent", agent)
@@ -103,7 +243,7 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
       assert(target.symlink? && target.realpath == ROOT.join("skills", name), "#{agent}/#{name} not installed")
     end
     unexpected = snapshot(agent_home).keys.reject do |path|
-      before.key?(path) || path == relative || relative.start_with?("#{path}/") ||
+      existing.key?(path) || path == relative || relative.start_with?("#{path}/") ||
         SKILLS.any? { |name| path == "#{relative}/#{name}" } || path == "#{relative}/unrelated-skill"
     end
     assert(unexpected.empty?, "#{agent} wrote unexpected paths: #{unexpected}")
@@ -141,6 +281,7 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
 
   all_home = scratch.join("all")
   FileUtils.mkdir_p(all_home)
+  link_shipped_skills(all_home)
   invoke(scratch, all_home)
   invoke(scratch, all_home, "--check", "--agent", "all")
   ROOTS.each_value do |relative|
@@ -149,6 +290,11 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   discovery = invoke(scratch, all_home, "--home", all_home.to_s, "--checklist", command: ROOT.join("scripts/test-discovery"))
   ROOTS.each_key { |agent| assert(discovery.include?("#{agent}:"), "discovery omitted #{agent}") }
   SKILLS.each { |name| assert(discovery.include?("skills/#{name}/SKILL.md"), "checklist omitted #{name}") }
+  MECHANISMS.each do |cli, shim|
+    assert(discovery.include?("Intent owner: `external:#{cli}`") && discovery.include?("Shipped owner skill: `#{shim}`"),
+           "checklist omitted external owner #{cli}/#{shim}")
+  end
+  assert(discovery.include?("~/.agents/skills/lavish/SKILL.md (external, installed by dotfiles)"), "checklist invented a local lavish guide")
   invoke(scratch, all_home, "--uninstall")
   output = invoke(scratch, all_home, "--home", all_home.to_s, command: ROOT.join("scripts/test-discovery"), success: false)
   assert(output.include?("0/#{SKILLS.length} links"), "discovery concealed missing links")
@@ -178,6 +324,7 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
 
   override_home = scratch.join("overrides")
   FileUtils.mkdir_p(override_home)
+  link_shipped_skills(override_home)
   overrides = { "PI_CODING_AGENT_DIR" => override_home.join("pi-custom").to_s,
                 "XDG_CONFIG_HOME" => override_home.join("xdg-custom").to_s,
                 "CODEX_HOME" => override_home.join("codex-custom").to_s,

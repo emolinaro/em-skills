@@ -114,3 +114,47 @@ intents:
     near_miss:
       - "Review this uncommitted diff and do not publish anything."
     project_overrides: []
+  - intent: browser-control
+    owner: "external:chrome-devtools-axi"
+    owner_skill: chrome-devtools-axi
+    guide: browser-control
+    positive:
+      - "Open this page and retain a screenshot, console messages, and network evidence."
+      - "Use the authorized browser session to fill this test form and inspect the result."
+    near_miss:
+      - "Review the page's source code without opening a browser."
+    project_overrides: []
+  - intent: forge-operations
+    owner: "external:gh-axi"
+    owner_skill: gh-axi
+    positive:
+      - "Read the pull request's review comments from the forge."
+      - "List the repository's open issues."
+    near_miss:
+      - "Inspect my local Git diff without consulting the forge."
+    project_overrides: []
+  - intent: visual-review-surface
+    owner: "external:lavish-axi"
+    owner_skill: lavish
+    positive:
+      - "Present these HTML variants as an interactive review surface for feedback."
+    near_miss:
+      - "Capture a screenshot of the existing product page."
+    project_overrides: []
+  - intent: quota-inspection
+    owner: "external:quota-axi"
+    owner_skill: quota-axi
+    positive:
+      - "Read the current provider quota and available capacity."
+    near_miss:
+      - "Design the quota limits for our product's billing model."
+    project_overrides: []
+  - intent: backlog-state
+    owner: "external:tasks-axi"
+    owner_skill: tasks-axi
+    positive:
+      - "Read the backlog and find the next ready task."
+      - "Mark this completed task done in the backlog."
+    near_miss:
+      - "Describe the implementation steps without changing backlog state."
+    project_overrides: []

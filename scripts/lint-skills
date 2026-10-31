@@ -114,6 +114,37 @@ SKILLS_ROOT.glob("**/*", File::FNM_DOTMATCH).select(&:file?).each do |path|
   end
 end
 
+# Recognize operational instructions rather than every mention of a product
+# concept. Authorization prohibitions do not themselves reach for a mechanism.
+# Each body/reference must name its owner; frontmatter is discovery metadata.
+mechanism_patterns = {
+  "chrome-devtools-axi" => /\b(?:open|navigate|drive|automate|inspect|browse|visit|test|exercise|control|use)\b[^.!?;\n]*\b(?:browser|web(?:\s+page|\s+flow|\s+site)?s?|website)s?\b|\b(?:capture|take|save)\b[^.!?;\n]*\bscreenshots?\b|\bbrowser\s+for\s+web\b/i,
+  "gh-axi" => /\b(?:use|read|fetch|inspect|list|open|create|update|edit|review|check|query|close|merge|comment|publish)\b[^.!?;\n]*\b(?:forge|github|gitlab|pull[ -]requests?|PRs?)\b|\b(?:fetch|list|file|close)\b[^.!?;\n]*\bissues?\b|\bgh\s+(?:pr|issue|api|run|repo)\b/i,
+  "lavish-axi" => /\b(?:open|create|build|show|use|present)\b[^.!?;\n]*\b(?:visual|interactive|comparison)\s+review\s+surface\b/i,
+  "quota-axi" => /\b(?:read|check|inspect|query|fetch|get|show|monitor)\b[^.!?;\n]*\bquotas?\b|\bquota\s+(?:reads?|readings?)\b/i,
+  "tasks-axi" => /\b(?:read|check|inspect|query|fetch|get|list|show|update|edit|triage|manage|add|remove)\b[^.!?;\n]*\bbacklog\b|\bbacklog\s+state\b/i
+}.freeze
+
+SKILLS_ROOT.glob("**/*.md").each do |path|
+  content = path.read
+  # Preserve line numbers while blanking metadata.
+  body = content.sub(/\A---\n.*?\n---\n/m) { |metadata| "\n" * metadata.count("\n") }
+  mechanism_patterns.each do |owner, pattern|
+    next if body.match?(/(?<![\w-])#{Regexp.escape(owner)}(?![\w-])/)
+
+    body.each_line.with_index(1) do |line, number|
+      clauses = line.split(/[.!?;]/)
+      operational = clauses.reject do |clause|
+        clause.match?(/\A\s*(?:[-*]|\d+\.)?\s*(?:do not|never|stop before|pause before|[^:]*does not authorize)\b/i)
+      end
+      next unless operational.any? { |clause| clause.match?(pattern) }
+
+      errors << "#{path.relative_path_from(ROOT)}:#{number}: mechanism owner required: #{owner}"
+      break
+    end
+  end
+end
+
 skill_dirs.each do |skill_dir|
   skill_dir.glob("**/*.md").each do |markdown|
     markdown.read.scan(/!?\[[^\]]*\]\(([^)]+)\)/).flatten.each do |raw_target|
@@ -167,7 +198,16 @@ else
     errors << "#{label}: project_overrides must be a list" unless entry["project_overrides"].is_a?(Array)
 
     if owner.is_a?(String) && owner.start_with?("external:")
-      errors << "#{label}: external owner requires a local guide" unless guide.is_a?(String) && skill_names.include?(guide)
+      owner_skill = entry["owner_skill"]
+      unless guide || owner_skill
+        errors << "#{label}: external owner requires a local guide or shipped owner_skill"
+      end
+      if guide && !(guide.is_a?(String) && skill_names.include?(guide))
+        errors << "#{label}: unknown local guide #{guide}"
+      end
+      if owner_skill && !(owner_skill.is_a?(String) && owner_skill.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/))
+        errors << "#{label}: invalid shipped owner_skill"
+      end
       registered_skills << guide if guide.is_a?(String)
     elsif owner.is_a?(String)
       errors << "#{label}: owner #{owner} is not a skill" unless skill_names.include?(owner)
@@ -192,6 +232,17 @@ else
   source_names = sources["skills"].keys
   (skill_names - source_names).each { |name| errors << "sources.yaml: missing provenance for #{name}" }
   (source_names - skill_names).each { |name| errors << "sources.yaml: provenance has no skill directory for #{name}" }
+  if registry.is_a?(Hash) && registry["intents"].is_a?(Array)
+    registry["intents"].each do |entry|
+      next unless entry.is_a?(Hash) && entry["owner_skill"]
+
+      tool = entry.fetch("owner", "").sub(/\Aexternal:/, "")
+      source = sources.fetch("external_tools", {})[tool]
+      unless source.is_a?(Hash) && source["owner_skill"] == entry["owner_skill"]
+        errors << "sources.yaml: external owner #{tool} must record shipped owner_skill #{entry['owner_skill']}"
+      end
+    end
+  end
 end
 
 ROOT.glob("**/*", File::FNM_DOTMATCH).select(&:file?).each do |path|

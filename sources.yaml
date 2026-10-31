@@ -1,5 +1,18 @@
 version: 1
 last_reviewed: 2026-10-31
+mechanism_installation:
+  source: https://github.com/emolinaro/dotfiles
+  policy: dotfiles is the single installation path; em-skills depends on it and only verifies.
+  installed_together:
+    - chrome-devtools-axi
+    - gh-axi
+    - lavish-axi
+    - quota-axi
+    - tasks-axi
+  skill_root: ~/.agents/skills
+  delegation: dotfiles installs the five CLIs together with their owner skill shims; em-skills references those shims without duplicating them.
+  excluded: em-skills never installs, upgrades, pins, or vendors these mechanisms; its checks and tests make no package-manager calls or downloads.
+  evidence: reviewed revisions record provenance only, never an installation pin.
 skills:
   verify-completion:
     upstreams:
@@ -75,6 +88,7 @@ skills:
     local_changes:
       - Preserved the logic and UI branches in one-hop references.
       - Removed branch publication instructions and added explicit disposal approval.
+      - Named lavish-axi with its shipped lavish skill for review surfaces and chrome-devtools-axi for UI evidence.
     last_reviewed: 2026-10-31
   diagnose-bug:
     upstreams:
@@ -95,6 +109,7 @@ skills:
       - Trace causes backward, use condition checks, and escalate after three failed hypotheses.
     local_changes:
       - Rewritten as a portable reproduce-first diagnostic loop.
+      - Named chrome-devtools-axi for browser reproduction and the browser-control evidence guide.
     last_reviewed: 2026-10-31
   code-review:
     upstreams:
@@ -148,6 +163,7 @@ skills:
       - Separate report-only QA from explicitly authorized fix mode.
     local_changes:
       - Merged both modes into one portable skill without browser-runtime assumptions.
+      - Named chrome-devtools-axi as the browser mechanism and browser-control as its evidence guide.
     last_reviewed: 2026-10-31
   ship:
     upstreams:
@@ -160,6 +176,7 @@ skills:
     local_changes:
       - Reduced to a local preflight that stops before publication.
       - Delegates the authorized delivery state machine to installed no-mistakes and never merges.
+      - Named gh-axi for read-only forge inspection without changing publication gates.
     last_reviewed: 2026-10-31
   skill-authoring:
     upstreams:
@@ -184,6 +201,7 @@ skills:
       - Baseline pressure tests, an edit ladder, size checks, and drift checks.
     local_changes:
       - Rewritten for this registry, portable discovery across supported agents, and deterministic lint.
+      - Required explicit axi mechanism ownership and references to the dotfiles-shipped owner skills.
     last_reviewed: 2026-10-31 # Re-reviewed for the agent-neutral discovery checklist.
   worktree-use:
     upstreams:
@@ -209,6 +227,26 @@ skills:
       - Authored only an invocation and authority guide for the installed version.
       - Does not copy or reimplement the managed pipeline body.
     last_reviewed: 2026-10-31
+  browser-control:
+    upstreams: []
+    authorship: Original local guide to the installed chrome-devtools-axi contract; no shim or runtime code copied.
+    command_evidence:
+      - chrome-devtools-axi --help
+      - chrome-devtools-axi open --help
+      - chrome-devtools-axi snapshot --help
+      - chrome-devtools-axi click --help
+      - chrome-devtools-axi fill --help
+      - chrome-devtools-axi screenshot --help
+      - chrome-devtools-axi console --help
+      - chrome-devtools-axi console-get --help
+      - chrome-devtools-axi network --help
+      - chrome-devtools-axi network-get --help
+      - chrome-devtools-axi eval --help
+    imported_ideas: []
+    local_changes:
+      - Reference the shipped chrome-devtools-axi owner skill without duplicating it.
+      - Document installed command syntax, task authorization, stable evidence, and the prohibition on substitute browser mechanisms.
+    last_reviewed: 2026-10-31
 external_tools:
   treehouse:
     repository: https://github.com/kunchenguid/treehouse
@@ -229,4 +267,50 @@ external_tools:
     license: MIT
     consumed_as_is: true
     local_guide: delivery-gate
+    last_reviewed: 2026-10-31
+  chrome-devtools-axi:
+    kind: external-mechanism
+    install_source: https://github.com/emolinaro/dotfiles
+    reviewed_revision: ee86912
+    source_paths: [home.nix, tests/axi-tools.nix]
+    capability: browser control and evidence
+    owner_skill: chrome-devtools-axi
+    local_guide: browser-control
+    consumed_as_is: true
+    last_reviewed: 2026-10-31
+  gh-axi:
+    kind: external-mechanism
+    install_source: https://github.com/emolinaro/dotfiles
+    reviewed_revision: ee86912
+    source_paths: [home.nix, tests/axi-tools.nix]
+    capability: forge operations
+    owner_skill: gh-axi
+    consumed_as_is: true
+    last_reviewed: 2026-10-31
+  lavish-axi:
+    kind: external-mechanism
+    install_source: https://github.com/emolinaro/dotfiles
+    reviewed_revision: ee86912
+    source_paths: [home.nix, tests/axi-tools.nix]
+    capability: visual review surfaces
+    owner_skill: lavish
+    consumed_as_is: true
+    last_reviewed: 2026-10-31
+  quota-axi:
+    kind: external-mechanism
+    install_source: https://github.com/emolinaro/dotfiles
+    reviewed_revision: ee86912
+    source_paths: [home.nix, tests/axi-tools.nix]
+    capability: quota reads
+    owner_skill: quota-axi
+    consumed_as_is: true
+    last_reviewed: 2026-10-31
+  tasks-axi:
+    kind: external-mechanism
+    install_source: https://github.com/emolinaro/dotfiles
+    reviewed_revision: ee86912
+    source_paths: [home.nix, tests/axi-tools.nix]
+    capability: backlog state
+    owner_skill: tasks-axi
+    consumed_as_is: true
     last_reviewed: 2026-10-31

@@ -13,6 +13,7 @@ This draft implements the Phase 0 safeguards and Phase 1 engineering core recomm
 - Each `SKILL.md` stays at or below 200 lines and 1,500 words.
 - Optional references sit one hop from the skill body under `references/`.
 - Deterministic checks belong in scripts, while skill prose carries judgment and decision points.
+- A skill needing a mechanism names its axi owner and references the shipped owner skill; it never describes a home-grown alternative or duplicates the shim.
 - Provenance stays in `sources.yaml` rather than consuming installed skill context.
 - Review skills report by default and never mutate by implication.
 - Push, pull-request creation, merge, deploy, destructive actions, and check waivers require an explicit human decision.
@@ -22,6 +23,23 @@ The `worktree-use` skill teaches the authority boundary and calls the installed 
 
 no-mistakes is the sole delivery-gate owner.
 The `delivery-gate` skill teaches the invocation boundary and calls the installed command directly without copying its review, test, push, pull-request, or CI state machine.
+
+## Mechanism owners
+
+| Capability | Tool | Owner skill |
+| --- | --- | --- |
+| Browser navigation, interaction, and evidence | `chrome-devtools-axi` | `chrome-devtools-axi`; local guide: `browser-control` |
+| Forge issues, pull requests, and remote state | `gh-axi` | `gh-axi` |
+| Visual review surfaces and feedback | `lavish-axi` | `lavish` |
+| Quota reads | `quota-axi` | `quota-axi` |
+| Backlog state | `tasks-axi` | `tasks-axi` |
+
+[The dotfiles repository](https://github.com/emolinaro/dotfiles) is the single installation path for all five CLIs and their skill shims under `~/.agents/skills`.
+It installs `chrome-devtools-axi`, `gh-axi`, `lavish-axi`, `quota-axi`, and `tasks-axi` together with those shims.
+The `lavish-axi` CLI's shim directory is named `lavish`, not `lavish-axi`.
+em-skills depends on that installation and only verifies it. It never installs, upgrades, pins, or vendors these mechanisms.
+The existing shims are the discoverable owners; this set references them instead of copying their bodies.
+These are agent-agnostic CLIs usable from pi, OpenCode, Codex, and Claude Code, with no native tool adapter or startup hook required by this set.
 
 ## Supported agents
 
@@ -43,7 +61,7 @@ The installer deliberately uses each agent's own root so ownership and removal r
 ## Install
 
 Requires git and Bash 3.2 or newer, including stock macOS Bash, on a filesystem supporting symlinks. Keep this checkout at a stable path while installed.
-Ruby, npm, and other language runtimes are not required to install or use the skills.
+The skill-link installer requires no Ruby, npm, or other language runtime. Mechanism executables and their runtime dependencies come from the separate dotfiles installation above.
 No arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`.
 An unknown or empty selection prints usage and fails before writing.
 
@@ -58,6 +76,9 @@ An unknown or empty selection prints usage and fails before writing.
 ./install/skills --agent all --check
 ./install/skills --agent claude-code --uninstall
 ./install/skills --help
+
+# Standalone, read-only prerequisite verification:
+./scripts/verify-mechanisms
 ```
 
 `install/pi` remains a thin compatibility alias for `install/skills --agent pi`.
@@ -66,6 +87,9 @@ Default installation uses the user roots in the matrix, honoring the named envir
 
 Reinstallation leaves correct links untouched. Install preflights every selected destination and refuses existing foreign files, directories, or symlinks, including broken links.
 `--check` writes nothing, reports every missing or foreign skill with its agent name, and fails on drift.
+It also runs `scripts/verify-mechanisms`, which checks that each of the five CLIs answers `--help` and each shipped shim has a readable `SKILL.md` under `~/.agents/skills`.
+The standalone check and `--check` exit non-zero on missing CLIs, failed help commands, or missing shims, name each failure, and point at the dotfiles repository for repair.
+Neither check writes, installs, repairs, or makes network calls. Install and uninstall still manage only this checkout's skill links.
 `--uninstall` removes only symlinks resolving inside this checkout's `skills/`, including stale links whose final source directory was removed; it reports unrelated entries left alone.
 Empty skill roots and unrelated config files stay intact. Symlinked config-root components are refused so they cannot redirect writes or removals into another tree.
 Config roots nested beneath a skill link planned by the same install are also refused before writing.
@@ -82,7 +106,9 @@ The experimental `allowed-tools` field and agent extensions such as `user-invoca
 Agents may ignore fields they do not implement; this repository never depends on those fields for behavior.
 
 Lint scans installed content under `skills/`, including descriptions, references, and helpers, for harness names, agent config paths, native tool identifiers, and router/bootstrap dependencies.
-Ordinary English verbs such as read and write (including sentence-initial Read and Write) remain valid; references to named tools do not.
+Ordinary English verbs such as read and write (including sentence-initial Read and Write) remain valid; agent-native tool identifiers do not.
+Operational browser, forge, visual review surface, backlog, and quota-read instructions must name the corresponding axi owner in the body or reference containing them.
+Lint reports `mechanism owner required: <tool>` for unnamed operations. Product prose and authorization prohibitions alone do not require a mechanism; a name in discovery frontmatter does not satisfy a body's ownership rule.
 Skill instructions must work when discovered and loaded directly on any supported agent.
 
 The developer tools `scripts/lint-skills`, `scripts/test-discovery`, and the tooling test harness require Ruby 2.6 or newer.
@@ -95,6 +121,7 @@ Run the local gates:
 ./scripts/lint-skills
 ./scripts/test-discovery
 bash tests/tooling.test.sh
+./scripts/verify-mechanisms
 ```
 
 By default, `scripts/test-discovery` creates and removes its own temporary HOME, installs all four agents there, reports user and project roots, and verifies every link.
@@ -113,6 +140,8 @@ A native loader that runs but misses a skill fails the check. No model prompts o
 ```
 
 The tooling suite isolates HOME and XDG directories for every installer command, strips inherited environment overrides, verifies unrelated skills/config files and idempotency, and tests collision and lint failures.
+It requires the real dotfiles tools and shims, links the existing shim files into temporary HOME fixtures, and verifies both standalone and installer checks with the real CLIs.
+Missing tools are simulated with a PATH that omits each executable; missing shims and failed help commands are also tested. No test makes package-manager calls or downloads, and no test writes into real user config directories.
 On macOS, an OS sandbox also prevents test subprocesses from writing outside their temporary tree or using the network.
 Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
 Hosted CI remains frozen; these are local gates.
@@ -154,7 +183,6 @@ The following owners are intentionally absent from this first draft:
 - Test and architecture audit: `test-audit`, `shared-code-audit`, and `eval-plan` for evidence-backed test value, extraction value, and paid evaluation design.
 - Memory and retrospective: `context-handoff`, `capture-learning`, and `retro` for durable handoff, evidence-backed learnings, and trend review.
 - Parallel execution: `parallel-work` and `execute-task-graph` for authorized independent work and dependency-frontier execution.
-- Browser control: `browser-control` for deterministic navigation, screenshots, console evidence, and network evidence through the available adapter.
 - Specialist packs: opt-in iOS QA and repair, PDF inspection and creation, diagram generation, and motion design.
 
 Merge, release, deploy, and canary workflows also remain separate, explicitly authorized operations rather than hidden extensions of `ship`.

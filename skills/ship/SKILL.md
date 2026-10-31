@@ -11,6 +11,7 @@ It is not the delivery gate and it never merges.
 ## 1. Fix the scope
 
 Inspect branch, status, comparison base, commits, and working-tree changes.
+Use local Git for local state and `gh-axi` for any read-only forge inspection needed by the task; read its installed owner skill and command help.
 Preserve unrelated user work and generated files.
 Confirm the intended requirements and repository instructions.
 
