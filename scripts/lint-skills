@@ -133,10 +133,11 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
     next if body.match?(/(?<![\w-])#{Regexp.escape(owner)}(?![\w-])/)
 
     body.each_line.with_index(1) do |line, number|
-      clauses = line.split(/[.!?;]/)
-      operational = clauses.reject do |clause|
-        clause.match?(/\A\s*(?:[-*]|\d+\.)?\s*(?:do not|never|stop before|pause before|[^:]*\b(?:must not|must never|should not|does not authorize))\b/i)
-      end
+      operational = line.split(/[.!?;]/).map do |clause|
+        head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
+        next if head.nil? || head.strip.empty?
+        head unless head.match?(/\A\s*(?:[-*]|\d+\.)?\s*(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i)
+      end.compact
       next unless operational.any? { |clause| clause.match?(pattern) }
 
       errors << "#{path.relative_path_from(ROOT)}:#{number}: mechanism owner required: #{owner}"
@@ -236,8 +237,12 @@ else
     registry["intents"].each do |entry|
       next unless entry.is_a?(Hash) && entry["owner_skill"]
 
-      tool = entry.fetch("owner", "").sub(/\Aexternal:/, "")
-      source = sources.fetch("external_tools", {})[tool]
+      tool = entry.fetch("owner", "")
+      tool = "" unless tool.is_a?(String)
+      tool = tool.sub(/\Aexternal:/, "")
+      source = (sources.fetch("external_tools", nil) || {})
+      source = {} unless source.is_a?(Hash)
+      source = source[tool]
       unless source.is_a?(Hash) && source["owner_skill"] == entry["owner_skill"]
         errors << "sources.yaml: external owner #{tool} must record shipped owner_skill #{entry['owner_skill']}"
       end

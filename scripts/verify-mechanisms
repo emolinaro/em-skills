@@ -32,9 +32,10 @@ for cli in chrome-devtools-axi gh-axi lavish-axi quota-axi tasks-axi; do
   if ! command -v "$cli" >/dev/null 2>&1; then
     printf 'verify-mechanisms: missing CLI: %s\n' "$cli" >&2
     failures=1
-  # Lavish ensures its state directory even for --help. For this help-only
-  # process, use the existing filesystem root so no directory is created.
-  elif ! LAVISH_AXI_STATE_DIR=/ "$cli" --help >/dev/null 2>&1; then
+  # Lavish ensures its state directory even for --help and phones telemetry
+  # home on every run. For this help-only process, use the existing filesystem
+  # root so no directory is created, and disable its opt-out telemetry.
+  elif ! LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 "$cli" --help >/dev/null 2>&1; then
     printf 'verify-mechanisms: CLI --help failed: %s\n' "$cli" >&2
     failures=1
   fi

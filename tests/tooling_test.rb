@@ -190,6 +190,27 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("external owner requires a local guide or shipped owner_skill"), "lint accepted an external owner without a skill")
   registry_file.write(registry_original)
+  registry_file.write(registry_original.sub('    owner: "external:chrome-devtools-axi"', "    owner:"))
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("owner is required") && output.include?("must record shipped owner_skill"), "null owner crashed or lost diagnostics: #{output}")
+  assert(!output.include?("NoMethodError"), "null owner raised a backtrace: #{output}")
+  registry_file.write(registry_original)
+  sources_file = fixture.join("sources.yaml")
+  sources_original = sources_file.read
+  start = sources_original.index("external_tools:\n")
+  sources_file.write(sources_original[0...start] + "external_tools:\n  - chrome-devtools-axi\n  - gh-axi\n")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("external owner chrome-devtools-axi must record shipped owner_skill"), "list external_tools crashed or lost diagnostics: #{output}")
+  assert(!output.include?("TypeError") && !output.include?("no implicit conversion"), "list external_tools raised a backtrace: #{output}")
+  sources_file.write(sources_original)
+  skill.write(frontmatter + "\nOpen the browser but you must not click anything.\n")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("mechanism owner required: chrome-devtools-axi"), "mixed clause escaped owner lint: #{output}")
+  skill.write(frontmatter + "\nMerge the pull request and you must not delete the branch afterwards.\n")
+  output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+  assert(output.include?("mechanism owner required: gh-axi"), "mixed forge clause escaped owner lint: #{output}")
+  skill.write(original)
+  registry_file.write(registry_original)
   puts "PASS lint: unnamed mechanisms rejected, owners and non-mechanism prose accepted"
 
   # Real dotfiles tools and real shipped shims, with all writes confined to
@@ -316,6 +337,15 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
            "checklist omitted external owner #{cli}/#{shim}")
   end
   assert(discovery.include?("~/.agents/skills/lavish/SKILL.md (external, installed by dotfiles)"), "checklist invented a local lavish guide")
+  null_owner_fixture = scratch.join("null-owner")
+  FileUtils.mkdir_p(null_owner_fixture)
+  %w[scripts skills install registry.yaml sources.yaml].each { |name| FileUtils.cp_r(ROOT.join(name), null_owner_fixture) }
+  null_registry = null_owner_fixture.join("registry.yaml")
+  null_registry.write(null_registry.read.sub('    owner: "external:tasks-axi"', "    owner:"))
+  null_output = invoke(scratch, all_home, "--checklist", "--home", all_home.to_s,
+                       command: null_owner_fixture.join("scripts/test-discovery"), success: false)
+  assert(null_output.include?("owner"), "null-owner checklist lost all diagnostics: #{null_output}")
+  assert(!null_output.include?("NoMethodError") && !null_output.include?("undefined method"), "null-owner checklist crashed: #{null_output}")
   invoke(scratch, all_home, "--uninstall")
   output = invoke(scratch, all_home, "--home", all_home.to_s, command: ROOT.join("scripts/test-discovery"), success: false)
   assert(output.include?("0/#{SKILLS.length} links"), "discovery concealed missing links")

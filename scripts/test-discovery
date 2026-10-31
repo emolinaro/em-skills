@@ -157,6 +157,7 @@ def checklist
   puts "For behavior-shaping skills, also record a no-skill baseline. Layout/loader checks do not prove activation."
   registry.fetch("intents").each do |entry|
     owner = entry.fetch("owner")
+    owner = "" unless owner.is_a?(String)
     skill = entry["guide"] || entry["owner_skill"] || owner
     source = if entry["guide"] || !owner.start_with?("external:")
                "skills/#{skill}/SKILL.md"
