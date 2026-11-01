@@ -167,6 +167,8 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Check the web server logs for errors. Check the URL in the configuration file before deploying.
     The documentation lives at https://docs.example.com/getting-started and api.example.com.
     Read package.json to find the entry point. See also www.example.com and settings.yaml.
+    Check the site at https://example.com. The login form markup is defined in the template.
+    Review config.yaml. The quarterly report covers i.e. the same period.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -230,10 +232,25 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    "Visit https://app.example.com in the browser.",
    "Open example.com in the browser.",
    "Open settings.json in the browser and click save.",
-   "Read the pull request at https://github.com/org/repo/pull/12 and list issues."].each do |body|
+   "Read the pull request at https://github.com/org/repo/pull/12 and list issues.",
+   "Open staging.example.com in the browser.",
+   "Open sub.example.co.uk in the browser.",
+   "Open, e.g., the login form.",
+   "Never open https://example.com/admin. Use the staging browser instead.",
+   "Never use the forge at https://github.com. List the issues.",
+   "Never check https://quota.example.com. Read the quota now.",
+   "Never update https://tasks.example.com. Read the backlog state after.",
+   "Never open https://example.com. Build a visual review surface for the findings."].each do |body|
     skill.write(frontmatter + "\n#{body}\n")
     output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
     assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
+  end
+  [["Never open https://example.com/admin. Use the staging browser instead.", "chrome-devtools-axi"],
+   ["Never use the forge at https://github.com. List the issues.", "gh-axi"],
+   ["Open staging.example.com in the browser.", "chrome-devtools-axi"],
+   ["Open, e.g., the login form.", "chrome-devtools-axi"]].each do |body, owner|
+    skill.write(frontmatter + "\n#{body} Use `#{owner}`.\n")
+    invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   end
   skill.write(frontmatter + "\nMerge the pull request and you must not delete the branch afterwards.\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)

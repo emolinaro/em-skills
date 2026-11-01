@@ -133,7 +133,9 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
     next if body.match?(/(?<![\w-])#{Regexp.escape(owner)}(?![\w-])/)
 
     body.each_line.with_index(1) do |line, number|
-      stripped = line.gsub(/(?:https?:\/\/|www\.)\S+/, " ").gsub(/\b\w+\.\w+\b/, " ")
+      stripped = line.gsub(/(?:https?:\/\/|www\.)(?:[^\s.!?;]|[.!?;](?=\S))*/, " ")
+                     .gsub(/\b\w\.(?:\w\.)+/, " ")
+                     .gsub(/\b[\w-]+(?:\.[\w-]+)+\b/, " ")
       operational = stripped.split(/[.!?;]/).map do |clause|
         head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
         next if head.nil? || head.strip.empty?
