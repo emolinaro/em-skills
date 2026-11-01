@@ -196,6 +196,25 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     assert(output.include?("skills/qa/SKILL.md:") && output.include?("mechanism owner required: #{owner}"),
            "accepted lexical boundary changed: #{body}: #{output}")
   end
+  # Accepted false negatives, documented in README. Conditional cannot and
+  # may-not clauses are split like prohibitions, hiding a comma tail without
+  # a contrastive marker. These are intentional accepted boundaries, not
+  # desired enforcement.
+  known_false_negatives = [
+    "If the login form cannot be submitted, open the browser and reproduce the failure.",
+    "If the pull request cannot be merged cleanly, list the issues that block it.",
+    "When the quota cannot be read offline, read the quota before starting work.",
+    "If the backlog cannot be parsed, update the backlog after the fix.",
+    "If the findings cannot be summarized in text, build a visual review surface for them.",
+    "The page may not load in CI, so open the website and check manually.",
+    "The forge may not be reachable, so list the issues from the local mirror."
+  ]
+  known_false_negatives.each do |body|
+    skill.write(frontmatter + "\n#{body}\n")
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), exit_code: 0)
+    assert(!output.include?("mechanism owner required"),
+           "conditional weak-modal boundary changed: #{body}: #{output}")
+  end
   skill.write(frontmatter.sub("Use when", "Use when gh-axi is needed and") + "\nRead pull request comments with tasks-axi.\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("mechanism owner required: gh-axi"), "description or wrong owner bypassed lint")
