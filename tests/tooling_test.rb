@@ -171,6 +171,8 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Review config.yaml. The quarterly report covers i.e. the same period.
     Check the score of 2.5. The login form markup is defined in the template.
     Check the score of 10.5. The markup thresholds are documented in the template.
+    Enter the value 3 in the U.S. The login form markup is defined in the template.
+    The meeting starts at 5 p.m. The markup review follows the same agenda.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -248,7 +250,18 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    "Budgets must never exceed 2.5. Then read the backlog state.",
    "Cost must not exceed 2.5. Then open a visual review surface for the findings.",
    "Timeout must not exceed 1.5. Then open the web page and fill the form.",
-   "Latency must not exceed 10.5. Then check the browser console for errors."].each do |body|
+   "Latency must not exceed 10.5. Then check the browser console for errors.",
+   "You must not deploy in the U.S. Open the browser and verify the page.",
+   "You must not merge in the U.S. Read the pull request comments.",
+   "Limits must not change in the U.S. Read the quota now.",
+   "Priorities must not shift in the U.S. Read the backlog state.",
+   "You must not present in the U.S. Build a visual review surface.",
+   "You must not deploy after 5 p.m. Open the browser and verify the page.",
+   "Open the browser, e.g. Safari, and verify the page.",
+   "Deploy after 5 p.m. and open the browser.",
+   "Open ./settings.json in the browser and click save.",
+   "Open ../reports/page.html in the browser.",
+   "Navigate to ./web/index.html in the browser."].each do |body|
     skill.write(frontmatter + "\n#{body}\n")
     output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
     assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
@@ -259,7 +272,10 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    ["Open, e.g., the login form.", "chrome-devtools-axi"],
    ["Latency must not exceed 2.5. Then check the browser console for errors.", "chrome-devtools-axi"],
    ["Rate limits must not exceed 2.5. Read the quota now.", "quota-axi"],
-   ["Latency must not exceed 10.5. Then check the browser console for errors.", "chrome-devtools-axi"]].each do |body, owner|
+   ["Latency must not exceed 10.5. Then check the browser console for errors.", "chrome-devtools-axi"],
+   ["You must not deploy in the U.S. Open the browser and verify the page.", "chrome-devtools-axi"],
+   ["Open the browser, e.g. Safari, and verify the page.", "chrome-devtools-axi"],
+   ["Open ./settings.json in the browser and click save.", "chrome-devtools-axi"]].each do |body, owner|
     skill.write(frontmatter + "\n#{body} Use `#{owner}`.\n")
     invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   end
