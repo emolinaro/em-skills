@@ -135,14 +135,15 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
     body.each_line.with_index(1) do |line, number|
       stripped = line.gsub(/(?:\.\.?\/)[^\s.!?;]*(?:\.[^\s.!?;]+)*/, " ")
                      .gsub(/(?:https?:\/\/|www\.)(?:[^\s.!?;]|[.!?;](?=\S))*/, " ")
-                     .gsub(/\b(?:e\.g|i\.e)\./, " ")
+                     .gsub(/\b(?:e\.g|i\.e)\./i, " ")
                      .gsub(/\b[A-Za-z](?:\.[A-Za-z])+\.(?=(?:\s+[A-Z0-9])|\s*$)/, ". ")
                      .gsub(/\b[A-Za-z](?:\.[A-Za-z])+\./, " ")
                      .gsub(/\b[\w-]+(?:\.[\w-]+)+\b/, " ")
-      operational = stripped.split(/[.!?;]/).map do |clause|
-        head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
-        next if head.nil? || head.strip.empty?
-        head
+      operational = stripped.split(/[.!?;]/).flat_map do |clause|
+        head, *tails = clause.split(/\b(?:do not|don't|must not|must never|should not|shall not|may not|cannot|never|stop before|pause before|does not authorize)\b[^,]*/i)
+        # A contrastive comma tail names a replacement action. Plain comma
+        # lists remain part of the prohibition.
+        [head, *tails.select { |tail| tail.match?(/\b(?:instead|but|rather|alternatively)\b/i) }]
       end.compact
       next unless operational.any? { |clause| clause.match?(pattern) }
 

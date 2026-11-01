@@ -150,6 +150,52 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
       invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
     end
   end
+  contrast_cases = [
+    ["chrome-devtools-axi", "Never test against production", "open the staging website instead."],
+    ["gh-axi", "Never read the local mirror", "fetch the issues from the forge instead."],
+    ["quota-axi", "Never read the local mirror", "read the quota instead."],
+    ["tasks-axi", "Never read the local mirror", "read the backlog instead."],
+    ["lavish-axi", "Never test locally", "build a visual review surface instead."]
+  ]
+  contrast_cases.each do |owner, prohibition, action|
+    [", ", ". ", "; "].each do |separator|
+      body = prohibition + separator + action
+      skill.write(frontmatter + "\n#{body}\n")
+      output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+      assert(output.include?("mechanism owner required: #{owner}"), "contrastive action escaped #{owner}: #{body}: #{output}")
+    end
+    skill.write(frontmatter + "\n#{prohibition}, #{action} Use `#{owner}`.\n")
+    invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+  end
+  exemplifier_cases = {
+    "chrome-devtools-axi" => "Fill, %s The login form, and submit.",
+    "gh-axi" => "Read key artifacts, %s Pull requests, from the forge.",
+    "quota-axi" => "Check provider limits, %s Quota usage, before starting.",
+    "tasks-axi" => "Update the items, %s Backlog entries, with the next task.",
+    "lavish-axi" => "Present, %s Visual review surfaces, for the findings."
+  }
+  exemplifier_cases.each do |owner, template|
+    %w[e.g. E.g. i.e. I.e.].each do |exemplifier|
+      body = format(template, exemplifier)
+      skill.write(frontmatter + "\n#{body}\n")
+      output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
+      assert(output.include?("mechanism owner required: #{owner}"), "exemplifier escaped #{owner}: #{body}: #{output}")
+      skill.write(frontmatter + "\n#{body} Use `#{owner}`.\n")
+      invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
+    end
+  end
+
+  # Accepted lexical boundaries, documented in README. These diagnostics are
+  # intentional known limitations, not candidates for further calibration.
+  known_limitations = {
+    "Check the server logs for browser errors." => "chrome-devtools-axi"
+  }
+  known_limitations.each do |body, owner|
+    skill.write(frontmatter + "\n#{body}\n")
+    output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false, exit_code: 1)
+    assert(output.include?("skills/qa/SKILL.md:") && output.include?("mechanism owner required: #{owner}"),
+           "accepted lexical boundary changed: #{body}: #{output}")
+  end
   skill.write(frontmatter.sub("Use when", "Use when gh-axi is needed and") + "\nRead pull request comments with tasks-axi.\n")
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("mechanism owner required: gh-axi"), "description or wrong owner bypassed lint")
@@ -174,6 +220,8 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Enter the value 3 in the U.S. The login form markup is defined in the template.
     The meeting starts at 5 p.m. The markup review follows the same agenda.
     The quarterly report covers e.g. the same period.
+    The quarterly report covers E.g. the same period.
+    The quarterly report covers I.e. the same period.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -185,6 +233,9 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     1. Should not click through the checkout flow without a human decision.
     Nevertheless, the browser stays closed. Forever hold the browser path.
     Do not open a pull request without approval; the gate does not authorize pushing to the forge.
+    Never open the browser, fill the login form, or read the quota without approval.
+    Don't open the browser. You shall not read the forge. You may not read the quota.
+    You cannot update the backlog. Never build a visual review surface without approval.
   TEXT
   invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   reference.write("Read the backlog state.\n")
@@ -228,6 +279,10 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
   assert(output.include?("mechanism owner required: chrome-devtools-axi"), "mixed clause escaped owner lint: #{output}")
   ["Fill the login form, and you must not submit it without approval.",
+   "Do not merge yet, but read the pull request comments first.",
+   "Never read the local mirror, rather fetch the issues from the forge.",
+   "Never test against production, alternatively open the staging website.",
+   "You must not fix it yourself, fetch the issues from the forge instead.",
    "- Open the browser but never click anything.",
    "1. Fill the login form, then stop before submitting.",
    "Nevertheless, open the browser and take the snapshot.",
