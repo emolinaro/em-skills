@@ -136,7 +136,7 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
                  "Approve the pull request after CI passes.", "Label the GitHub issue as a bug.",
                  "Assign the issue to the current owner.", "Reopen the pull request with a comment.",
                  "Triage the repository's open pull requests."],
-    "lavish-axi" => ["Open a visual review surface for feedback."],
+    "lavish-axi" => ["Open a visual review surface for feedback.", "Build visual review surfaces for the findings."],
     "quota-axi" => ["Read the remaining quota.", "Check quota usage before starting."],
     "tasks-axi" => ["Read the backlog state.", "Update the backlog with the next task."]
   }
@@ -173,6 +173,7 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Check the score of 10.5. The markup thresholds are documented in the template.
     Enter the value 3 in the U.S. The login form markup is defined in the template.
     The meeting starts at 5 p.m. The markup review follows the same agenda.
+    The quarterly report covers e.g. the same period.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -261,7 +262,12 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    "Deploy after 5 p.m. and open the browser.",
    "Open ./settings.json in the browser and click save.",
    "Open ../reports/page.html in the browser.",
-   "Navigate to ./web/index.html in the browser."].each do |body|
+   "Navigate to ./web/index.html in the browser.",
+   "Open pages, e.g. Twitter, in the browser.",
+   "Read key artifacts, e.g. Pull requests, from the forge.",
+   "Check provider limits, e.g. Quota usage, before starting.",
+   "Update the items, e.g. Backlog entries, with the next task.",
+   "Fill, e.g. The login form, and submit."].each do |body|
     skill.write(frontmatter + "\n#{body}\n")
     output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
     assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
