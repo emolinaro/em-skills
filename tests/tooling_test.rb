@@ -169,6 +169,8 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
     Read package.json to find the entry point. See also www.example.com and settings.yaml.
     Check the site at https://example.com. The login form markup is defined in the template.
     Review config.yaml. The quarterly report covers i.e. the same period.
+    Check the score of 2.5. The login form markup is defined in the template.
+    Check the score of 10.5. The markup thresholds are documented in the template.
     Check the link target in the README. Use page objects to model the flows.
     Triage the issues found in the local test run.
     Enter the form data into the database migration. Select the form generator template in the CLI.
@@ -240,7 +242,13 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
    "Never use the forge at https://github.com. List the issues.",
    "Never check https://quota.example.com. Read the quota now.",
    "Never update https://tasks.example.com. Read the backlog state after.",
-   "Never open https://example.com. Build a visual review surface for the findings."].each do |body|
+   "Never open https://example.com. Build a visual review surface for the findings.",
+   "Latency must not exceed 2.5. Then check the browser console for errors.",
+   "Rate limits must not exceed 2.5. Read the quota now.",
+   "Budgets must never exceed 2.5. Then read the backlog state.",
+   "Cost must not exceed 2.5. Then open a visual review surface for the findings.",
+   "Timeout must not exceed 1.5. Then open the web page and fill the form.",
+   "Latency must not exceed 10.5. Then check the browser console for errors."].each do |body|
     skill.write(frontmatter + "\n#{body}\n")
     output = invoke(scratch, home, command: fixture.join("scripts/lint-skills"), success: false)
     assert(output.include?("mechanism owner required:"), "mixed corpus clause escaped owner lint: #{body}: #{output}")
@@ -248,7 +256,10 @@ Dir.mktmpdir("em-skills-tooling-") do |dir|
   [["Never open https://example.com/admin. Use the staging browser instead.", "chrome-devtools-axi"],
    ["Never use the forge at https://github.com. List the issues.", "gh-axi"],
    ["Open staging.example.com in the browser.", "chrome-devtools-axi"],
-   ["Open, e.g., the login form.", "chrome-devtools-axi"]].each do |body, owner|
+   ["Open, e.g., the login form.", "chrome-devtools-axi"],
+   ["Latency must not exceed 2.5. Then check the browser console for errors.", "chrome-devtools-axi"],
+   ["Rate limits must not exceed 2.5. Read the quota now.", "quota-axi"],
+   ["Latency must not exceed 10.5. Then check the browser console for errors.", "chrome-devtools-axi"]].each do |body, owner|
     skill.write(frontmatter + "\n#{body} Use `#{owner}`.\n")
     invoke(scratch, home, command: fixture.join("scripts/lint-skills"))
   end

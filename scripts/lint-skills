@@ -134,7 +134,7 @@ SKILLS_ROOT.glob("**/*.md").each do |path|
 
     body.each_line.with_index(1) do |line, number|
       stripped = line.gsub(/(?:https?:\/\/|www\.)(?:[^\s.!?;]|[.!?;](?=\S))*/, " ")
-                     .gsub(/\b\w\.(?:\w\.)+/, " ")
+                     .gsub(/\b[A-Za-z]\.(?:[A-Za-z]\.)+/, " ")
                      .gsub(/\b[\w-]+(?:\.[\w-]+)+\b/, " ")
       operational = stripped.split(/[.!?;]/).map do |clause|
         head = clause.split(/\b(?:do not|must not|must never|should not|never|stop before|pause before|does not authorize)\b/i).first
