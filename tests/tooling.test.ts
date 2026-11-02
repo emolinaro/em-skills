@@ -593,6 +593,88 @@ test("end-to-end tooling", async (t) => {
     fs.writeFileSync(sourcesFile, sourcesOriginal);
   });
 
+  await t.test("psych scalar resolution", () => {
+    const fixture = path.join(scratch, "psych-scalars");
+    fs.mkdirSync(path.join(fixture, "skills/qa"), { recursive: true });
+    copyTool(LINT, fixture);
+    fs.writeFileSync(
+      path.join(fixture, "skills/qa/SKILL.md"),
+      "---\nname: qa\ndescription: Use when testing the lint.\n---\n\nRead the result.\n",
+    );
+    fs.writeFileSync(path.join(fixture, "sources.yaml"), "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n");
+    const registryFor = (entries: string): string =>
+      `version: 1\nintents:\n${entries}`;
+    const entry = (intent: string): string =>
+      `  - intent: ${intent}\n    owner: qa\n    positive:\n      - "qa"\n    near_miss:\n      - "near"\n    project_overrides: []\n`;
+
+    for (const scalar of ["12:34", "1_000", "1,000", "017", "0x1f", "0b101", "190:20:30", "15.0"]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(scalar)));
+      const output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${scalar} resolved to a string`);
+    }
+
+    for (const scalar of ["0o17", "12:60", "2020-02-31", "2020-13-01", "1.5e3", "0x", "0b"]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(scalar)));
+      lintFixture(fixture, "ok");
+    }
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(`${entry("017")}${entry("15")}`));
+    let output = lintFixture(fixture, "fail");
+    expectContains(output, "duplicate intent owner for 15", "octal duplicate was not detected");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(`${entry("12:34")}${entry("45240")}`));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "duplicate intent owner for 45240", "sexagesimal duplicate was not detected");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(`${entry("15")}${entry("15.0")}`));
+    output = lintFixture(fixture, "fail");
+    expectNotContains(output, "duplicate intent owner", "integer and float collided as duplicate intents");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: qa\n    owner: \"external:foo\"\n    guide: :sym\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "invalid YAML: Tried to load unspecified class: Symbol", "symbol scalar was accepted");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: qa\n    owner: \"external:foo\"\n    owner_skill: 1_000\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\nexternal_tools:\n  foo:\n    owner_skill: 1000\n",
+    );
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "skill qa has no intent record", "fixture must reach the cross-check state");
+    expectNotContains(output, "must record shipped owner_skill", "underscore integer failed numeric cross-check");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: qa\n    owner: \"external:foo\"\n    owner_skill: 15\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\nexternal_tools:\n  foo:\n    owner_skill: 15.0\n",
+    );
+    output = lintFixture(fixture, "fail");
+    expectNotContains(output, "must record shipped owner_skill", "integer and float failed numeric cross-check");
+
+    fs.writeFileSync(path.join(fixture, "skills/qa/SKILL.md"), "---\nname: !!str qa\ndescription: Use when testing the lint.\n---\n\nRead the result.\n");
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry("qa")));
+    fs.writeFileSync(path.join(fixture, "sources.yaml"), "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n");
+    lintFixture(fixture, "ok");
+    fs.writeFileSync(path.join(fixture, "skills/qa/SKILL.md"), "---\nname: qa\ndescription: Use when testing the lint.\n---\n\nRead the result.\n");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor("  - intent: qa\n    owner: \"external:foo\"\n    guide: !!str yes\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "unknown local guide yes", "tagged string guide was not resolved as a string");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor("  - intent: !!float 5\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "intents[0]: intent is required", "tagged float resolved to a string");
+  });
+
   await t.test("mechanism verification", () => {
     const mechanismHome = path.join(scratch, "mechanisms");
     fs.mkdirSync(mechanismHome, { recursive: true });

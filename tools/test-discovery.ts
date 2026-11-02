@@ -18,7 +18,7 @@ import {
   type SkillDirectory,
   type UserRoots,
 } from "./lib/skills";
-import { psychParse } from "./lib/psych-yaml";
+import { isPsychDate, isPsychFloat, psychParse } from "./lib/psych-yaml";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -342,19 +342,20 @@ function checklist(): void {
   const malformedEntryClass = (value: unknown): string => {
     if (value === null) return "NilClass";
     if (Array.isArray(value)) return "Array";
+    if (isPsychFloat(value)) return "Float";
     switch (typeof value) {
       case "string":
         return "String";
       case "boolean":
         return value ? "TrueClass" : "FalseClass";
       case "number":
-        return Number.isInteger(value) ? "Integer" : "Float";
+        return "Integer";
       default:
         return typeof value;
     }
   };
   for (const entry of (registry as { intents: unknown[] }).intents) {
-    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry) || isPsychFloat(entry) || isPsychDate(entry)) {
       console.log(`\n## (skipped malformed entry: ${malformedEntryClass(entry)})`);
       continue;
     }

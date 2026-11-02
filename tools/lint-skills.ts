@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkInterpreter } from "./lib/interpreter-gate";
-import { psychParse } from "./lib/psych-yaml";
+import { isPsychDate, isPsychFloat, psychParse, rubyNumericEquals } from "./lib/psych-yaml";
 import { type SkillDirectory } from "./lib/skills";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -50,7 +50,8 @@ function parseYaml(file: string): unknown | undefined {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return !isPsychFloat(value) && !isPsychDate(value);
 }
 
 function walkFiles(
@@ -423,7 +424,7 @@ function checkSources(registry: { valid: boolean; intents: number }): void {
     const owner = typeof entry.owner === "string" ? entry.owner : "";
     const tool = owner.replace(/^external:/, "");
     const source = isRecord(externalTools[tool]) ? (externalTools[tool] as Record<string, unknown>) : undefined;
-    if (!source || source.owner_skill !== ownerSkill) {
+    if (!source || !rubyNumericEquals(source.owner_skill, ownerSkill)) {
       errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${ownerSkill}`);
     }
   }

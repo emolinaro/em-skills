@@ -7496,7 +7496,22 @@ var PSYCH_TIME = /^-?\d{4}-\d{1,2}-\d{1,2}(?:[Tt]|\s+)\d{1,2}:\d\d:\d\d(?:\.\d*)
 var PSYCH_DATE = /^\d{4}-(?:1[012]|0\d|\d)-(?:[12]\d|3[01]|0\d|\d)$/;
 var PSYCH_TRUE = /^(?:yes|true|on)$/i;
 var PSYCH_FALSE = /^(?:no|false|off)$/i;
+var PSYCH_NULL = /^null$/i;
+var TEXTUAL = /^[^\d.:-]?[A-Za-z_\s!@#$%^&*(){}<>|/\\~;=]+/;
+var PSYCH_SYMBOL = /^:./;
+var SEXAGESIMAL_INT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}$/;
+var SEXAGESIMAL_FLOAT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}\.[0-9_]*$/;
+var PSYCH_FLOAT = /^(?:[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/;
+var PSYCH_INFINITY = /^[-+]?\.(?:inf|Inf|INF)$/;
+var PSYCH_NAN = /^\.(?:nan|NaN|NAN)$/;
+var PSYCH_INTEGER = /^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+)$/;
+var TAG_STR = "tag:yaml.org,2002:str";
+var TAG_FLOAT = "tag:yaml.org,2002:float";
+var TAG_INT = "tag:yaml.org,2002:int";
+var TAG_TIMESTAMP = "tag:yaml.org,2002:timestamp";
+var TAG_BINARY = "tag:yaml.org,2002:binary";
 var internedDates = /* @__PURE__ */ new Map();
+var internedFloats = /* @__PURE__ */ new Map();
 var PsychDate = class {
   iso;
   constructor(iso) {
@@ -7504,6 +7519,15 @@ var PsychDate = class {
   }
   toString() {
     return this.iso;
+  }
+};
+var PsychFloat = class {
+  value;
+  constructor(value) {
+    this.value = value;
+  }
+  toString() {
+    return rubyFloatToString(this.value);
   }
 };
 function psychDate(iso) {
@@ -7514,6 +7538,132 @@ function psychDate(iso) {
   }
   return instance;
 }
+function psychFloat(value) {
+  const key = String(value);
+  let instance = internedFloats.get(key);
+  if (instance === void 0) {
+    instance = new PsychFloat(value);
+    internedFloats.set(key, instance);
+  }
+  return instance;
+}
+function rubyFloatToString(value) {
+  if (Number.isNaN(value)) return "NaN";
+  if (value === Number.POSITIVE_INFINITY) return "Infinity";
+  if (value === Number.NEGATIVE_INFINITY) return "-Infinity";
+  if (Object.is(value, -0)) return "-0.0";
+  if (value === 0) return "0.0";
+  const absolute = Math.abs(value);
+  if (absolute >= 1e16 || absolute < 1e-4) {
+    const [mantissa, exponent] = value.toExponential().split("e");
+    const decorated = mantissa.includes(".") ? mantissa : `${mantissa}.0`;
+    const exponentSign = exponent[0];
+    const exponentDigits = exponent.slice(1).padStart(2, "0");
+    return `${decorated}e${exponentSign}${exponentDigits}`;
+  }
+  const text = value.toString();
+  return text.includes(".") || text.includes("e") ? text : `${text}.0`;
+}
+function daysInMonth(year, month) {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+function validCalendarDate(text) {
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(text);
+  if (match === null) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (month < 1 || month > 12) return false;
+  return day >= 1 && day <= daysInMonth(year, month);
+}
+function sexagesimal(parts) {
+  let total = 0;
+  for (let index = 0; index < parts.length; index += 1) {
+    total += Number(parts[index].replace(/_/g, "")) * 60 ** Math.abs(index - 2);
+  }
+  return total;
+}
+function parsePsychInteger(text) {
+  const sign = text.startsWith("-") ? -1 : 1;
+  const body = text.replace(/^[-+]/, "").replace(/[,_]/g, "");
+  if (/^0b[0-1]+$/.test(body)) return sign * parseInt(body.slice(2), 2);
+  if (/^0x[0-9a-fA-F]+$/.test(body)) return sign * parseInt(body.slice(2), 16);
+  if (/^0[0-7]+$/.test(body)) return sign * parseInt(body.slice(1), 8);
+  if (/^(?:0|[1-9][0-9]*)$/.test(body)) return sign * Number(body);
+  return void 0;
+}
+function parsePsychFloat(text) {
+  const stripped = text.replace(/[,_]/g, "");
+  if (PSYCH_INFINITY.test(stripped)) {
+    return stripped.startsWith("-") ? Number.NEGATIVE_INFINITY : Number.POSITIVE_INFINITY;
+  }
+  if (PSYCH_NAN.test(stripped)) return Number.NaN;
+  if (/^[-+]?\.$/.test(stripped)) return void 0;
+  const numeric = Number(stripped.replace(/\.([Ee]|$)/, "$1"));
+  return Number.isNaN(numeric) ? void 0 : numeric;
+}
+function tokenize(value, datePermitted) {
+  if (value === "") return null;
+  if (TEXTUAL.test(value) || value.includes("\n")) {
+    if (value.length > 5) return value;
+    if (/^[^ytonf~]/i.test(value)) return value;
+    if (value === "~" || PSYCH_NULL.test(value)) return null;
+    if (PSYCH_TRUE.test(value)) return true;
+    if (PSYCH_FALSE.test(value)) return false;
+    return value;
+  }
+  if (PSYCH_TIME.test(value)) throw new Error("Tried to load unspecified class: Time");
+  if (PSYCH_DATE.test(value)) {
+    if (!datePermitted) throw new Error("Tried to load unspecified class: Date");
+    if (!validCalendarDate(value)) return value;
+    return psychDate(value);
+  }
+  if (PSYCH_INFINITY.test(value) || PSYCH_NAN.test(value)) {
+    return psychFloat(parsePsychFloat(value));
+  }
+  if (PSYCH_SYMBOL.test(value)) throw new Error("Tried to load unspecified class: Symbol");
+  if (SEXAGESIMAL_INT.test(value)) {
+    return sexagesimal(value.split(":"));
+  }
+  if (SEXAGESIMAL_FLOAT.test(value)) {
+    const parts = value.split(":");
+    const last = parts.length - 1;
+    parts[last] = `0${parts[last]}`.replace(/^0([0-9_.]+)/, "$1");
+    return psychFloat(sexagesimal(parts));
+  }
+  if (PSYCH_FLOAT.test(value)) {
+    const parsed = parsePsychFloat(value);
+    if (parsed !== void 0) return psychFloat(parsed);
+    return value;
+  }
+  if (PSYCH_INTEGER.test(value.replace(/[,_]/g, ""))) {
+    const parsed = parsePsychInteger(value);
+    if (parsed !== void 0) return parsed;
+  }
+  return value;
+}
+function resolveTaggedScalar(value, tag, datePermitted) {
+  if (tag === TAG_STR) return value;
+  if (tag === TAG_FLOAT) {
+    const parsed = parsePsychFloat(value);
+    return parsed === void 0 ? value : psychFloat(parsed);
+  }
+  if (tag === TAG_INT) {
+    const parsed = parsePsychInteger(value);
+    return parsed === void 0 ? value : parsed;
+  }
+  if (tag === TAG_TIMESTAMP) {
+    if (/[Tt ]\d{1,2}:\d\d/.test(value)) throw new Error("Tried to load unspecified class: Time");
+    if (!datePermitted) throw new Error("Tried to load unspecified class: Date");
+    if (!PSYCH_DATE.test(value)) return value;
+    if (!validCalendarDate(value)) return value;
+    return psychDate(value);
+  }
+  if (tag === TAG_BINARY) {
+    return Buffer.from(value, "base64").toString("utf8");
+  }
+  return tokenize(value, datePermitted);
+}
 function psychParse(text, options) {
   const document = (0, import_yaml.parseDocument)(text, { uniqueKeys: false });
   if (document.errors.length > 0) throw document.errors[0];
@@ -7522,20 +7672,31 @@ function psychParse(text, options) {
       throw new Error(`Unknown alias: ${node.source}`);
     },
     Scalar(_key, node) {
-      if (node.type !== import_yaml.Scalar.PLAIN || typeof node.value !== "string") return void 0;
-      const value = node.value;
-      if (PSYCH_TIME.test(value)) throw new Error("Tried to load unspecified class: Time");
-      if (PSYCH_DATE.test(value)) {
-        if (!options.datePermitted) throw new Error("Tried to load unspecified class: Date");
-        node.value = psychDate(value);
-        return void 0;
-      }
-      if (PSYCH_TRUE.test(value)) node.value = true;
-      else if (PSYCH_FALSE.test(value)) node.value = false;
+      if (node.type !== import_yaml.Scalar.PLAIN) return void 0;
+      const raw = node.source ?? "";
+      const tag = typeof node.tag === "string" ? node.tag : null;
+      const resolved = tag === null ? tokenize(raw, options.datePermitted) : resolveTaggedScalar(raw, tag, options.datePermitted);
+      node.value = resolved;
       return void 0;
     }
   });
   return document.toJS();
+}
+function isPsychFloat(value) {
+  return value instanceof PsychFloat;
+}
+function isPsychDate(value) {
+  return value instanceof PsychDate;
+}
+function rubyNumericEquals(left, right) {
+  const leftNumeric = typeof left === "number" || left instanceof PsychFloat;
+  const rightNumeric = typeof right === "number" || right instanceof PsychFloat;
+  if (leftNumeric && rightNumeric) {
+    const leftValue = typeof left === "number" ? left : left.value;
+    const rightValue = typeof right === "number" ? right : right.value;
+    return leftValue === rightValue;
+  }
+  return left === right;
 }
 
 // tools/lint-skills.ts
@@ -7574,7 +7735,8 @@ function parseYaml(file) {
   }
 }
 function isRecord(value) {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  return !isPsychFloat(value) && !isPsychDate(value);
 }
 function walkFiles(root, predicate, skipDirectory) {
   const result = [];
@@ -7911,7 +8073,7 @@ function checkSources(registry) {
     const owner = typeof entry.owner === "string" ? entry.owner : "";
     const tool = owner.replace(/^external:/, "");
     const source = isRecord(externalTools[tool]) ? externalTools[tool] : void 0;
-    if (!source || source.owner_skill !== ownerSkill) {
+    if (!source || !rubyNumericEquals(source.owner_skill, ownerSkill)) {
       errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${ownerSkill}`);
     }
   }
