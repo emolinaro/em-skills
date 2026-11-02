@@ -89,8 +89,14 @@ export function skills(root: string): SkillDirectory[] {
   const entries = fs.readdirSync(source, { withFileTypes: true });
   const result: SkillDirectory[] = [];
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
     const directory = path.join(source, entry.name);
+    let isDirectory = false;
+    try {
+      isDirectory = fs.statSync(directory).isDirectory();
+    } catch {
+      isDirectory = false;
+    }
+    if (!isDirectory) continue;
     const skillFile = path.join(directory, "SKILL.md");
     let isFile = false;
     try {

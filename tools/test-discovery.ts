@@ -363,16 +363,18 @@ function checklist(): void {
       return record[key];
     };
     const owner = requireKey("owner");
-    const guide = typeof record.guide === "string" ? record.guide : "";
-    const ownerSkill = typeof record.owner_skill === "string" ? record.owner_skill : "";
+    const guide = record.guide;
+    const ownerSkill = record.owner_skill;
+    const guideTruthy = guide !== undefined && guide !== null && guide !== false;
+    const ownerSkillTruthy = ownerSkill !== undefined && ownerSkill !== null && ownerSkill !== false;
     const ownerText = typeof owner === "string" ? owner : "";
-    const skill = guide || ownerSkill || ownerText;
+    const skill = guideTruthy ? guide : ownerSkillTruthy ? ownerSkill : ownerText;
     const source =
-      guide || !ownerText.startsWith("external:")
+      guideTruthy || !ownerText.startsWith("external:")
         ? `skills/${skill}/SKILL.md`
         : `~/.agents/skills/${skill}/SKILL.md (external, installed by dotfiles)`;
     console.log(`\n## ${skill}\n\nIntent owner: \`${ownerText}\`\n\nSkill source: \`${source}\``);
-    if (ownerSkill) console.log(`\nShipped owner skill: \`${ownerSkill}\` (installed by dotfiles).`);
+    if (ownerSkillTruthy) console.log(`\nShipped owner skill: \`${ownerSkill}\` (installed by dotfiles).`);
     console.log(`\nExplicit invocation: Use the ${skill} skill for this request.`);
     console.log(`\nPositive prompts that must load \`${skill}\`:\n`);
     const positive = requireKey("positive");
@@ -383,14 +385,21 @@ function checklist(): void {
   }
 }
 
-function usage(): void {
-  console.log(`Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]
+const USAGE = `Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]
 Default: install and verify all agents in a disposable HOME; never use real config.
     --home DIR      Read-only layout report for an existing HOME, with environment root overrides
     --project DIR   Project base for the existing-HOME report
     --layout-only   Skip sandboxed native loader probes
     --checklist     Also print manual activation and behavior prompts
-    -h, --help      Show usage`);
+    -h, --help      Show usage`;
+
+function usage(): void {
+  console.log(USAGE);
+}
+
+function usageError(message: string): void {
+  console.error(`test-discovery: ${message}`);
+  console.error(USAGE);
 }
 
 async function main(): Promise<number> {
@@ -404,7 +413,7 @@ async function main(): Promise<number> {
     const argument = argv[index];
     if (argument === "--home") {
       if (index + 1 >= argv.length) {
-        usage();
+        usageError("missing argument: --home");
         return 1;
       }
       home = argv[index + 1];
@@ -414,7 +423,7 @@ async function main(): Promise<number> {
       index += 1;
     } else if (argument === "--project") {
       if (index + 1 >= argv.length) {
-        usage();
+        usageError("missing argument: --project");
         return 1;
       }
       project = argv[index + 1];
@@ -431,15 +440,17 @@ async function main(): Promise<number> {
     } else if (argument === "-h" || argument === "--help") {
       usage();
       return 0;
+    } else if (argument.startsWith("-") && argument !== "-") {
+      usageError(`invalid option: ${argument}`);
+      return 1;
     } else {
-      console.error(`test-discovery: invalid option: ${argument}`);
-      usage();
+      usageError(`invalid argument: ${argument}`);
       return 1;
     }
   }
 
   let success = true;
-  if (home) {
+  if (home !== undefined) {
     success = await report({ ...process.env, HOME: home }, project);
   } else {
     const scratch = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "em-skills-discovery-")));

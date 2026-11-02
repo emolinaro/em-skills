@@ -7539,8 +7539,14 @@ function walkFiles(root, predicate, skipDirectory) {
       if (entry.isDirectory()) {
         if (skipDirectory?.(file)) continue;
         visit(file);
-      } else if (entry.isFile() && predicate(file)) {
-        result.push(file);
+      } else {
+        let isFile = false;
+        try {
+          isFile = fs2.statSync(file).isFile();
+        } catch {
+          isFile = false;
+        }
+        if (isFile && predicate(file)) result.push(file);
       }
     }
   };
@@ -7566,8 +7572,14 @@ function lintSkillDirectories() {
   if (!skillsRootPresent()) return [];
   const result = [];
   for (const entry of fs2.readdirSync(SKILLS_ROOT, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
     const directory = path2.join(SKILLS_ROOT, entry.name);
+    let isDirectory = false;
+    try {
+      isDirectory = fs2.statSync(directory).isDirectory();
+    } catch {
+      isDirectory = false;
+    }
+    if (!isDirectory) continue;
     result.push({ name: entry.name, directory, skillFile: path2.join(directory, "SKILL.md") });
   }
   result.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
@@ -7777,8 +7789,10 @@ function checkRegistry() {
     }
     const intent = typeof entry.intent === "string" ? entry.intent : "";
     const owner = typeof entry.owner === "string" ? entry.owner : "";
-    const guide = typeof entry.guide === "string" ? entry.guide : "";
-    const ownerSkill = typeof entry.owner_skill === "string" ? entry.owner_skill : "";
+    const guide = entry.guide;
+    const ownerSkill = entry.owner_skill;
+    const guideTruthy = guide !== void 0 && guide !== null && guide !== false;
+    const ownerSkillTruthy = ownerSkill !== void 0 && ownerSkill !== null && ownerSkill !== false;
     if (intent === "") errors.push(`${label}: intent is required`);
     if (owner === "") errors.push(`${label}: owner is required`);
     if (!Array.isArray(entry.positive) || entry.positive.length === 0) {
@@ -7791,19 +7805,19 @@ function checkRegistry() {
       errors.push(`${label}: project_overrides must be a list`);
     }
     if (owner.startsWith("external:")) {
-      if (guide === "" && ownerSkill === "") {
+      if (!guideTruthy && !ownerSkillTruthy) {
         errors.push(`${label}: external owner requires a local guide or shipped owner_skill`);
       }
-      if (guide !== "" && !skillNames.has(guide)) {
+      if (guideTruthy && !(typeof guide === "string" && skillNames.has(guide))) {
         errors.push(`${label}: unknown local guide ${guide}`);
       }
-      if (ownerSkill !== "" && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ownerSkill)) {
+      if (ownerSkillTruthy && !(typeof ownerSkill === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(ownerSkill))) {
         errors.push(`${label}: invalid shipped owner_skill`);
       }
-      if (guide !== "") registeredSkills.push(guide);
+      if (typeof guide === "string") registeredSkills.push(guide);
     } else if (owner !== "") {
       if (!skillNames.has(owner)) errors.push(`${label}: owner ${owner} is not a skill`);
-      if (guide !== "") errors.push(`${label}: guide is only valid for an external owner`);
+      if (guideTruthy) errors.push(`${label}: guide is only valid for an external owner`);
       registeredSkills.push(owner);
     }
   }
@@ -7844,12 +7858,14 @@ function checkSources(registry) {
   if (!isRecord(registryValue) || !Array.isArray(registryValue.intents)) return;
   const externalTools = isRecord(sources.external_tools) ? sources.external_tools : {};
   for (const entry of registryValue.intents) {
-    if (!isRecord(entry) || typeof entry.owner_skill !== "string" || entry.owner_skill === "") continue;
+    if (!isRecord(entry)) continue;
+    const ownerSkill = entry.owner_skill;
+    if (ownerSkill === void 0 || ownerSkill === null || ownerSkill === false) continue;
     const owner = typeof entry.owner === "string" ? entry.owner : "";
     const tool = owner.replace(/^external:/, "");
     const source = isRecord(externalTools[tool]) ? externalTools[tool] : void 0;
-    if (!source || source.owner_skill !== entry.owner_skill) {
-      errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${entry.owner_skill}`);
+    if (!source || source.owner_skill !== ownerSkill) {
+      errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${ownerSkill}`);
     }
   }
 }

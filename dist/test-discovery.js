@@ -7434,8 +7434,14 @@ function skills(root) {
   const entries = fs.readdirSync(source, { withFileTypes: true });
   const result = [];
   for (const entry of entries) {
-    if (!entry.isDirectory()) continue;
     const directory = path.join(source, entry.name);
+    let isDirectory2 = false;
+    try {
+      isDirectory2 = fs.statSync(directory).isDirectory();
+    } catch {
+      isDirectory2 = false;
+    }
+    if (!isDirectory2) continue;
     const skillFile = path.join(directory, "SKILL.md");
     let isFile = false;
     try {
@@ -7767,18 +7773,20 @@ function checklist() {
       return record[key];
     };
     const owner = requireKey("owner");
-    const guide = typeof record.guide === "string" ? record.guide : "";
-    const ownerSkill = typeof record.owner_skill === "string" ? record.owner_skill : "";
+    const guide = record.guide;
+    const ownerSkill = record.owner_skill;
+    const guideTruthy = guide !== void 0 && guide !== null && guide !== false;
+    const ownerSkillTruthy = ownerSkill !== void 0 && ownerSkill !== null && ownerSkill !== false;
     const ownerText = typeof owner === "string" ? owner : "";
-    const skill = guide || ownerSkill || ownerText;
-    const source = guide || !ownerText.startsWith("external:") ? `skills/${skill}/SKILL.md` : `~/.agents/skills/${skill}/SKILL.md (external, installed by dotfiles)`;
+    const skill = guideTruthy ? guide : ownerSkillTruthy ? ownerSkill : ownerText;
+    const source = guideTruthy || !ownerText.startsWith("external:") ? `skills/${skill}/SKILL.md` : `~/.agents/skills/${skill}/SKILL.md (external, installed by dotfiles)`;
     console.log(`
 ## ${skill}
 
 Intent owner: \`${ownerText}\`
 
 Skill source: \`${source}\``);
-    if (ownerSkill) console.log(`
+    if (ownerSkillTruthy) console.log(`
 Shipped owner skill: \`${ownerSkill}\` (installed by dotfiles).`);
     console.log(`
 Explicit invocation: Use the ${skill} skill for this request.`);
@@ -7794,14 +7802,19 @@ Near-miss prompts that must not load \`${skill}\`:
     for (const prompt of Array.isArray(nearMiss) ? nearMiss : []) console.log(`- [ ] ${prompt}`);
   }
 }
-function usage() {
-  console.log(`Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]
+var USAGE = `Usage: test-discovery [--home DIR] [--project DIR] [--layout-only] [--checklist]
 Default: install and verify all agents in a disposable HOME; never use real config.
     --home DIR      Read-only layout report for an existing HOME, with environment root overrides
     --project DIR   Project base for the existing-HOME report
     --layout-only   Skip sandboxed native loader probes
     --checklist     Also print manual activation and behavior prompts
-    -h, --help      Show usage`);
+    -h, --help      Show usage`;
+function usage() {
+  console.log(USAGE);
+}
+function usageError(message) {
+  console.error(`test-discovery: ${message}`);
+  console.error(USAGE);
 }
 async function main() {
   let home;
@@ -7814,7 +7827,7 @@ async function main() {
     const argument = argv[index];
     if (argument === "--home") {
       if (index + 1 >= argv.length) {
-        usage();
+        usageError("missing argument: --home");
         return 1;
       }
       home = argv[index + 1];
@@ -7824,7 +7837,7 @@ async function main() {
       index += 1;
     } else if (argument === "--project") {
       if (index + 1 >= argv.length) {
-        usage();
+        usageError("missing argument: --project");
         return 1;
       }
       project = argv[index + 1];
@@ -7841,14 +7854,16 @@ async function main() {
     } else if (argument === "-h" || argument === "--help") {
       usage();
       return 0;
+    } else if (argument.startsWith("-") && argument !== "-") {
+      usageError(`invalid option: ${argument}`);
+      return 1;
     } else {
-      console.error(`test-discovery: invalid option: ${argument}`);
-      usage();
+      usageError(`invalid argument: ${argument}`);
       return 1;
     }
   }
   let success = true;
-  if (home) {
+  if (home !== void 0) {
     success = await report({ ...process.env, HOME: home }, project);
   } else {
     const scratch = fs2.realpathSync(fs2.mkdtempSync(path2.join(os.tmpdir(), "em-skills-discovery-")));
