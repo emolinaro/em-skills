@@ -1,6 +1,7 @@
 # UI prototype
 
 Build a comparison surface when the question concerns layout, hierarchy, interaction, or visual direction.
+Use `lavish-axi` for a visual review surface and its installed `lavish` owner skill for the current workflow.
 
 ## Variants
 
@@ -19,7 +20,7 @@ Use realistic content and edge cases:
 
 ## Evidence
 
-Capture a screenshot of every variant at the relevant viewport.
+Capture a screenshot of every variant at the relevant viewport through `chrome-devtools-axi`; use `browser-control` for retained evidence.
 Inspect spacing, alignment, typography, contrast, overflow, and state consistency.
 Record which variant best answers the design question and what still needs validation.
 

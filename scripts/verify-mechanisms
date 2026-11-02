@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Read-only prerequisite check. Compatible with stock macOS Bash 3.2.
+set -eo pipefail
+
+usage() {
+  printf '%s\n' \
+    'Usage: verify-mechanisms [--help]' \
+    'Check five installed axi CLIs with --help and their skill shims under ~/.agents/skills.' \
+    'Read-only: never installs, upgrades, pins, vendors, or repairs anything.' \
+    'Installation owner: https://github.com/emolinaro/dotfiles'
+}
+
+if [[ $# -gt 0 ]]; then
+  if [[ $# -eq 1 && ("$1" == --help || "$1" == -h) ]]; then
+    usage
+    exit 0
+  fi
+  usage >&2
+  exit 2
+fi
+
+if [[ "${HOME:-}" != /* ]]; then
+  printf 'verify-mechanisms: HOME must be an absolute path\n' >&2
+  exit 1
+fi
+
+failures=0
+for cli in chrome-devtools-axi gh-axi lavish-axi quota-axi tasks-axi; do
+  shim=$cli
+  if [[ "$cli" == lavish-axi ]]; then shim=lavish; fi
+
+  if ! command -v "$cli" >/dev/null 2>&1; then
+    printf 'verify-mechanisms: missing CLI: %s\n' "$cli" >&2
+    failures=1
+  # Lavish ensures its state directory even for --help and phones telemetry
+  # home on every run. For this help-only process, use the existing filesystem
+  # root so no directory is created, and disable its opt-out telemetry.
+  elif ! LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 "$cli" --help >/dev/null 2>&1; then
+    printf 'verify-mechanisms: CLI --help failed: %s\n' "$cli" >&2
+    failures=1
+  fi
+
+  skill_file=${HOME%/}/.agents/skills/$shim/SKILL.md
+  if [[ ! -f "$skill_file" || ! -r "$skill_file" ]]; then
+    printf 'verify-mechanisms: missing skill shim: %s (CLI %s)\n' "$skill_file" "$cli" >&2
+    failures=1
+  fi
+done
+
+if [[ $failures -ne 0 ]]; then
+  printf '%s\n' \
+    'verify-mechanisms: install or repair these prerequisites through https://github.com/emolinaro/dotfiles.' \
+    'em-skills only verifies that installation; it never installs or repairs mechanisms.' >&2
+  exit 1
+fi
+
+printf 'verify-mechanisms: OK (5 CLIs and 5 skill shims; lavish-axi uses lavish)\n'

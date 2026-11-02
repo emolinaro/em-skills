@@ -152,18 +152,34 @@ end
 
 def checklist
   registry = YAML.safe_load(AgentSkills::ROOT.join("registry.yaml").read, aliases: false)
+  unless registry.is_a?(Hash) && registry["intents"].is_a?(Array)
+    raise "registry.yaml: intents must be a list"
+  end
   puts "\n# Fresh-session behavior checklist (each supported agent)"
   puts "Use a disposable project and a fresh session for every prompt. Record loaded skills."
   puts "For behavior-shaping skills, also record a no-skill baseline. Layout/loader checks do not prove activation."
   registry.fetch("intents").each do |entry|
+    unless entry.is_a?(Hash)
+      puts "\n## (skipped malformed entry: #{entry.class})\n"
+      next
+    end
     owner = entry.fetch("owner")
-    skill = entry["guide"] || owner
-    puts "\n## #{skill}\n\nIntent owner: `#{owner}`\n\nSkill source: `skills/#{skill}/SKILL.md`"
+    owner = "" unless owner.is_a?(String)
+    skill = entry["guide"] || entry["owner_skill"] || owner
+    source = if entry["guide"] || !owner.start_with?("external:")
+               "skills/#{skill}/SKILL.md"
+             else
+               "~/.agents/skills/#{skill}/SKILL.md (external, installed by dotfiles)"
+             end
+    puts "\n## #{skill}\n\nIntent owner: `#{owner}`\n\nSkill source: `#{source}`"
+    puts "\nShipped owner skill: `#{entry['owner_skill']}` (installed by dotfiles)." if entry["owner_skill"]
     puts "\nExplicit invocation: Use the #{skill} skill for this request."
     puts "\nPositive prompts that must load `#{skill}`:\n\n"
-    entry.fetch("positive").each { |prompt| puts "- [ ] #{prompt}" }
+    positive = entry.fetch("positive")
+    (positive.is_a?(Array) ? positive : []).each { |prompt| puts "- [ ] #{prompt}" }
     puts "\nNear-miss prompts that must not load `#{skill}`:\n\n"
-    entry.fetch("near_miss").each { |prompt| puts "- [ ] #{prompt}" }
+    near_miss = entry.fetch("near_miss")
+    (near_miss.is_a?(Array) ? near_miss : []).each { |prompt| puts "- [ ] #{prompt}" }
   end
 end
 
