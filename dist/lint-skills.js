@@ -7815,7 +7815,7 @@ function checkRegistry() {
         errors.push(`${label}: invalid shipped owner_skill`);
       }
       if (typeof guide === "string") registeredSkills.push(guide);
-    } else if (owner !== "") {
+    } else if (typeof entry.owner === "string") {
       if (!skillNames.has(owner)) errors.push(`${label}: owner ${owner} is not a skill`);
       if (guideTruthy) errors.push(`${label}: guide is only valid for an external owner`);
       registeredSkills.push(owner);

@@ -140,10 +140,6 @@ function snapshot(root: string): string[] {
   return result.sort();
 }
 
-function nonDirectories(lines: string[]): string[] {
-  return lines.filter((line) => !line.includes("|dir|"));
-}
-
 function installedCommand(name: string): string {
   const search = (process.env.PATH ?? "").split(path.delimiter);
   for (const directory of search) {
