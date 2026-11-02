@@ -88,9 +88,9 @@ Each skill must work when discovered from its description and loaded directly.
 Run:
 
 ```sh
-./scripts/lint-skills
-./scripts/test-discovery --checklist
-bash tests/tooling.test.sh
+./dist/lint-skills.js
+./dist/test-discovery.js --checklist
+npm test
 ```
 
 Inspect the generated checklist and run it in fresh sessions for every supported agent before considering activation proven.
