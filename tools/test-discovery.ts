@@ -349,6 +349,7 @@ function checklist(): void {
       case "boolean":
         return value ? "TrueClass" : "FalseClass";
       case "number":
+      case "bigint":
         return "Integer";
       default:
         return typeof value;

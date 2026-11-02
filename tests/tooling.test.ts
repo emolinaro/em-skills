@@ -673,6 +673,80 @@ test("end-to-end tooling", async (t) => {
     fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor("  - intent: !!float 5\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"));
     output = lintFixture(fixture, "fail");
     expectContains(output, "intents[0]: intent is required", "tagged float resolved to a string");
+
+    for (const scalar of [".Nan", ".iNf", ".InF"]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(scalar)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${scalar} resolved to a string`);
+    }
+
+    for (const tagged of ["!!int yes", "!!int 1.5", "!!int 12:34", "!!int .5", "!!timestamp 12:34", "!!float 12:34", '!!int "yes"', '!!float "5"', "!float 5", "!int 7"]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${tagged} resolved to a string`);
+    }
+
+    for (const tagged of ["!!timestamp foo", "!timestamp foo", "!str 5", "!binary aGVsbG8="]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      lintFixture(fixture, "ok");
+    }
+
+    for (const bad of ["!!float foo", "!!float yes"]) {
+      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(bad)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "invalid YAML:", `${bad} produced no lint diagnostic`);
+    }
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      "version: 1\nintents:\n  - intent: qa\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n---\nextra: document\n",
+    );
+    lintFixture(fixture, "ok");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      "version: 1\nintents:\n  - <<: {owner: qa, positive: [\"qa\"], near_miss: [\"near\"], project_overrides: []}\n    intent: qa\n",
+    );
+    lintFixture(fixture, "ok");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      "version: 1\nintents:\n  - <<: [{owner: qa, positive: [\"qa\"], near_miss: [\"near\"], project_overrides: []}]\n    intent: qa\n",
+    );
+    lintFixture(fixture, "ok");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: 9007199254740993\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      `${fs.readFileSync(path.join(fixture, "registry.yaml"), "utf8")}${registryFor("  - intent: 9007199254740992\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n").replace("version: 1\nintents:\n", "")}`,
+    );
+    output = lintFixture(fixture, "fail");
+    expectNotContains(output, "duplicate intent owner", "bignum intents collapsed into a duplicate");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(`${entry("99999999999999999999")}${entry("99999999999999999999")}`));
+    output = lintFixture(fixture, "fail");
+    expectContains(
+      output,
+      "duplicate intent owner for 99999999999999999999",
+      "bignum duplicate rendered lossy digits",
+    );
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      "version: 1\nintents:\n  - intent: qa\n    owner: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\nextra:\n  15.0: a\n  15: b\n",
+    );
+    const warning = run(process.execPath, [path.join(fixture, "dist/lint-skills.js")], {
+      success: true,
+      sandbox: false,
+    });
+    expectNotContains(
+      warning.output,
+      "Keys with collection values will be stringified",
+      "yaml package key stringification warning leaked to stderr",
+    );
   });
 
   await t.test("mechanism verification", () => {

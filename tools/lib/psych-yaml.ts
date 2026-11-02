@@ -1,12 +1,22 @@
 // Psych safe_load-compatible YAML parsing for the lint and discovery tools.
 // The yaml package follows YAML 1.2 core semantics; Ruby's Psych follows 1.1
-// semantics. This module replicates the observable Psych scalar-scanner
-// behaviors the tools depend on: YAML 1.1 booleans (yes/no/on/off), integer
-// spellings (underscores, commas, 0b/0o-style octal prefixes, hex), base-60
-// sexagesimals, float spellings, symbol and Time rejection, optional Date
-// admission with calendar validation, tagged scalars, and alias rejection.
+// semantics. This module replicates the observable Psych scalar-scanner and
+// to_ruby behaviors the tools depend on: YAML 1.1 booleans (yes/no/on/off),
+// integer spellings (underscores, commas, 0b/0o-style octal prefixes, hex)
+// with arbitrary precision, base-60 sexagesimals, float spellings, symbol and
+// Time rejection, optional Date admission with calendar validation, tagged
+// scalars (including shorthand tags and quoted tagged nodes), YAML 1.1 merge
+// keys, first-document selection, and alias rejection.
 
-import { parseDocument, visit, Scalar, type Document } from "yaml";
+import {
+  parseAllDocuments,
+  visit,
+  Scalar,
+  YAMLMap,
+  YAMLSeq,
+  type Document,
+  type Pair,
+} from "yaml";
 
 const PSYCH_TIME =
   /^-?\d{4}-\d{1,2}-\d{1,2}(?:[Tt]|\s+)\d{1,2}:\d\d:\d\d(?:\.\d*)?(?:\s*(?:Z|[-+]\d{1,2}:?(?:\d\d)?))?$/;
@@ -18,18 +28,18 @@ const TEXTUAL = /^[^\d.:-]?[A-Za-z_\s!@#$%^&*(){}<>|/\\~;=]+/;
 const PSYCH_SYMBOL = /^:./;
 const SEXAGESIMAL_INT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}$/;
 const SEXAGESIMAL_FLOAT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}\.[0-9_]*$/;
-const PSYCH_FLOAT =
-  /^(?:[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/;
-const PSYCH_INFINITY = /^[-+]?\.(?:inf|Inf|INF)$/;
-const PSYCH_NAN = /^\.(?:nan|NaN|NAN)$/;
+const PSYCH_FLOAT = /^(?:[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?|[-+]?\.(?:inf|nan))$/i;
+const PSYCH_INFINITY = /^[-+]?\.(?:inf)$/i;
+const PSYCH_NAN = /^\.(?:nan)$/i;
 const PSYCH_INTEGER =
   /^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+)$/;
 
 const TAG_STR = "tag:yaml.org,2002:str";
 const TAG_FLOAT = "tag:yaml.org,2002:float";
-const TAG_INT = "tag:yaml.org,2002:int";
-const TAG_TIMESTAMP = "tag:yaml.org,2002:timestamp";
 const TAG_BINARY = "tag:yaml.org,2002:binary";
+const STR_TAG_FAMILY = /^!(?:str|ruby\/string)(?::(.*))?$/;
+
+const SAFE_INTEGER = 9007199254740991n;
 
 const internedDates = new Map<string, PsychDate>();
 const internedFloats = new Map<string, PsychFloat>();
@@ -109,22 +119,31 @@ function validCalendarDate(text: string): boolean {
   return day >= 1 && day <= daysInMonth(year, month);
 }
 
-function sexagesimal(parts: string[]): number {
-  let total = 0;
-  for (let index = 0; index < parts.length; index += 1) {
-    total += Number(parts[index].replace(/_/g, "")) * 60 ** Math.abs(index - 2);
-  }
-  return total;
+function boxInteger(value: bigint): number | bigint {
+  if (value > SAFE_INTEGER || value < -SAFE_INTEGER) return value;
+  return Number(value);
 }
 
-function parsePsychInteger(text: string): number | undefined {
-  const sign = text.startsWith("-") ? -1 : 1;
+function sexagesimal(parts: string[]): number | bigint {
+  let total = 0n;
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index].replace(/_/g, "");
+    const numeric = part.includes(".") ? Math.trunc(Number(part)) : Number(part);
+    total += BigInt(numeric) * 60n ** BigInt(Math.abs(index - 2));
+  }
+  return boxInteger(total);
+}
+
+function parsePsychInteger(text: string): number | bigint | undefined {
+  const negative = text.startsWith("-");
   const body = text.replace(/^[-+]/, "").replace(/[,_]/g, "");
-  if (/^0b[0-1]+$/.test(body)) return sign * parseInt(body.slice(2), 2);
-  if (/^0x[0-9a-fA-F]+$/.test(body)) return sign * parseInt(body.slice(2), 16);
-  if (/^0[0-7]+$/.test(body)) return sign * parseInt(body.slice(1), 8);
-  if (/^(?:0|[1-9][0-9]*)$/.test(body)) return sign * Number(body);
-  return undefined;
+  let value: bigint | undefined;
+  if (/^0b[0-1]+$/.test(body)) value = BigInt(`0b${body.slice(2)}`);
+  else if (/^0x[0-9a-fA-F]+$/.test(body)) value = BigInt(`0x${body.slice(2)}`);
+  else if (/^0[0-7]+$/.test(body)) value = BigInt(`0o${body.slice(1)}`);
+  else if (/^(?:0|[1-9][0-9]*)$/.test(body)) value = BigInt(body);
+  if (value === undefined) return undefined;
+  return boxInteger(negative ? -value : value);
 }
 
 function parsePsychFloat(text: string): number | undefined {
@@ -136,6 +155,18 @@ function parsePsychFloat(text: string): number | undefined {
   if (/^[-+]?\.$/.test(stripped)) return undefined;
   const numeric = Number(stripped.replace(/\.([Ee]|$)/, "$1"));
   return Number.isNaN(numeric) ? undefined : numeric;
+}
+
+function rubyFloatCoercion(tokenized: unknown): PsychFloat {
+  if (tokenized instanceof PsychFloat) return tokenized;
+  if (typeof tokenized === "number") return psychFloat(tokenized);
+  if (typeof tokenized === "bigint") return psychFloat(Number(tokenized));
+  if (typeof tokenized === "string") {
+    const parsed = parsePsychFloat(tokenized);
+    if (parsed !== undefined) return psychFloat(parsed);
+    throw new Error(`invalid value for Float(): "${tokenized}"`);
+  }
+  throw new Error(`can't convert ${String(tokenized)} into Float`);
 }
 
 function tokenize(value: string, datePermitted: boolean): unknown {
@@ -164,8 +195,10 @@ function tokenize(value: string, datePermitted: boolean): unknown {
   if (SEXAGESIMAL_FLOAT.test(value)) {
     const parts = value.split(":");
     const last = parts.length - 1;
-    parts[last] = `0${parts[last]}`.replace(/^0([0-9_.]+)/, "$1");
-    return psychFloat(sexagesimal(parts));
+    const integral = sexagesimal(parts.slice(0, last));
+    const whole = typeof integral === "bigint" ? Number(integral) : integral;
+    const fractional = Number(parts[last]);
+    return psychFloat(whole + fractional * 60);
   }
   if (PSYCH_FLOAT.test(value)) {
     const parsed = parsePsychFloat(value);
@@ -180,48 +213,77 @@ function tokenize(value: string, datePermitted: boolean): unknown {
 }
 
 function resolveTaggedScalar(value: string, tag: string | null, datePermitted: boolean): unknown {
-  if (tag === TAG_STR) return value;
-  if (tag === TAG_FLOAT) {
-    const parsed = parsePsychFloat(value);
-    return parsed === undefined ? value : psychFloat(parsed);
+  if (tag === TAG_STR || (tag !== null && STR_TAG_FAMILY.test(tag))) return value;
+  if (tag === TAG_FLOAT || tag === "!float") {
+    return rubyFloatCoercion(tokenize(value, datePermitted));
   }
-  if (tag === TAG_INT) {
-    const parsed = parsePsychInteger(value);
-    return parsed === undefined ? value : parsed;
-  }
-  if (tag === TAG_TIMESTAMP) {
-    if (/[Tt ]\d{1,2}:\d\d/.test(value)) throw new Error("Tried to load unspecified class: Time");
-    if (!datePermitted) throw new Error("Tried to load unspecified class: Date");
-    if (!PSYCH_DATE.test(value)) return value;
-    if (!validCalendarDate(value)) return value;
-    return psychDate(value);
-  }
-  if (tag === TAG_BINARY) {
+  if (tag === TAG_BINARY || tag === "!binary") {
     return Buffer.from(value, "base64").toString("utf8");
   }
   return tokenize(value, datePermitted);
 }
+
+function mergePairs(pairs: Pair[]): Pair[] {
+  const merged: Pair[] = [];
+  for (const pair of pairs) {
+    const key = pair.key;
+    if (key instanceof Scalar && key.source === "<<" && key.tag !== TAG_STR) {
+      if (pair.value instanceof YAMLMap) {
+        merged.push(...mergePairs(pair.value.items));
+      } else if (pair.value instanceof YAMLSeq) {
+        const sources = pair.value.items.filter((item): item is YAMLMap => item instanceof YAMLMap);
+        for (let index = sources.length - 1; index >= 0; index -= 1) {
+          merged.push(...mergePairs(sources[index].items));
+        }
+      } else {
+        merged.push(pair);
+      }
+    } else {
+      merged.push(pair);
+    }
+  }
+  return merged;
+}
+
+const PERMISSIVE_TIMESTAMP = {
+  tag: "tag:yaml.org,2002:timestamp",
+  resolve(source: string): string {
+    return source;
+  },
+};
 
 export interface PsychParseOptions {
   datePermitted: boolean;
 }
 
 export function psychParse(text: string, options: PsychParseOptions): unknown {
-  const document: Document = parseDocument(text, { uniqueKeys: false });
+  const documents = parseAllDocuments(text, {
+    uniqueKeys: false,
+    logLevel: "silent",
+    customTags: [PERMISSIVE_TIMESTAMP],
+  });
+  if (documents.length === 0) return null;
+  const document: Document = documents[0];
   if (document.errors.length > 0) throw document.errors[0];
   visit(document, {
     Alias(_key, node) {
       throw new Error(`Unknown alias: ${node.source}`);
     },
+    Map(_key, node) {
+      node.items = mergePairs(node.items);
+      return undefined;
+    },
     Scalar(_key, node) {
-      if (node.type !== Scalar.PLAIN) return undefined;
-      const raw = node.source ?? "";
+      if (node.tag === null || node.tag === undefined) {
+        if (node.type !== Scalar.PLAIN) return undefined;
+        node.value = tokenize(node.source ?? "", options.datePermitted);
+        return undefined;
+      }
       const tag = typeof node.tag === "string" ? node.tag : null;
-      const resolved =
+      node.value =
         tag === null
-          ? tokenize(raw, options.datePermitted)
-          : resolveTaggedScalar(raw, tag, options.datePermitted);
-      node.value = resolved;
+          ? node.value
+          : resolveTaggedScalar(node.source ?? "", tag, options.datePermitted);
       return undefined;
     },
   });

@@ -2032,7 +2032,7 @@ var require_YAMLMap = __commonJS({
       }
       return void 0;
     }
-    var YAMLMap = class extends Collection.Collection {
+    var YAMLMap2 = class extends Collection.Collection {
       static get tagName() {
         return "tag:yaml.org,2002:map";
       }
@@ -2149,7 +2149,7 @@ var require_YAMLMap = __commonJS({
         });
       }
     };
-    exports.YAMLMap = YAMLMap;
+    exports.YAMLMap = YAMLMap2;
     exports.findPair = findPair;
   }
 });
@@ -2159,18 +2159,18 @@ var require_map = __commonJS({
   "node_modules/yaml/dist/schema/common/map.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var YAMLMap = require_YAMLMap();
+    var YAMLMap2 = require_YAMLMap();
     var map = {
       collection: "map",
       default: true,
-      nodeClass: YAMLMap.YAMLMap,
+      nodeClass: YAMLMap2.YAMLMap,
       tag: "tag:yaml.org,2002:map",
       resolve(map2, onError) {
         if (!identity.isMap(map2))
           onError("Expected a mapping for this tag");
         return map2;
       },
-      createNode: (schema, obj, ctx) => YAMLMap.YAMLMap.from(schema, obj, ctx)
+      createNode: (schema, obj, ctx) => YAMLMap2.YAMLMap.from(schema, obj, ctx)
     };
     exports.map = map;
   }
@@ -2186,7 +2186,7 @@ var require_YAMLSeq = __commonJS({
     var identity = require_identity();
     var Scalar2 = require_Scalar();
     var toJS = require_toJS();
-    var YAMLSeq = class extends Collection.Collection {
+    var YAMLSeq2 = class extends Collection.Collection {
       static get tagName() {
         return "tag:yaml.org,2002:seq";
       }
@@ -2288,7 +2288,7 @@ var require_YAMLSeq = __commonJS({
         idx = Number(idx);
       return typeof idx === "number" && Number.isInteger(idx) && idx >= 0 ? idx : null;
     }
-    exports.YAMLSeq = YAMLSeq;
+    exports.YAMLSeq = YAMLSeq2;
   }
 });
 
@@ -2297,18 +2297,18 @@ var require_seq = __commonJS({
   "node_modules/yaml/dist/schema/common/seq.js"(exports) {
     "use strict";
     var identity = require_identity();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLSeq2 = require_YAMLSeq();
     var seq = {
       collection: "seq",
       default: true,
-      nodeClass: YAMLSeq.YAMLSeq,
+      nodeClass: YAMLSeq2.YAMLSeq,
       tag: "tag:yaml.org,2002:seq",
       resolve(seq2, onError) {
         if (!identity.isSeq(seq2))
           onError("Expected a sequence for this tag");
         return seq2;
       },
-      createNode: (schema, obj, ctx) => YAMLSeq.YAMLSeq.from(schema, obj, ctx)
+      createNode: (schema, obj, ctx) => YAMLSeq2.YAMLSeq.from(schema, obj, ctx)
     };
     exports.seq = seq;
   }
@@ -2661,7 +2661,7 @@ var require_pairs = __commonJS({
     var identity = require_identity();
     var Pair = require_Pair();
     var Scalar2 = require_Scalar();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLSeq2 = require_YAMLSeq();
     function resolvePairs(seq, onError) {
       if (identity.isSeq(seq)) {
         for (let i = 0; i < seq.items.length; ++i) {
@@ -2690,7 +2690,7 @@ ${cn.comment}` : item.comment;
     }
     function createPairs(schema, iterable, ctx) {
       const { replacer } = ctx;
-      const pairs2 = new YAMLSeq.YAMLSeq(schema);
+      const pairs2 = new YAMLSeq2.YAMLSeq(schema);
       pairs2.tag = "tag:yaml.org,2002:pairs";
       let i = 0;
       if (iterable && Symbol.iterator in Object(iterable))
@@ -2738,17 +2738,17 @@ var require_omap = __commonJS({
     "use strict";
     var identity = require_identity();
     var toJS = require_toJS();
-    var YAMLMap = require_YAMLMap();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLMap2 = require_YAMLMap();
+    var YAMLSeq2 = require_YAMLSeq();
     var pairs = require_pairs();
-    var YAMLOMap = class _YAMLOMap extends YAMLSeq.YAMLSeq {
+    var YAMLOMap = class _YAMLOMap extends YAMLSeq2.YAMLSeq {
       constructor() {
         super();
-        this.add = YAMLMap.YAMLMap.prototype.add.bind(this);
-        this.delete = YAMLMap.YAMLMap.prototype.delete.bind(this);
-        this.get = YAMLMap.YAMLMap.prototype.get.bind(this);
-        this.has = YAMLMap.YAMLMap.prototype.has.bind(this);
-        this.set = YAMLMap.YAMLMap.prototype.set.bind(this);
+        this.add = YAMLMap2.YAMLMap.prototype.add.bind(this);
+        this.delete = YAMLMap2.YAMLMap.prototype.delete.bind(this);
+        this.get = YAMLMap2.YAMLMap.prototype.get.bind(this);
+        this.has = YAMLMap2.YAMLMap.prototype.has.bind(this);
+        this.set = YAMLMap2.YAMLMap.prototype.set.bind(this);
         this.tag = _YAMLOMap.tag;
       }
       /**
@@ -2976,8 +2976,8 @@ var require_set = __commonJS({
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
-    var YAMLMap = require_YAMLMap();
-    var YAMLSet = class _YAMLSet extends YAMLMap.YAMLMap {
+    var YAMLMap2 = require_YAMLMap();
+    var YAMLSet = class _YAMLSet extends YAMLMap2.YAMLMap {
       constructor(schema) {
         super(schema);
         this.tag = _YAMLSet.tag;
@@ -2990,7 +2990,7 @@ var require_set = __commonJS({
           pair = new Pair.Pair(key.key, null);
         else
           pair = new Pair.Pair(key, null);
-        const prev = YAMLMap.findPair(this.items, pair.key);
+        const prev = YAMLMap2.findPair(this.items, pair.key);
         if (!prev)
           this.items.push(pair);
       }
@@ -2999,13 +2999,13 @@ var require_set = __commonJS({
        * Otherwise, returns the value of that Pair's key.
        */
       get(key, keepPair) {
-        const pair = YAMLMap.findPair(this.items, key);
+        const pair = YAMLMap2.findPair(this.items, key);
         return !keepPair && identity.isPair(pair) ? identity.isScalar(pair.key) ? pair.key.value : pair.key : pair;
       }
       set(key, value) {
         if (typeof value !== "boolean")
           throw new Error(`Expected boolean value for set(key, value) in a YAML set, not ${typeof value}`);
-        const prev = YAMLMap.findPair(this.items, key);
+        const prev = YAMLMap2.findPair(this.items, key);
         if (prev && !value) {
           this.items.splice(this.items.indexOf(prev), 1);
         } else if (!prev && value) {
@@ -3986,14 +3986,14 @@ var require_resolve_block_map = __commonJS({
   "node_modules/yaml/dist/compose/resolve-block-map.js"(exports) {
     "use strict";
     var Pair = require_Pair();
-    var YAMLMap = require_YAMLMap();
+    var YAMLMap2 = require_YAMLMap();
     var resolveProps = require_resolve_props();
     var utilContainsNewline = require_util_contains_newline();
     var utilFlowIndentCheck = require_util_flow_indent_check();
     var utilMapIncludes = require_util_map_includes();
     var startColMsg = "All mapping items must start at the same column";
     function resolveBlockMap({ composeNode, composeEmptyNode }, ctx, bm, onError, tag) {
-      const NodeClass = tag?.nodeClass ?? YAMLMap.YAMLMap;
+      const NodeClass = tag?.nodeClass ?? YAMLMap2.YAMLMap;
       const map = new NodeClass(ctx.schema);
       if (ctx.atRoot)
         ctx.atRoot = false;
@@ -4093,11 +4093,11 @@ var require_resolve_block_map = __commonJS({
 var require_resolve_block_seq = __commonJS({
   "node_modules/yaml/dist/compose/resolve-block-seq.js"(exports) {
     "use strict";
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLSeq2 = require_YAMLSeq();
     var resolveProps = require_resolve_props();
     var utilFlowIndentCheck = require_util_flow_indent_check();
     function resolveBlockSeq({ composeNode, composeEmptyNode }, ctx, bs, onError, tag) {
-      const NodeClass = tag?.nodeClass ?? YAMLSeq.YAMLSeq;
+      const NodeClass = tag?.nodeClass ?? YAMLSeq2.YAMLSeq;
       const seq = new NodeClass(ctx.schema);
       if (ctx.atRoot)
         ctx.atRoot = false;
@@ -4189,8 +4189,8 @@ var require_resolve_flow_collection = __commonJS({
     "use strict";
     var identity = require_identity();
     var Pair = require_Pair();
-    var YAMLMap = require_YAMLMap();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLMap2 = require_YAMLMap();
+    var YAMLSeq2 = require_YAMLSeq();
     var resolveEnd = require_resolve_end();
     var resolveProps = require_resolve_props();
     var utilContainsNewline = require_util_contains_newline();
@@ -4200,7 +4200,7 @@ var require_resolve_flow_collection = __commonJS({
     function resolveFlowCollection({ composeNode, composeEmptyNode }, ctx, fc, onError, tag) {
       const isMap = fc.start.source === "{";
       const fcName = isMap ? "flow map" : "flow sequence";
-      const NodeClass = tag?.nodeClass ?? (isMap ? YAMLMap.YAMLMap : YAMLSeq.YAMLSeq);
+      const NodeClass = tag?.nodeClass ?? (isMap ? YAMLMap2.YAMLMap : YAMLSeq2.YAMLSeq);
       const coll = new NodeClass(ctx.schema);
       coll.flow = true;
       const atRoot = ctx.atRoot;
@@ -4337,7 +4337,7 @@ var require_resolve_flow_collection = __commonJS({
               onError(keyStart, "DUPLICATE_KEY", "Map keys must be unique");
             map.items.push(pair);
           } else {
-            const map = new YAMLMap.YAMLMap(ctx.schema);
+            const map = new YAMLMap2.YAMLMap(ctx.schema);
             map.flow = true;
             map.items.push(pair);
             const endRange = (valueNode ?? keyNode).range;
@@ -4383,8 +4383,8 @@ var require_compose_collection = __commonJS({
     "use strict";
     var identity = require_identity();
     var Scalar2 = require_Scalar();
-    var YAMLMap = require_YAMLMap();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLMap2 = require_YAMLMap();
+    var YAMLSeq2 = require_YAMLSeq();
     var resolveBlockMap = require_resolve_block_map();
     var resolveBlockSeq = require_resolve_block_seq();
     var resolveFlowCollection = require_resolve_flow_collection();
@@ -4411,7 +4411,7 @@ var require_compose_collection = __commonJS({
         }
       }
       const expType = token.type === "block-map" ? "map" : token.type === "block-seq" ? "seq" : token.start.source === "{" ? "map" : "seq";
-      if (!tagToken || !tagName || tagName === "!" || tagName === YAMLMap.YAMLMap.tagName && expType === "map" || tagName === YAMLSeq.YAMLSeq.tagName && expType === "seq") {
+      if (!tagToken || !tagName || tagName === "!" || tagName === YAMLMap2.YAMLMap.tagName && expType === "map" || tagName === YAMLSeq2.YAMLSeq.tagName && expType === "seq") {
         return resolveCollection(CN, ctx, token, onError, tagName);
       }
       let tag = ctx.schema.tags.find((t) => t.tag === tagName && t.collection === expType);
@@ -7234,7 +7234,7 @@ var require_public_api = __commonJS({
       const lineCounter$1 = options.lineCounter || prettyErrors && new lineCounter.LineCounter() || null;
       return { lineCounter: lineCounter$1, prettyErrors };
     }
-    function parseAllDocuments(source, options = {}) {
+    function parseAllDocuments2(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
@@ -7248,7 +7248,7 @@ var require_public_api = __commonJS({
         return docs;
       return Object.assign([], { empty: true }, composer$1.streamInfo());
     }
-    function parseDocument2(source, options = {}) {
+    function parseDocument(source, options = {}) {
       const { lineCounter: lineCounter2, prettyErrors } = parseOptions(options);
       const parser$1 = new parser.Parser(lineCounter2?.addNewLine);
       const composer$1 = new composer.Composer(options);
@@ -7274,7 +7274,7 @@ var require_public_api = __commonJS({
       } else if (options === void 0 && reviver && typeof reviver === "object") {
         options = reviver;
       }
-      const doc = parseDocument2(src, options);
+      const doc = parseDocument(src, options);
       if (!doc)
         return null;
       doc.warnings.forEach((warning) => log.warn(doc.options.logLevel, warning));
@@ -7309,8 +7309,8 @@ var require_public_api = __commonJS({
       return new Document.Document(value, _replacer, options).toString(options);
     }
     exports.parse = parse;
-    exports.parseAllDocuments = parseAllDocuments;
-    exports.parseDocument = parseDocument2;
+    exports.parseAllDocuments = parseAllDocuments2;
+    exports.parseDocument = parseDocument;
     exports.stringify = stringify;
   }
 });
@@ -7327,8 +7327,8 @@ var require_dist = __commonJS({
     var identity = require_identity();
     var Pair = require_Pair();
     var Scalar2 = require_Scalar();
-    var YAMLMap = require_YAMLMap();
-    var YAMLSeq = require_YAMLSeq();
+    var YAMLMap2 = require_YAMLMap();
+    var YAMLSeq2 = require_YAMLSeq();
     var cst = require_cst();
     var lexer = require_lexer();
     var lineCounter = require_line_counter();
@@ -7352,8 +7352,8 @@ var require_dist = __commonJS({
     exports.isSeq = identity.isSeq;
     exports.Pair = Pair.Pair;
     exports.Scalar = Scalar2.Scalar;
-    exports.YAMLMap = YAMLMap.YAMLMap;
-    exports.YAMLSeq = YAMLSeq.YAMLSeq;
+    exports.YAMLMap = YAMLMap2.YAMLMap;
+    exports.YAMLSeq = YAMLSeq2.YAMLSeq;
     exports.CST = cst;
     exports.Lexer = lexer.Lexer;
     exports.LineCounter = lineCounter.LineCounter;
@@ -7496,15 +7496,15 @@ var TEXTUAL = /^[^\d.:-]?[A-Za-z_\s!@#$%^&*(){}<>|/\\~;=]+/;
 var PSYCH_SYMBOL = /^:./;
 var SEXAGESIMAL_INT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}$/;
 var SEXAGESIMAL_FLOAT = /^[-+]?[0-9][0-9_]*(:[0-5]?[0-9]){1,2}\.[0-9_]*$/;
-var PSYCH_FLOAT = /^(?:[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?|[-+]?\.(?:inf|Inf|INF)|\.(?:nan|NaN|NAN))$/;
-var PSYCH_INFINITY = /^[-+]?\.(?:inf|Inf|INF)$/;
-var PSYCH_NAN = /^\.(?:nan|NaN|NAN)$/;
+var PSYCH_FLOAT = /^(?:[-+]?([0-9][0-9_,]*)?\.[0-9]*([eE][-+][0-9]+)?|[-+]?\.(?:inf|nan))$/i;
+var PSYCH_INFINITY = /^[-+]?\.(?:inf)$/i;
+var PSYCH_NAN = /^\.(?:nan)$/i;
 var PSYCH_INTEGER = /^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-+]?0x[0-9a-fA-F_]+)$/;
 var TAG_STR = "tag:yaml.org,2002:str";
 var TAG_FLOAT = "tag:yaml.org,2002:float";
-var TAG_INT = "tag:yaml.org,2002:int";
-var TAG_TIMESTAMP = "tag:yaml.org,2002:timestamp";
 var TAG_BINARY = "tag:yaml.org,2002:binary";
+var STR_TAG_FAMILY = /^!(?:str|ruby\/string)(?::(.*))?$/;
+var SAFE_INTEGER = 9007199254740991n;
 var internedDates = /* @__PURE__ */ new Map();
 var internedFloats = /* @__PURE__ */ new Map();
 var PsychDate = class {
@@ -7571,21 +7571,29 @@ function validCalendarDate(text) {
   if (month < 1 || month > 12) return false;
   return day >= 1 && day <= daysInMonth(year, month);
 }
+function boxInteger(value) {
+  if (value > SAFE_INTEGER || value < -SAFE_INTEGER) return value;
+  return Number(value);
+}
 function sexagesimal(parts) {
-  let total = 0;
+  let total = 0n;
   for (let index = 0; index < parts.length; index += 1) {
-    total += Number(parts[index].replace(/_/g, "")) * 60 ** Math.abs(index - 2);
+    const part = parts[index].replace(/_/g, "");
+    const numeric = part.includes(".") ? Math.trunc(Number(part)) : Number(part);
+    total += BigInt(numeric) * 60n ** BigInt(Math.abs(index - 2));
   }
-  return total;
+  return boxInteger(total);
 }
 function parsePsychInteger(text) {
-  const sign = text.startsWith("-") ? -1 : 1;
+  const negative = text.startsWith("-");
   const body = text.replace(/^[-+]/, "").replace(/[,_]/g, "");
-  if (/^0b[0-1]+$/.test(body)) return sign * parseInt(body.slice(2), 2);
-  if (/^0x[0-9a-fA-F]+$/.test(body)) return sign * parseInt(body.slice(2), 16);
-  if (/^0[0-7]+$/.test(body)) return sign * parseInt(body.slice(1), 8);
-  if (/^(?:0|[1-9][0-9]*)$/.test(body)) return sign * Number(body);
-  return void 0;
+  let value;
+  if (/^0b[0-1]+$/.test(body)) value = BigInt(`0b${body.slice(2)}`);
+  else if (/^0x[0-9a-fA-F]+$/.test(body)) value = BigInt(`0x${body.slice(2)}`);
+  else if (/^0[0-7]+$/.test(body)) value = BigInt(`0o${body.slice(1)}`);
+  else if (/^(?:0|[1-9][0-9]*)$/.test(body)) value = BigInt(body);
+  if (value === void 0) return void 0;
+  return boxInteger(negative ? -value : value);
 }
 function parsePsychFloat(text) {
   const stripped = text.replace(/[,_]/g, "");
@@ -7596,6 +7604,17 @@ function parsePsychFloat(text) {
   if (/^[-+]?\.$/.test(stripped)) return void 0;
   const numeric = Number(stripped.replace(/\.([Ee]|$)/, "$1"));
   return Number.isNaN(numeric) ? void 0 : numeric;
+}
+function rubyFloatCoercion(tokenized) {
+  if (tokenized instanceof PsychFloat) return tokenized;
+  if (typeof tokenized === "number") return psychFloat(tokenized);
+  if (typeof tokenized === "bigint") return psychFloat(Number(tokenized));
+  if (typeof tokenized === "string") {
+    const parsed = parsePsychFloat(tokenized);
+    if (parsed !== void 0) return psychFloat(parsed);
+    throw new Error(`invalid value for Float(): "${tokenized}"`);
+  }
+  throw new Error(`can't convert ${String(tokenized)} into Float`);
 }
 function tokenize(value, datePermitted) {
   if (value === "") return null;
@@ -7623,8 +7642,10 @@ function tokenize(value, datePermitted) {
   if (SEXAGESIMAL_FLOAT.test(value)) {
     const parts = value.split(":");
     const last = parts.length - 1;
-    parts[last] = `0${parts[last]}`.replace(/^0([0-9_.]+)/, "$1");
-    return psychFloat(sexagesimal(parts));
+    const integral = sexagesimal(parts.slice(0, last));
+    const whole = typeof integral === "bigint" ? Number(integral) : integral;
+    const fractional = Number(parts[last]);
+    return psychFloat(whole + fractional * 60);
   }
   if (PSYCH_FLOAT.test(value)) {
     const parsed = parsePsychFloat(value);
@@ -7638,40 +7659,67 @@ function tokenize(value, datePermitted) {
   return value;
 }
 function resolveTaggedScalar(value, tag, datePermitted) {
-  if (tag === TAG_STR) return value;
-  if (tag === TAG_FLOAT) {
-    const parsed = parsePsychFloat(value);
-    return parsed === void 0 ? value : psychFloat(parsed);
+  if (tag === TAG_STR || tag !== null && STR_TAG_FAMILY.test(tag)) return value;
+  if (tag === TAG_FLOAT || tag === "!float") {
+    return rubyFloatCoercion(tokenize(value, datePermitted));
   }
-  if (tag === TAG_INT) {
-    const parsed = parsePsychInteger(value);
-    return parsed === void 0 ? value : parsed;
-  }
-  if (tag === TAG_TIMESTAMP) {
-    if (/[Tt ]\d{1,2}:\d\d/.test(value)) throw new Error("Tried to load unspecified class: Time");
-    if (!datePermitted) throw new Error("Tried to load unspecified class: Date");
-    if (!PSYCH_DATE.test(value)) return value;
-    if (!validCalendarDate(value)) return value;
-    return psychDate(value);
-  }
-  if (tag === TAG_BINARY) {
+  if (tag === TAG_BINARY || tag === "!binary") {
     return Buffer.from(value, "base64").toString("utf8");
   }
   return tokenize(value, datePermitted);
 }
+function mergePairs(pairs) {
+  const merged = [];
+  for (const pair of pairs) {
+    const key = pair.key;
+    if (key instanceof import_yaml.Scalar && key.source === "<<" && key.tag !== TAG_STR) {
+      if (pair.value instanceof import_yaml.YAMLMap) {
+        merged.push(...mergePairs(pair.value.items));
+      } else if (pair.value instanceof import_yaml.YAMLSeq) {
+        const sources = pair.value.items.filter((item) => item instanceof import_yaml.YAMLMap);
+        for (let index = sources.length - 1; index >= 0; index -= 1) {
+          merged.push(...mergePairs(sources[index].items));
+        }
+      } else {
+        merged.push(pair);
+      }
+    } else {
+      merged.push(pair);
+    }
+  }
+  return merged;
+}
+var PERMISSIVE_TIMESTAMP = {
+  tag: "tag:yaml.org,2002:timestamp",
+  resolve(source) {
+    return source;
+  }
+};
 function psychParse(text, options) {
-  const document = (0, import_yaml.parseDocument)(text, { uniqueKeys: false });
+  const documents = (0, import_yaml.parseAllDocuments)(text, {
+    uniqueKeys: false,
+    logLevel: "silent",
+    customTags: [PERMISSIVE_TIMESTAMP]
+  });
+  if (documents.length === 0) return null;
+  const document = documents[0];
   if (document.errors.length > 0) throw document.errors[0];
   (0, import_yaml.visit)(document, {
     Alias(_key, node) {
       throw new Error(`Unknown alias: ${node.source}`);
     },
+    Map(_key, node) {
+      node.items = mergePairs(node.items);
+      return void 0;
+    },
     Scalar(_key, node) {
-      if (node.type !== import_yaml.Scalar.PLAIN) return void 0;
-      const raw = node.source ?? "";
+      if (node.tag === null || node.tag === void 0) {
+        if (node.type !== import_yaml.Scalar.PLAIN) return void 0;
+        node.value = tokenize(node.source ?? "", options.datePermitted);
+        return void 0;
+      }
       const tag = typeof node.tag === "string" ? node.tag : null;
-      const resolved = tag === null ? tokenize(raw, options.datePermitted) : resolveTaggedScalar(raw, tag, options.datePermitted);
-      node.value = resolved;
+      node.value = tag === null ? node.value : resolveTaggedScalar(node.source ?? "", tag, options.datePermitted);
       return void 0;
     }
   });
@@ -7956,6 +8004,7 @@ function checklist() {
       case "boolean":
         return value ? "TrueClass" : "FalseClass";
       case "number":
+      case "bigint":
         return "Integer";
       default:
         return typeof value;
