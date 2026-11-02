@@ -7386,11 +7386,11 @@ var SHELL_ALLOWLIST = /* @__PURE__ */ new Set([
   "install/pi",
   "scripts/verify-mechanisms"
 ]);
-var RUBY_SHEBANG = /^#!.*\bruby\b/i;
+var RUBY_SHEBANG = /^#!.*\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var SHELL_SHEBANG = /^#!.*\b(?:sh|bash|dash|zsh|ksh)\b/i;
 var SHELL_EXTENSION = /\.(?:sh|bash|zsh|ksh)$/i;
 var RUBY_SOURCE = /\.rb$/i;
-var RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|.+\.gemspec)$/i;
+var RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile|Guardfile|Puppetfile|Berksfile|Capfile|.+\.gemspec)$/i;
 var RUBY_WORD = /\bruby\b/i;
 var NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?ruby\b/i;
 var DEPENDENCY_VERB = /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
@@ -7878,7 +7878,7 @@ function checkRepositoryWide() {
     if (rel.split("/").includes(".git")) continue;
     const content = fs2.readFileSync(file, "utf8");
     if (content.includes("\u2014")) errors.push(`${rel}: contains an em dash`);
-    if (/(?:\/(?:Users|home)\/[^/\s]+\/)|(?:[A-Za-z]:\\Users\\[^\\\s]+)/i.test(content)) {
+    if (/\/(?:Users|home)\/[^/\s]+\//.test(content) || /[A-Za-z]:\\Users\\[^\\\s]+/i.test(content)) {
       errors.push(`${rel}: contains an absolute personal path`);
     }
   }

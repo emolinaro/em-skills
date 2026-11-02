@@ -26,11 +26,11 @@ const SHELL_ALLOWLIST = new Set([
   "scripts/verify-mechanisms",
 ]);
 
-const RUBY_SHEBANG = /^#!.*\bruby\b/i;
+const RUBY_SHEBANG = /^#!.*\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
 const SHELL_SHEBANG = /^#!.*\b(?:sh|bash|dash|zsh|ksh)\b/i;
 const SHELL_EXTENSION = /\.(?:sh|bash|zsh|ksh)$/i;
 const RUBY_SOURCE = /\.rb$/i;
-const RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|.+\.gemspec)$/i;
+const RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile|Guardfile|Puppetfile|Berksfile|Capfile|.+\.gemspec)$/i;
 const RUBY_WORD = /\bruby\b/i;
 const NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?ruby\b/i;
 const DEPENDENCY_VERB =

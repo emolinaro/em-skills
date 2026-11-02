@@ -438,7 +438,7 @@ function checkRepositoryWide(): void {
     if (rel.split("/").includes(".git")) continue;
     const content = fs.readFileSync(file, "utf8");
     if (content.includes("\u2014")) errors.push(`${rel}: contains an em dash`);
-    if (/(?:\/(?:Users|home)\/[^/\s]+\/)|(?:[A-Za-z]:\\Users\\[^\\\s]+)/i.test(content)) {
+    if (/\/(?:Users|home)\/[^/\s]+\//.test(content) || /[A-Za-z]:\\Users\\[^\\\s]+/i.test(content)) {
       errors.push(`${rel}: contains an absolute personal path`);
     }
   }
