@@ -7433,9 +7433,9 @@ function skills(root) {
   const source = path.join(root, "skills");
   const entries = fs.readdirSync(source, { withFileTypes: true });
   const result = [];
-  for (const entry2 of entries) {
-    if (!entry2.isDirectory()) continue;
-    const directory = path.join(source, entry2.name);
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const directory = path.join(source, entry.name);
     const skillFile = path.join(directory, "SKILL.md");
     let isFile = false;
     try {
@@ -7443,7 +7443,7 @@ function skills(root) {
     } catch {
       isFile = false;
     }
-    if (isFile) result.push({ name: entry2.name, directory, skillFile });
+    if (isFile) result.push({ name: entry.name, directory, skillFile });
   }
   result.sort((left, right) => left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
   return result;
@@ -7482,7 +7482,6 @@ function correctLink(target, source) {
 
 // tools/test-discovery.ts
 var ROOT = path2.resolve(path2.dirname(fileURLToPath(import.meta.url)), "..");
-var AGENT_SKILLS_SOURCE = path2.join(ROOT, "skills");
 function firstLine(value) {
   const text = value instanceof Error ? value.message : String(value);
   return text.split(/\r?\n/, 1)[0].trim();
@@ -7626,31 +7625,31 @@ async function nativeProbe(agent, env, scratch, project, skillList) {
         }
       }
       for (const skill of skillList) if (!found.has(skill.name)) missing.push(skill.name);
-      if (missing.length > 0) throw new Error(`native loader missed ${missingText(missing)}`);
+      if (missing.length > 0) throw new Error(`${agent}: native loader missed ${missingText(missing)}`);
       return `PASS: ${skillList.length} skills seen via bundled loadSkills({includeDefaults:true}); network denied, credentials absent`;
     }
     case "opencode": {
       const output = await sandboxedCapture([binary, "--pure", "debug", "skill"], env, scratch, project);
       const entries = JSON.parse(output);
-      for (const entry2 of entries) {
-        if (!entry2.name || !entry2.location) continue;
-        const source = skillList.find((skill) => skill.name === entry2.name);
-        if (source && sameRealPath(entry2.location, source.skillFile)) found.add(entry2.name);
+      for (const entry of entries) {
+        if (!entry.name || !entry.location) continue;
+        const source = skillList.find((skill) => skill.name === entry.name);
+        if (source && sameRealPath(entry.location, source.skillFile)) found.add(entry.name);
       }
       for (const skill of skillList) if (!found.has(skill.name)) missing.push(skill.name);
-      if (missing.length > 0) throw new Error(`native loader missed ${missingText(missing)}`);
+      if (missing.length > 0) throw new Error(`${agent}: native loader missed ${missingText(missing)}`);
       return `PASS: ${skillList.length} skills seen via opencode --pure debug skill; network denied, credentials absent`;
     }
     case "codex": {
       const output = await sandboxedCapture([binary, "debug", "prompt-input"], env, scratch, project);
       const entries = JSON.parse(output);
-      const catalog = entries.flatMap((entry2) => entry2.content ?? []).map((entry2) => entry2.text).filter((text) => typeof text === "string").filter((text) => text.includes("<skills_instructions>")).join("\n");
+      const catalog = entries.flatMap((entry) => entry.content ?? []).map((entry) => entry.text).filter((text) => typeof text === "string").filter((text) => text.includes("<skills_instructions>")).join("\n");
       for (const skill of skillList) {
         if (!catalog.includes(`- ${skill.name}:`) || !catalog.includes(`/${skill.name}/SKILL.md`)) {
           missing.push(skill.name);
         }
       }
-      if (missing.length > 0) throw new Error(`native loader missed ${missingText(missing)}`);
+      if (missing.length > 0) throw new Error(`${agent}: native loader missed ${missingText(missing)}`);
       return `PASS: ${skillList.length} skills seen via codex debug prompt-input (rendered skill catalog); network denied, credentials absent`;
     }
     case "claude-code": {
@@ -7671,11 +7670,11 @@ async function nativeProbe(agent, env, scratch, project, skillList) {
       const loadedRoot = loading[1];
       const loadedCount = Number(loaded[1]);
       if (loadedCount !== skillList.length) {
-        throw new Error(`native loader saw ${loadedCount} of ${skillList.length} user skills`);
+        throw new Error(`${agent}: native loader saw ${loadedCount} of ${skillList.length} user skills`);
       }
       const expectedRoot = userRoots(env)["claude-code"];
       if (!sameRealPath(loadedRoot, expectedRoot)) {
-        throw new Error(`native loader reported user root ${loadedRoot}, expected ${expectedRoot}`);
+        throw new Error(`${agent}: native loader reported user root ${loadedRoot}, expected ${expectedRoot}`);
       }
       return `PASS: ${loadedCount} skills seen via claude --debug-file skill-loading log; network denied, credentials absent`;
     }
@@ -7701,7 +7700,7 @@ ${agent}:`);
     try {
       validateRoot(root);
     } catch (error) {
-      console.error(`test-discovery: ${agent}: ${firstLine(error)}`);
+      console.error(`${agent}: ${firstLine(error)}`);
       failures += 1;
       continue;
     }
@@ -7721,7 +7720,7 @@ ${agent}:`);
         const result = await nativeProbe(agent, env, nativeScratch, project, skillList);
         console.log(`  Agent loader: ${result}`);
       } catch (error) {
-        console.error(`test-discovery: ${agent}: ${firstLine(error)}`);
+        console.error(`${agent}: ${firstLine(error)}`);
         failures += 1;
       }
     } else if (nativeScratch) {
@@ -7742,23 +7741,41 @@ function checklist() {
   console.log(
     "For behavior-shaping skills, also record a no-skill baseline. Layout/loader checks do not prove activation."
   );
-  for (const entry2 of registry.intents) {
-    if (!entry2 || typeof entry2 !== "object" || Array.isArray(entry2)) {
+  const malformedEntryClass = (value) => {
+    if (value === null) return "NilClass";
+    if (Array.isArray(value)) return "Array";
+    switch (typeof value) {
+      case "string":
+        return "String";
+      case "boolean":
+        return "TrueClass";
+      case "number":
+        return Number.isInteger(value) ? "Integer" : "Float";
+      default:
+        return typeof value;
+    }
+  };
+  for (const entry of registry.intents) {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
       console.log(`
-## (skipped malformed entry: ${Array.isArray(entry2) ? "Array" : typeof entry2})
-`);
+## (skipped malformed entry: ${malformedEntryClass(entry)})`);
       continue;
     }
-    const record = entry2;
-    const owner = typeof record.owner === "string" ? record.owner : "";
+    const record = entry;
+    const requireKey = (key) => {
+      if (!(key in record)) throw new Error(`key not found: "${key}"`);
+      return record[key];
+    };
+    const owner = requireKey("owner");
     const guide = typeof record.guide === "string" ? record.guide : "";
     const ownerSkill = typeof record.owner_skill === "string" ? record.owner_skill : "";
-    const skill = guide || ownerSkill || owner;
-    const source = guide || !owner.startsWith("external:") ? `skills/${skill}/SKILL.md` : `~/.agents/skills/${skill}/SKILL.md (external, installed by dotfiles)`;
+    const ownerText = typeof owner === "string" ? owner : "";
+    const skill = guide || ownerSkill || ownerText;
+    const source = guide || !ownerText.startsWith("external:") ? `skills/${skill}/SKILL.md` : `~/.agents/skills/${skill}/SKILL.md (external, installed by dotfiles)`;
     console.log(`
 ## ${skill}
 
-Intent owner: \`${owner}\`
+Intent owner: \`${ownerText}\`
 
 Skill source: \`${source}\``);
     if (ownerSkill) console.log(`
@@ -7768,11 +7785,13 @@ Explicit invocation: Use the ${skill} skill for this request.`);
     console.log(`
 Positive prompts that must load \`${skill}\`:
 `);
-    for (const prompt of Array.isArray(record.positive) ? record.positive : []) console.log(`- [ ] ${prompt}`);
+    const positive = requireKey("positive");
+    for (const prompt of Array.isArray(positive) ? positive : []) console.log(`- [ ] ${prompt}`);
     console.log(`
 Near-miss prompts that must not load \`${skill}\`:
 `);
-    for (const prompt of Array.isArray(record.near_miss) ? record.near_miss : []) console.log(`- [ ] ${prompt}`);
+    const nearMiss = requireKey("near_miss");
+    for (const prompt of Array.isArray(nearMiss) ? nearMiss : []) console.log(`- [ ] ${prompt}`);
   }
 }
 function usage() {
@@ -7872,15 +7891,12 @@ async function main() {
   }
   return success ? 0 : 1;
 }
-var entry = process.argv[1] ? path2.resolve(process.argv[1]) : "";
-if (entry === fileURLToPath(import.meta.url)) {
-  main().then((code) => {
-    process.exitCode = code;
-  }).catch((error) => {
-    console.error(`test-discovery: ${firstLine(error)}`);
-    process.exitCode = 1;
-  });
-}
+main().then((code) => {
+  process.exitCode = code;
+}).catch((error) => {
+  console.error(`test-discovery: ${firstLine(error)}`);
+  process.exitCode = 1;
+});
 export {
   nativeProbe
 };

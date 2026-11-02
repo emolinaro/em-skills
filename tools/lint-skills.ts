@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 import { checkInterpreter } from "./lib/interpreter-gate";
-import { skills as skillDirectories, type SkillDirectory } from "./lib/skills";
+import { type SkillDirectory } from "./lib/skills";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SKILLS_ROOT = path.join(ROOT, "skills");
@@ -85,8 +85,38 @@ function countDuplicates(values: string[]): Map<string, number> {
   return counts;
 }
 
+function skillsRootPresent(): boolean {
+  try {
+    return fs.statSync(SKILLS_ROOT).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function lintSkillDirectories(): SkillDirectory[] {
+  if (!skillsRootPresent()) return [];
+  const result: SkillDirectory[] = [];
+  for (const entry of fs.readdirSync(SKILLS_ROOT, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = path.join(SKILLS_ROOT, entry.name);
+    result.push({ name: entry.name, directory, skillFile: path.join(directory, "SKILL.md") });
+  }
+  result.sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
+  return result;
+}
+
 function checkFrontmatter(skill: SkillDirectory): void {
   const label = `skills/${skill.name}/SKILL.md`;
+  let skillFilePresent = false;
+  try {
+    skillFilePresent = fs.statSync(skill.skillFile).isFile();
+  } catch {
+    skillFilePresent = false;
+  }
+  if (!skillFilePresent) {
+    errors.push(`${label}: missing`);
+    return;
+  }
   const content = fs.readFileSync(skill.skillFile, "utf8");
   const lines = lineCount(content);
   const words = wordCount(content);
@@ -99,7 +129,7 @@ function checkFrontmatter(skill: SkillDirectory): void {
   }
   const rawLines = content.split("\n");
   let closing = -1;
-  for (let index = 1; index < rawLines.length; index += 1) {
+  for (let index = 1; index < rawLines.length - 1; index += 1) {
     if (rawLines[index] === "---") {
       closing = index;
       break;
@@ -290,7 +320,7 @@ function checkRegistry(): { valid: boolean; intents: number } {
     if (count > 1) errors.push(`registry.yaml: duplicate intent owner for ${intent}`);
   }
 
-  const skillNames = new Set(skillDirectories(ROOT).map((skill) => skill.name));
+  const skillNames = new Set(lintSkillDirectories().map((skill) => skill.name));
   const registeredSkills: string[] = [];
   for (let index = 0; index < intents.length; index += 1) {
     const entry = intents[index];
@@ -359,7 +389,7 @@ function checkSources(registry: { valid: boolean; intents: number }): void {
     return;
   }
 
-  const skillNames = new Set(skillDirectories(ROOT).map((skill) => skill.name));
+  const skillNames = new Set(lintSkillDirectories().map((skill) => skill.name));
   const sourceNames = Object.keys(sources.skills);
   for (const skill of skillNames) {
     if (!sourceNames.includes(skill)) errors.push(`sources.yaml: missing provenance for ${skill}`);
@@ -399,11 +429,11 @@ function checkRepositoryWide(): void {
 }
 
 function main(): number {
-  const skillsList = fs.existsSync(SKILLS_ROOT) ? skillDirectories(ROOT) : [];
-  if (!fs.existsSync(SKILLS_ROOT)) errors.push("skills/: missing skill root");
+  const skillsList = lintSkillDirectories();
+  if (!skillsRootPresent()) errors.push("skills/: missing skill root");
 
   for (const skill of skillsList) checkFrontmatter(skill);
-  if (fs.existsSync(SKILLS_ROOT)) {
+  if (skillsRootPresent()) {
     checkPortability();
     checkMechanisms();
     checkReferences(skillsList);
