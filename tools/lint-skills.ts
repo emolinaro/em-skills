@@ -83,8 +83,8 @@ function walkFiles(
   return result;
 }
 
-function countDuplicates(values: string[]): Map<string, number> {
-  const counts = new Map<string, number>();
+function countDuplicates(values: unknown[]): Map<unknown, number> {
+  const counts = new Map<unknown, number>();
   for (const value of values) {
     counts.set(value, (counts.get(value) ?? 0) + 1);
   }
@@ -326,8 +326,8 @@ function checkRegistry(): { valid: boolean; intents: number } {
 
   const intents = registry.intents as unknown[];
   const intentNames = intents
-    .map((entry) => (isRecord(entry) && typeof entry.intent === "string" ? entry.intent : undefined))
-    .filter((value): value is string => value !== undefined);
+    .map((entry) => (isRecord(entry) && entry.intent !== null && entry.intent !== undefined ? entry.intent : undefined))
+    .filter((value) => value !== undefined);
   for (const [intent, count] of countDuplicates(intentNames)) {
     if (count > 1) errors.push(`registry.yaml: duplicate intent owner for ${intent}`);
   }

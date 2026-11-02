@@ -75,13 +75,12 @@ export function checkInterpreter(root: string): string[] {
   const violations: string[] = [];
   for (const relative of trackedFiles(root)) {
     const file = path.join(root, relative);
-    let stat: fs.Stats;
+    let readable = false;
     try {
-      stat = fs.lstatSync(file);
+      readable = fs.statSync(file).isFile();
     } catch {
-      continue;
+      readable = false;
     }
-    if (!stat.isFile()) continue;
 
     if (RUBY_SOURCE.test(relative)) {
       violations.push(`${relative}: tracked interpreter source file`);
@@ -89,6 +88,7 @@ export function checkInterpreter(root: string): string[] {
     if (RUBY_DEPENDENCY_FILE.test(path.basename(relative))) {
       violations.push(`${relative}: tracked interpreter dependency file`);
     }
+    if (!readable) continue;
     const firstLine = readFirstLine(file) ?? "";
     if (SHELL_EXTENSION.test(relative) || SHELL_SHEBANG.test(firstLine)) {
       if (!SHELL_ALLOWLIST.has(relative)) {

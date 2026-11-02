@@ -7430,19 +7430,19 @@ function checkInterpreter(root) {
   const violations = [];
   for (const relative2 of trackedFiles(root)) {
     const file = path.join(root, relative2);
-    let stat;
+    let readable = false;
     try {
-      stat = fs.lstatSync(file);
+      readable = fs.statSync(file).isFile();
     } catch {
-      continue;
+      readable = false;
     }
-    if (!stat.isFile()) continue;
     if (RUBY_SOURCE.test(relative2)) {
       violations.push(`${relative2}: tracked interpreter source file`);
     }
     if (RUBY_DEPENDENCY_FILE.test(path.basename(relative2))) {
       violations.push(`${relative2}: tracked interpreter dependency file`);
     }
+    if (!readable) continue;
     const firstLine2 = readFirstLine(file) ?? "";
     if (SHELL_EXTENSION.test(relative2) || SHELL_SHEBANG.test(firstLine2)) {
       if (!SHELL_ALLOWLIST.has(relative2)) {
@@ -7774,7 +7774,7 @@ function checkRegistry() {
     return { valid: false, intents: 0 };
   }
   const intents = registry.intents;
-  const intentNames = intents.map((entry) => isRecord(entry) && typeof entry.intent === "string" ? entry.intent : void 0).filter((value) => value !== void 0);
+  const intentNames = intents.map((entry) => isRecord(entry) && entry.intent !== null && entry.intent !== void 0 ? entry.intent : void 0).filter((value) => value !== void 0);
   for (const [intent, count] of countDuplicates(intentNames)) {
     if (count > 1) errors.push(`registry.yaml: duplicate intent owner for ${intent}`);
   }
