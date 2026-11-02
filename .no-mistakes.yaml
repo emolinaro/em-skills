@@ -4,3 +4,7 @@
 # the gate treat checks as satisfied by declaration instead of stalling on runs.
 version: 1
 no_ci: true
+commands:
+  test: |
+    set -e
+    ruby tests/tooling_test.rb
