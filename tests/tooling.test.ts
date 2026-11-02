@@ -967,6 +967,17 @@ exit 1
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectContains(result.output, "README.md: documented interpreter dependency", "documented dependency was not rejected");
 
+    for (const variant of ["jruby", "macruby", "rbx", "irb"]) {
+      fs.writeFileSync(path.join(repo, "README.md"), `Install ${variant} 9.4 for the integration tests.\n`);
+      spawnSync("git", ["add", "-A"], { cwd: repo });
+      result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+      expectContains(
+        result.output,
+        "README.md: documented interpreter dependency",
+        `${variant} documented dependency was not rejected`,
+      );
+    }
+
     fs.writeFileSync(path.join(repo, ".no-mistakes.yaml"), `commands:\n  test: |\n    ${INTERPRETER} tests/example\n`);
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });

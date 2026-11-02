@@ -31,14 +31,14 @@ const SHELL_SHEBANG = /^#!.*\b(?:sh|bash|dash|zsh|ksh)\b/i;
 const SHELL_EXTENSION = /\.(?:sh|bash|zsh|ksh)$/i;
 const RUBY_SOURCE = /\.rb$/i;
 const RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile|Guardfile|Puppetfile|Berksfile|Capfile|.+\.gemspec)$/i;
-const RUBY_WORD = /\bruby\b/i;
-const NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?ruby\b/i;
+const RUBY_WORD = /\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
+const NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?(?:ruby|jruby|macruby|rbx|irb)\b/i;
 const DEPENDENCY_VERB =
   /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
-const RUBY_COMMAND = /^\s*(?:[$>]\s*)?ruby(?:\s|$)/i;
+const RUBY_COMMAND = /^\s*(?:[$>]\s*)?(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)/i;
 const RUBY_TOOL_COMMAND = /^\s*(?:[$>]\s*)?(?:bundle|gem|rake|rspec|minitest)(?:\s|$)/i;
-const RUBY_VERSION = /\bruby\s*[><=~]*\s*\d/i;
-const RUBY_PACKAGE = /\bruby\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
+const RUBY_VERSION = /\b(?:ruby|jruby|macruby|rbx|irb)\s*[><=~]*\s*\d/i;
+const RUBY_PACKAGE = /\b(?:ruby|jruby|macruby|rbx|irb)\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
 
 function trackedFiles(root: string): string[] {
   const result = spawnSync("git", ["-C", root, "ls-files", "-z"], {

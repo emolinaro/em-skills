@@ -7267,7 +7267,7 @@ var require_public_api = __commonJS({
       }
       return doc;
     }
-    function parse2(src, reviver, options) {
+    function parse(src, reviver, options) {
       let _reviver = void 0;
       if (typeof reviver === "function") {
         _reviver = reviver;
@@ -7308,7 +7308,7 @@ var require_public_api = __commonJS({
         return value.toString(options);
       return new Document.Document(value, _replacer, options).toString(options);
     }
-    exports.parse = parse2;
+    exports.parse = parse;
     exports.parseAllDocuments = parseAllDocuments;
     exports.parseDocument = parseDocument2;
     exports.stringify = stringify;
@@ -7368,7 +7368,6 @@ var require_dist = __commonJS({
 });
 
 // tools/test-discovery.ts
-var import_yaml = __toESM(require_dist(), 1);
 import fs2 from "node:fs";
 import os from "node:os";
 import path2 from "node:path";
@@ -7484,6 +7483,54 @@ function correctLink(target, source) {
   } catch {
     return false;
   }
+}
+
+// tools/lib/psych-yaml.ts
+var import_yaml = __toESM(require_dist(), 1);
+var PSYCH_TIME = /^-?\d{4}-\d{1,2}-\d{1,2}(?:[Tt]|\s+)\d{1,2}:\d\d:\d\d(?:\.\d*)?(?:\s*(?:Z|[-+]\d{1,2}:?(?:\d\d)?))?$/;
+var PSYCH_DATE = /^\d{4}-(?:1[012]|0\d|\d)-(?:[12]\d|3[01]|0\d|\d)$/;
+var PSYCH_TRUE = /^(?:yes|true|on)$/i;
+var PSYCH_FALSE = /^(?:no|false|off)$/i;
+var internedDates = /* @__PURE__ */ new Map();
+var PsychDate = class {
+  iso;
+  constructor(iso) {
+    this.iso = iso;
+  }
+  toString() {
+    return this.iso;
+  }
+};
+function psychDate(iso) {
+  let instance = internedDates.get(iso);
+  if (instance === void 0) {
+    instance = new PsychDate(iso);
+    internedDates.set(iso, instance);
+  }
+  return instance;
+}
+function psychParse(text, options) {
+  const document = (0, import_yaml.parseDocument)(text, { uniqueKeys: false });
+  if (document.errors.length > 0) throw document.errors[0];
+  (0, import_yaml.visit)(document, {
+    Alias(_key, node) {
+      throw new Error(`Unknown alias: ${node.source}`);
+    },
+    Scalar(_key, node) {
+      if (node.type !== import_yaml.Scalar.PLAIN || typeof node.value !== "string") return void 0;
+      const value = node.value;
+      if (PSYCH_TIME.test(value)) throw new Error("Tried to load unspecified class: Time");
+      if (PSYCH_DATE.test(value)) {
+        if (!options.datePermitted) throw new Error("Tried to load unspecified class: Date");
+        node.value = psychDate(value);
+        return void 0;
+      }
+      if (PSYCH_TRUE.test(value)) node.value = true;
+      else if (PSYCH_FALSE.test(value)) node.value = false;
+      return void 0;
+    }
+  });
+  return document.toJS();
 }
 
 // tools/test-discovery.ts
@@ -7739,19 +7786,7 @@ ${agent}:`);
 }
 function checklist() {
   const registryText = fs2.readFileSync(path2.join(ROOT, "registry.yaml"), "utf8");
-  const psychTime = /^-?\d{4}-\d{1,2}-\d{1,2}(?:[Tt]|\s+)\d{1,2}:\d\d:\d\d(?:\.\d*)?(?:\s*(?:Z|[-+]\d{1,2}:?(?:\d\d)?))?$/;
-  const psychDate = /^\d{4}-(?:1[012]|0\d|\d)-(?:[12]\d|3[01]|0\d|\d)$/;
-  const registryDocument = (0, import_yaml.parseDocument)(registryText, { uniqueKeys: false });
-  if (registryDocument.errors.length > 0) throw registryDocument.errors[0];
-  (0, import_yaml.visit)(registryDocument, {
-    Scalar(_key, node) {
-      if (node.type !== import_yaml.Scalar.PLAIN || typeof node.value !== "string") return void 0;
-      if (psychTime.test(node.value)) throw new Error("Tried to load unspecified class: Time");
-      if (psychDate.test(node.value)) throw new Error("Tried to load unspecified class: Date");
-      return void 0;
-    }
-  });
-  const registry = registryDocument.toJS();
+  const registry = psychParse(registryText, { datePermitted: false });
   if (!registry || typeof registry !== "object" || !Array.isArray(registry.intents)) {
     throw new Error("registry.yaml: intents must be a list");
   }

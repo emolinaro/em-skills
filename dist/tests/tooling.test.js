@@ -979,6 +979,17 @@ The tool once required ${INTERPRETER} 2.6.
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path2.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectContains(result.output, "README.md: documented interpreter dependency", "documented dependency was not rejected");
+    for (const variant of ["jruby", "macruby", "rbx", "irb"]) {
+      fs2.writeFileSync(path2.join(repo, "README.md"), `Install ${variant} 9.4 for the integration tests.
+`);
+      spawnSync("git", ["add", "-A"], { cwd: repo });
+      result = run(process.execPath, [path2.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+      expectContains(
+        result.output,
+        "README.md: documented interpreter dependency",
+        `${variant} documented dependency was not rejected`
+      );
+    }
     fs2.writeFileSync(path2.join(repo, ".no-mistakes.yaml"), `commands:
   test: |
     ${INTERPRETER} tests/example

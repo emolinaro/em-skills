@@ -4,8 +4,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "yaml";
 import { checkInterpreter } from "./lib/interpreter-gate";
+import { psychParse } from "./lib/psych-yaml";
 import { type SkillDirectory } from "./lib/skills";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,7 +42,7 @@ function parseYaml(file: string): unknown | undefined {
     return undefined;
   }
   try {
-    return parse(text, { uniqueKeys: false });
+    return psychParse(text, { datePermitted: true });
   } catch (error) {
     errors.push(`${relative(file)}: invalid YAML: ${firstLine(error)}`);
     return undefined;
@@ -161,7 +161,7 @@ function checkFrontmatter(skill: SkillDirectory): void {
 
   let frontmatter: unknown;
   try {
-    frontmatter = parse(frontmatterText, { uniqueKeys: false });
+    frontmatter = psychParse(frontmatterText, { datePermitted: false });
   } catch (error) {
     errors.push(`${label}: invalid frontmatter: ${firstLine(error)}`);
     return;

@@ -7,7 +7,6 @@ import os from "node:os";
 import path from "node:path";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { parse, parseDocument, visit, Scalar } from "yaml";
 import {
   AGENTS,
   correctLink,
@@ -19,6 +18,7 @@ import {
   type SkillDirectory,
   type UserRoots,
 } from "./lib/skills";
+import { psychParse } from "./lib/psych-yaml";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -330,19 +330,7 @@ async function report(
 
 function checklist(): void {
   const registryText = fs.readFileSync(path.join(ROOT, "registry.yaml"), "utf8");
-  const psychTime = /^-?\d{4}-\d{1,2}-\d{1,2}(?:[Tt]|\s+)\d{1,2}:\d\d:\d\d(?:\.\d*)?(?:\s*(?:Z|[-+]\d{1,2}:?(?:\d\d)?))?$/;
-  const psychDate = /^\d{4}-(?:1[012]|0\d|\d)-(?:[12]\d|3[01]|0\d|\d)$/;
-  const registryDocument = parseDocument(registryText, { uniqueKeys: false });
-  if (registryDocument.errors.length > 0) throw registryDocument.errors[0];
-  visit(registryDocument, {
-    Scalar(_key, node) {
-      if (node.type !== Scalar.PLAIN || typeof node.value !== "string") return undefined;
-      if (psychTime.test(node.value)) throw new Error("Tried to load unspecified class: Time");
-      if (psychDate.test(node.value)) throw new Error("Tried to load unspecified class: Date");
-      return undefined;
-    },
-  });
-  const registry = registryDocument.toJS();
+  const registry = psychParse(registryText, { datePermitted: false });
   if (!registry || typeof registry !== "object" || !Array.isArray((registry as { intents?: unknown }).intents)) {
     throw new Error("registry.yaml: intents must be a list");
   }
