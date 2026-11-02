@@ -1,0 +1,141 @@
+// Tracked-tree interpreter gate. It rejects Ruby source, Ruby shebangs,
+// documentation that tells a reader to install or run Ruby, and stray shell
+// tooling beside the TypeScript tools.
+//
+// Narrow historical exemption: inside a Markdown file, a section whose heading
+// contains "Historical" or "History" is exempt from the documentation scan
+// until the next heading of the same or higher level. Shebangs, source-file
+// extensions, and stray shell tooling are never exempt.
+//
+// The gate implementation and its lint bundle necessarily contain the
+// prohibition patterns, so their own contents are exempt from the content scan.
+// They are never exempt from the filename or shebang checks.
+
+import fs from "node:fs";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+
+const SELF_EXEMPT = new Set([
+  "tools/lib/interpreter-gate.ts",
+  "dist/lint-skills.js",
+]);
+
+const SHELL_ALLOWLIST = new Set([
+  "install/skills",
+  "install/pi",
+  "scripts/verify-mechanisms",
+]);
+
+const RUBY_SHEBANG = /^#!.*\bruby\b/i;
+const SHELL_SHEBANG = /^#!.*\b(?:sh|bash|dash|zsh|ksh)\b/i;
+const SHELL_EXTENSION = /\.(?:sh|bash|zsh|ksh)$/i;
+const RUBY_SOURCE = /\.rb$/i;
+const RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|.+\.gemspec)$/i;
+const RUBY_WORD = /\bruby\b/i;
+const NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?ruby\b/i;
+const DEPENDENCY_VERB =
+  /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
+const RUBY_COMMAND = /^\s*(?:[$>]\s*)?ruby(?:\s|$)/i;
+const RUBY_TOOL_COMMAND = /^\s*(?:[$>]\s*)?(?:bundle|gem|rake|rspec|minitest)(?:\s|$)/i;
+const RUBY_VERSION = /\bruby\s*[><=~]*\s*\d/i;
+const RUBY_PACKAGE = /\bruby\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
+
+function trackedFiles(root: string): string[] {
+  const result = spawnSync("git", ["-C", root, "ls-files", "-z"], {
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (result.status !== 0) {
+    throw new Error(`${root} is not a git checkout`);
+  }
+  return result.stdout.split("\0").filter((value) => value !== "");
+}
+
+function readText(file: string): string | undefined {
+  try {
+    const buffer = fs.readFileSync(file);
+    if (buffer.includes(0)) return undefined;
+    return buffer.toString("utf8");
+  } catch {
+    return undefined;
+  }
+}
+
+function dependencyLine(line: string): boolean {
+  if (NEGATIVE_RUBY.test(line)) return false;
+  if (RUBY_COMMAND.test(line) || RUBY_TOOL_COMMAND.test(line)) return true;
+  if (!RUBY_WORD.test(line)) return false;
+  if (DEPENDENCY_VERB.test(line)) return true;
+  if (RUBY_VERSION.test(line)) return true;
+  if (RUBY_PACKAGE.test(line)) return true;
+  return false;
+}
+
+export function checkInterpreter(root: string): string[] {
+  const violations: string[] = [];
+  for (const relative of trackedFiles(root)) {
+    const file = path.join(root, relative);
+    let stat: fs.Stats;
+    try {
+      stat = fs.lstatSync(file);
+    } catch {
+      continue;
+    }
+    if (!stat.isFile()) continue;
+
+    if (RUBY_SOURCE.test(relative)) {
+      violations.push(`${relative}: tracked interpreter source file`);
+    }
+    if (RUBY_DEPENDENCY_FILE.test(path.basename(relative))) {
+      violations.push(`${relative}: tracked interpreter dependency file`);
+    }
+    const firstLine = readFirstLine(file) ?? "";
+    if (SHELL_EXTENSION.test(relative) || SHELL_SHEBANG.test(firstLine)) {
+      if (!SHELL_ALLOWLIST.has(relative)) {
+        violations.push(`${relative}: stray shell tooling`);
+      }
+    }
+
+    const text = readText(file);
+    if (text === undefined) continue;
+    if (RUBY_SHEBANG.test(firstLine)) {
+      violations.push(`${relative}: interpreter shebang`);
+    }
+    if (SELF_EXEMPT.has(relative)) continue;
+
+    let inHistory = false;
+    let historyLevel = 0;
+    const lines = text.split(/\r?\n/);
+    for (let index = 0; index < lines.length; index += 1) {
+      const line = lines[index];
+      if (relative.endsWith(".md")) {
+        const heading = /^(#{1,6})\s+/.exec(line);
+        if (heading) {
+          const level = heading[1]?.length ?? 0;
+          const lower = line.toLowerCase();
+          if (lower.includes("historical") || lower.includes("history")) {
+            inHistory = true;
+            historyLevel = level;
+          } else if (inHistory && level <= historyLevel) {
+            inHistory = false;
+          }
+        }
+      }
+      if (inHistory) continue;
+      if (dependencyLine(line)) {
+        violations.push(`${relative}: documented interpreter dependency at line ${index + 1}`);
+      }
+    }
+  }
+  return violations;
+}
+
+function readFirstLine(file: string): string | undefined {
+  try {
+    const buffer = fs.readFileSync(file);
+    const end = buffer.indexOf(10);
+    return buffer.subarray(0, end === -1 ? buffer.length : end).toString("utf8");
+  } catch {
+    return undefined;
+  }
+}

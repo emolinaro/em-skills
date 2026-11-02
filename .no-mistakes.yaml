@@ -7,4 +7,4 @@ no_ci: true
 commands:
   test: |
     set -e
-    ruby tests/tooling_test.rb
+    node --test dist/tests/tooling.test.js
