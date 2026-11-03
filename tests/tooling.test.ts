@@ -776,13 +776,7 @@ test("end-to-end tooling", async (t) => {
     output = lintFixture(fixture, "fail");
     expectContains(output, "Tried to load unspecified class: Kernel", "!ruby/module was not rejected");
 
-    for (const tagged of ["!ruby/encoding UTF-8", "!ruby/class Date"]) {
-      fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
-      output = lintFixture(fixture, "fail");
-      expectContains(output, "intents[0]: intent is required", `${tagged} resolved to a string`);
-    }
-
-    for (const tagged of ["!ruby/string 5", "!ruby/object:Foo x"]) {
+    for (const tagged of ["!ruby/string 5", "!ruby/object:Foo x", "!ruby/encoding UTF-8", "!ruby/class Date"]) {
       fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
       lintFixture(fixture, "ok");
     }
@@ -1244,6 +1238,34 @@ exit 1
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectContains(result.output, ".no-mistakes.yaml: documented interpreter dependency", "pipeline dependency was not rejected");
+
+    fs.writeFileSync(path.join(repo, "package.json"), `{"scripts":{"test":"${INTERPRETER} tests/tooling_test.rb"}}\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "package.json: documented interpreter dependency", "midline package.json invocation was not rejected");
+
+    const toolScript = ["bundle", "exec rspec spec/"].join(" ");
+    fs.writeFileSync(path.join(repo, "config.yaml"), `script: "${toolScript}"\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "config.yaml: documented interpreter dependency", "midline YAML invocation was not rejected");
+
+    fs.writeFileSync(
+      path.join(repo, "config.yaml"),
+      `name: probe\nscript: "node run.js && ${INTERPRETER} fallback.rb"\n`,
+    );
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "config.yaml: documented interpreter dependency", "chained midline invocation was not rejected");
+
+    fs.writeFileSync(path.join(repo, "config.yaml"), `note: "the ${INTERPRETER} tools were replaced"\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "config.yaml: documented interpreter dependency", "quoted prose mention was not exempt");
+
+    fs.rmSync(path.join(repo, "package.json"));
+    fs.rmSync(path.join(repo, "config.yaml"));
+    spawnSync("git", ["rm", "--cached", "-q", "package.json", "config.yaml"], { cwd: repo });
 
     fs.writeFileSync(path.join(repo, "stray.sh"), "#!/bin/sh\nexit 0\n");
     spawnSync("git", ["add", "-A"], { cwd: repo });

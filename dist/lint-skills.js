@@ -7393,8 +7393,8 @@ var RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile
 var RUBY_WORD = /\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var DEPENDENCY_VERB = /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
-var RUBY_COMMAND = /^\s*(?:[$>]\s*)?(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)/i;
-var RUBY_TOOL_COMMAND = /^\s*(?:[$>]\s*)?(?:bundle|gem|rake|rspec|minitest)(?:\s|$)/i;
+var RUBY_COMMAND = /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)/i;
+var RUBY_TOOL_COMMAND = /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)/i;
 var RUBY_VERSION = /\b(?:ruby|jruby|macruby|rbx|irb)\s*[><=~]*\s*\d/i;
 var RUBY_PACKAGE = /\b(?:ruby|jruby|macruby|rbx|irb)\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
 function trackedFiles(root) {
@@ -7511,11 +7511,9 @@ var TAG_BINARY = "tag:yaml.org,2002:binary";
 var STR_TAG = /^!str$/;
 var RUBY_STRING_TAG = /^!ruby\/string(?::(.*))?$/;
 var RUBY_SYMBOL_TAG = /^!ruby\/sym(bol)?(?::(.*))?$/;
-var RUBY_CLASS_TAG = /^!ruby\/class$/;
 var RUBY_MODULE_TAG = /^!ruby\/module$/;
 var RUBY_REGEXP_TAG = /^!ruby\/regexp$/;
 var RUBY_RANGE_TAG = /^!ruby\/range$/;
-var RUBY_ENCODING_TAG = /^!ruby\/encoding$/;
 var SAFE_INTEGER = 9007199254740991n;
 var internedDates = /* @__PURE__ */ new Map();
 var internedFloats = /* @__PURE__ */ new Map();
@@ -7535,15 +7533,6 @@ var PsychFloat = class {
   }
   toString() {
     return rubyFloatToString(this.value);
-  }
-};
-var PsychObject = class {
-  name;
-  constructor(name) {
-    this.name = name;
-  }
-  toString() {
-    return this.name;
   }
 };
 function psychDate(iso) {
@@ -7699,12 +7688,6 @@ function resolveTaggedScalar(value, tag, datePermitted) {
   }
   if (tag !== null && RUBY_RANGE_TAG.test(tag)) {
     throw new Error("Tried to load unspecified class: Range");
-  }
-  if (tag !== null && RUBY_CLASS_TAG.test(tag)) {
-    return new PsychObject(value.trim().split("::").pop() ?? value);
-  }
-  if (tag !== null && RUBY_ENCODING_TAG.test(tag)) {
-    return new PsychObject(value);
   }
   if (tag === TAG_FLOAT || tag === "!float") {
     return rubyFloatCoercion(tokenize(value, datePermitted));

@@ -7506,11 +7506,9 @@ var TAG_BINARY = "tag:yaml.org,2002:binary";
 var STR_TAG = /^!str$/;
 var RUBY_STRING_TAG = /^!ruby\/string(?::(.*))?$/;
 var RUBY_SYMBOL_TAG = /^!ruby\/sym(bol)?(?::(.*))?$/;
-var RUBY_CLASS_TAG = /^!ruby\/class$/;
 var RUBY_MODULE_TAG = /^!ruby\/module$/;
 var RUBY_REGEXP_TAG = /^!ruby\/regexp$/;
 var RUBY_RANGE_TAG = /^!ruby\/range$/;
-var RUBY_ENCODING_TAG = /^!ruby\/encoding$/;
 var SAFE_INTEGER = 9007199254740991n;
 var internedDates = /* @__PURE__ */ new Map();
 var internedFloats = /* @__PURE__ */ new Map();
@@ -7530,15 +7528,6 @@ var PsychFloat = class {
   }
   toString() {
     return rubyFloatToString(this.value);
-  }
-};
-var PsychObject = class {
-  name;
-  constructor(name) {
-    this.name = name;
-  }
-  toString() {
-    return this.name;
   }
 };
 function psychDate(iso) {
@@ -7694,12 +7683,6 @@ function resolveTaggedScalar(value, tag, datePermitted) {
   }
   if (tag !== null && RUBY_RANGE_TAG.test(tag)) {
     throw new Error("Tried to load unspecified class: Range");
-  }
-  if (tag !== null && RUBY_CLASS_TAG.test(tag)) {
-    return new PsychObject(value.trim().split("::").pop() ?? value);
-  }
-  if (tag !== null && RUBY_ENCODING_TAG.test(tag)) {
-    return new PsychObject(value);
   }
   if (tag === TAG_FLOAT || tag === "!float") {
     return rubyFloatCoercion(tokenize(value, datePermitted));
