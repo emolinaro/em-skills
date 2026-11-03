@@ -7393,8 +7393,8 @@ var RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile
 var RUBY_WORD = /\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var NEGATIVE_RUBY = /\b(?:no\s+longer(?:\s+\w+){1,3}|no|not|without|never)\s+(?:a\s+)?(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var DEPENDENCY_VERB = /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
-var RUBY_COMMAND = /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)|:\s+(?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)/i;
-var RUBY_TOOL_COMMAND = /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)|:\s+(?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)/i;
+var RUBY_COMMAND = /(?:^\s*|[$>]\s*|[-*+]\s+|\d+[.)]\s+|(?:(?:sudo|env|nohup|time|xargs)\s+)+|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)|:\s+(?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)/i;
+var RUBY_TOOL_COMMAND = /(?:^\s*|[$>]\s*|[-*+]\s+|\d+[.)]\s+|(?:(?:sudo|env|nohup|time|xargs)\s+)+|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)|:\s+(?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s+\.(?=\s|["'`]|$)|\s*$)/i;
 var RUBY_VERSION = /\b(?:ruby|jruby|macruby|rbx|irb)\s*[><=~]*\s*\d/i;
 var RUBY_PACKAGE = /\b(?:ruby|jruby|macruby|rbx|irb)\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
 function trackedFiles(root) {
@@ -7419,8 +7419,8 @@ function readText(file) {
 function dependencyLine(line) {
   const span = NEGATIVE_RUBY.exec(line);
   if (span !== null) {
-    const after = line.slice(span.index + span[0].length - 1);
-    if (!/\s\S*\/|\s--?\S|\s\.(?=\s|$)/.test(after)) {
+    const after = line.slice(span.index + span[0].length - 1).replace(/https?:\/\/\S+|www\.\S+/g, " ");
+    if (!/\s\S*\/\S*[.\-]|\s--?\S|\s\.(?=\s|$)/.test(after)) {
       const remainder = line.slice(0, span.index) + line.slice(span.index + span[0].length);
       return dependencyLine(remainder);
     }

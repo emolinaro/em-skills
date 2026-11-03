@@ -1433,6 +1433,58 @@ exit 1
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectNotContains(result.output, "README.md: documented interpreter dependency", "hyphenated suffix after no-longer prose was not exempt");
 
+    const listCommand = (marker: string, command: string, args: string): string =>
+      [marker, command, args].filter((part) => part !== "").join(" ");
+    for (const [marker, command, args] of [
+      ["-", INTERPRETER, "tests/foo.rb"],
+      ["-", "bundle", "exec rspec"],
+      ["1.", "gem", "install bundler"],
+      ["2.", "bundle", "install"],
+      ["3.", "rspec", "spec/"],
+    ] as const) {
+      fs.writeFileSync(path.join(repo, "README.md"), `${listCommand(marker, command, args)}\n`);
+      spawnSync("git", ["add", "-A"], { cwd: repo });
+      result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+      expectContains(result.output, "README.md: documented interpreter dependency", `list invocation ${marker} was not rejected`);
+    }
+
+    for (const prefix of ["sudo", "env", "nohup", "time", ["sudo", "env", "nohup"].join(" ")]) {
+      const prefixed = [prefix, "gem", "install rails"].join(" ");
+      fs.writeFileSync(path.join(repo, "README.md"), `${prefixed}\n`);
+      spawnSync("git", ["add", "-A"], { cwd: repo });
+      result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+      expectContains(result.output, "README.md: documented interpreter dependency", `prefixed invocation ${prefix} was not rejected`);
+    }
+
+    const prefixedInterpreter = ["sudo", INTERPRETER, "script.rb"].join(" ");
+    fs.writeFileSync(path.join(repo, "README.md"), `${prefixedInterpreter}\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "README.md: documented interpreter dependency", "prefixed interpreter invocation was not rejected");
+
+    const yamlListScript = ["script:", "", "- " + INTERPRETER + " tests/foo.rb", ""].join("\n");
+    fs.writeFileSync(path.join(repo, "config.yaml"), yamlListScript);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "config.yaml: documented interpreter dependency", "YAML list invocation was not rejected");
+
+    fs.writeFileSync(
+      path.join(repo, "README.md"),
+      `We no longer use ${INTERPRETER} (see https://example.com/migration).\n`,
+    );
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "URL after no-longer prose was not exempt");
+
+    const sibling = INTERPRETER.replace(/^r/, "j");
+    fs.writeFileSync(
+      path.join(repo, "README.md"),
+      `We no longer need ${INTERPRETER} and/or ${sibling} for the gates.\n`,
+    );
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "prose slash conjunction after no-longer was not exempt");
+
     fs.writeFileSync(path.join(repo, "config.yaml"), `note: "the ${INTERPRETER} tools were replaced"\n`);
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
