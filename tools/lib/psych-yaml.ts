@@ -37,7 +37,14 @@ const PSYCH_INTEGER =
 const TAG_STR = "tag:yaml.org,2002:str";
 const TAG_FLOAT = "tag:yaml.org,2002:float";
 const TAG_BINARY = "tag:yaml.org,2002:binary";
-const STR_TAG_FAMILY = /^!(?:str|ruby\/string)(?::(.*))?$/;
+const STR_TAG = /^!str$/;
+const RUBY_STRING_TAG = /^!ruby\/string(?::(.*))?$/;
+const RUBY_SYMBOL_TAG = /^!ruby\/sym(bol)?(?::(.*))?$/;
+const RUBY_CLASS_TAG = /^!ruby\/class$/;
+const RUBY_MODULE_TAG = /^!ruby\/module$/;
+const RUBY_REGEXP_TAG = /^!ruby\/regexp$/;
+const RUBY_RANGE_TAG = /^!ruby\/range$/;
+const RUBY_ENCODING_TAG = /^!ruby\/encoding$/;
 
 const SAFE_INTEGER = 9007199254740991n;
 
@@ -68,6 +75,18 @@ class PsychFloat {
   }
 }
 
+class PsychObject {
+  readonly name: string;
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  toString(): string {
+    return this.name;
+  }
+}
+
 function psychDate(iso: string): PsychDate {
   let instance = internedDates.get(iso);
   if (instance === undefined) {
@@ -94,7 +113,7 @@ function rubyFloatToString(value: number): string {
   if (Object.is(value, -0)) return "-0.0";
   if (value === 0) return "0.0";
   const absolute = Math.abs(value);
-  if (absolute >= 1e16 || absolute < 1e-4) {
+  if (absolute >= 1e15 || absolute < 1e-4) {
     const [mantissa, exponent] = value.toExponential().split("e");
     const decorated = mantissa.includes(".") ? mantissa : `${mantissa}.0`;
     const exponentSign = exponent[0];
@@ -198,7 +217,7 @@ function tokenize(value: string, datePermitted: boolean): unknown {
     const integral = sexagesimal(parts.slice(0, last));
     const whole = typeof integral === "bigint" ? Number(integral) : integral;
     const fractional = Number(parts[last]);
-    return psychFloat(whole + fractional * 60);
+    return psychFloat(whole + fractional * 60 ** Math.abs(last - 2));
   }
   if (PSYCH_FLOAT.test(value)) {
     const parsed = parsePsychFloat(value);
@@ -213,7 +232,32 @@ function tokenize(value: string, datePermitted: boolean): unknown {
 }
 
 function resolveTaggedScalar(value: string, tag: string | null, datePermitted: boolean): unknown {
-  if (tag === TAG_STR || (tag !== null && STR_TAG_FAMILY.test(tag))) return value;
+  if (tag === TAG_STR || (tag !== null && STR_TAG.test(tag))) return value;
+  if (tag !== null && RUBY_STRING_TAG.test(tag)) {
+    const subclass = RUBY_STRING_TAG.exec(tag)?.[1];
+    if (subclass !== undefined && subclass !== "") {
+      throw new Error(`Tried to load unspecified class: ${subclass}`);
+    }
+    return value;
+  }
+  if (tag !== null && RUBY_SYMBOL_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Symbol");
+  }
+  if (tag !== null && RUBY_MODULE_TAG.test(tag)) {
+    throw new Error(`Tried to load unspecified class: ${value.trim()}`);
+  }
+  if (tag !== null && RUBY_REGEXP_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Regexp");
+  }
+  if (tag !== null && RUBY_RANGE_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Range");
+  }
+  if (tag !== null && RUBY_CLASS_TAG.test(tag)) {
+    return new PsychObject(value.trim().split("::").pop() ?? value);
+  }
+  if (tag !== null && RUBY_ENCODING_TAG.test(tag)) {
+    return new PsychObject(value);
+  }
   if (tag === TAG_FLOAT || tag === "!float") {
     return rubyFloatCoercion(tokenize(value, datePermitted));
   }
@@ -231,9 +275,13 @@ function mergePairs(pairs: Pair[]): Pair[] {
       if (pair.value instanceof YAMLMap) {
         merged.push(...mergePairs(pair.value.items));
       } else if (pair.value instanceof YAMLSeq) {
-        const sources = pair.value.items.filter((item): item is YAMLMap => item instanceof YAMLMap);
-        for (let index = sources.length - 1; index >= 0; index -= 1) {
-          merged.push(...mergePairs(sources[index].items));
+        if (pair.value.items.every((item) => item instanceof YAMLMap)) {
+          const sources = pair.value.items as YAMLMap[];
+          for (let index = sources.length - 1; index >= 0; index -= 1) {
+            merged.push(...mergePairs(sources[index].items));
+          }
+        } else {
+          merged.push(pair);
         }
       } else {
         merged.push(pair);
@@ -287,7 +335,50 @@ export function psychParse(text: string, options: PsychParseOptions): unknown {
       return undefined;
     },
   });
-  return document.toJS();
+  const converted = document.toJS();
+  recordTypedKeys(document.contents, converted);
+  return converted;
+}
+
+const typedKeys = new WeakMap<object, unknown[]>();
+
+function stringifyKey(key: unknown): string {
+  if (key === null) return "null";
+  if (key instanceof Array) return "";
+  return String(key);
+}
+
+function recordTypedKeys(node: unknown, converted: unknown): void {
+  if (node instanceof YAMLMap) {
+    if (converted !== null && typeof converted === "object" && !(converted instanceof Array)) {
+      const keys: unknown[] = [];
+      for (const pair of node.items) {
+        keys.push(pair.key instanceof Scalar ? pair.key.value : pair.key);
+      }
+      typedKeys.set(converted as object, keys);
+      const seen = new Set<string>();
+      for (const pair of node.items) {
+        const jsKey = stringifyKey(pair.key instanceof Scalar ? pair.key.value : pair.key);
+        if (seen.has(jsKey)) continue;
+        seen.add(jsKey);
+        const property = (converted as Record<string, unknown>)[jsKey];
+        if (property !== undefined) recordTypedKeys(pair.value, property);
+      }
+    }
+  } else if (node instanceof YAMLSeq) {
+    if (converted instanceof Array) {
+      for (let index = 0; index < node.items.length && index < converted.length; index += 1) {
+        recordTypedKeys(node.items[index], converted[index]);
+      }
+    }
+  }
+}
+
+export function psychTypedKeys(map: unknown): unknown[] | undefined {
+  if (map !== null && typeof map === "object" && !(map instanceof Array)) {
+    return typedKeys.get(map);
+  }
+  return undefined;
 }
 
 export function isPsychFloat(value: unknown): value is PsychFloat {

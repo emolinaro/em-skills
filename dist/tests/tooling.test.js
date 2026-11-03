@@ -764,6 +764,102 @@ ${entries}`;
       "Keys with collection values will be stringified",
       "yaml package key stringification warning leaked to stderr"
     );
+    for (const scalar of ["1:2:3.5", "11:22:33.5", "-1:2:3.5"]) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry(scalar)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${scalar} resolved to a string`);
+    }
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(`${entry("1:2:3.5")}${entry("3723.5")}`));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "duplicate intent owner for 3723.5", "three-part sexagesimal duplicate missed");
+    expectNotContains(output, "duplicate intent owner for 3930.0", "three-part sexagesimal weighted wrongly");
+    for (const tagged of [
+      "!ruby/regexp /x/",
+      "!ruby/sym foo",
+      "!ruby/symbol foo",
+      "!ruby/sym:foo foo",
+      "!ruby/range 1..2",
+      "!ruby/string:Foo 5"
+    ]) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "invalid YAML: Tried to load unspecified class", `${tagged} was accepted`);
+    }
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry("!ruby/module Kernel")));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "Tried to load unspecified class: Kernel", "!ruby/module was not rejected");
+    for (const tagged of ["!ruby/encoding UTF-8", "!ruby/class Date"]) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${tagged} resolved to a string`);
+    }
+    for (const tagged of ["!ruby/string 5", "!ruby/object:Foo x"]) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      lintFixture(fixture, "ok");
+    }
+    for (const tagged of ["!ruby/class:String 5", "!ruby/module:Foo 5", "!ruby/xyz 5"]) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry(tagged)));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: intent is required", `${tagged} resolved to a string`);
+    }
+    const malformedMerge = (items) => `version: 1
+intents:
+  - <<: ${items}
+    intent: qa
+`;
+    for (const items of ["[42, {owner: qa}]", "[{intent: first}, 42]", '[[{owner: qa}], {positive: ["qa"]}]']) {
+      fs2.writeFileSync(path2.join(fixture, "registry.yaml"), malformedMerge(items));
+      output = lintFixture(fixture, "fail");
+      expectContains(output, "intents[0]: owner is required", `merge ${items} merged non-map items`);
+    }
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), malformedMerge("[*base]"));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "invalid YAML: Unknown alias: base", "merge-seq alias was not rejected");
+    fs2.writeFileSync(
+      path2.join(fixture, "registry.yaml"),
+      registryFor('  - intent: qa\n    owner: "external:15"\n    owner_skill: bar-baz\n    positive:\n      - "qa"\n    near_miss:\n      - "near"\n    project_overrides: []\n')
+    );
+    fs2.writeFileSync(
+      path2.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\nexternal_tools:\n  15:\n    owner_skill: bar-baz\n"
+    );
+    output = lintFixture(fixture, "fail");
+    expectContains(
+      output,
+      "external owner 15 must record shipped owner_skill bar-baz",
+      "integer external_tools key matched a string owner lookup"
+    );
+    fs2.writeFileSync(
+      path2.join(fixture, "registry.yaml"),
+      registryFor('  - intent: qa\n    owner: "external:foo"\n    owner_skill: bar-baz\n    positive:\n      - "qa"\n    near_miss:\n      - "near"\n    project_overrides: []\n')
+    );
+    fs2.writeFileSync(
+      path2.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\nexternal_tools:\n  foo:\n    owner_skill: bar-baz\n"
+    );
+    output = lintFixture(fixture, "fail");
+    expectNotContains(output, "must record shipped owner_skill", "string external_tools key stopped matching");
+    fs2.writeFileSync(
+      path2.join(fixture, "sources.yaml"),
+      'version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n  15:\n    upstreams: []\n  "15":\n    imported_ideas: []\n'
+    );
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry("qa")));
+    output = lintFixture(fixture, "fail");
+    assert.equal(
+      (output.match(/provenance has no skill directory for 15/g) ?? []).length,
+      2,
+      "duplicate typed keys collapsed in provenance diagnostics"
+    );
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(`${entry("1234567890123456.0")}${entry("1234567890123456.00")}`));
+    output = lintFixture(fixture, "fail");
+    expectContains(
+      output,
+      "duplicate intent owner for 1.234567890123456e+15",
+      "float in [1e15, 1e16) rendered decimal instead of exponential"
+    );
+    fs2.writeFileSync(path2.join(fixture, "registry.yaml"), registryFor(entry("999999999999999.0")));
+    output = lintFixture(fixture, "fail");
+    expectNotContains(output, "e+", "float below 1e15 rendered exponentially");
   });
   await t.test("mechanism verification", () => {
     const mechanismHome = path2.join(scratch, "mechanisms");

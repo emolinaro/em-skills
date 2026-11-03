@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkInterpreter } from "./lib/interpreter-gate";
-import { isPsychDate, isPsychFloat, psychParse, rubyNumericEquals } from "./lib/psych-yaml";
+import { isPsychDate, isPsychFloat, psychParse, psychTypedKeys, rubyNumericEquals } from "./lib/psych-yaml";
 import { type SkillDirectory } from "./lib/skills";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -405,25 +405,38 @@ function checkSources(registry: { valid: boolean; intents: number }): void {
   }
 
   const skillNames = new Set(lintSkillDirectories().map((skill) => skill.name));
-  const sourceNames = Object.keys(sources.skills);
+  const sourceNames = psychTypedKeys(sources.skills) ?? Object.keys(sources.skills);
   for (const skill of skillNames) {
-    if (!sourceNames.includes(skill)) errors.push(`sources.yaml: missing provenance for ${skill}`);
+    if (!sourceNames.some((name) => name === skill)) {
+      errors.push(`sources.yaml: missing provenance for ${skill}`);
+    }
   }
   for (const skill of sourceNames) {
-    if (!skillNames.has(skill)) errors.push(`sources.yaml: provenance has no skill directory for ${skill}`);
+    if (!skillNames.has(skill as string)) {
+      errors.push(`sources.yaml: provenance has no skill directory for ${skill}`);
+    }
   }
 
   if (!registry.valid) return;
   const registryValue = parseYaml(path.join(ROOT, "registry.yaml"));
   if (!isRecord(registryValue) || !Array.isArray(registryValue.intents)) return;
   const externalTools = isRecord(sources.external_tools) ? sources.external_tools : {};
+  const externalToolKeys = psychTypedKeys(externalTools);
   for (const entry of registryValue.intents) {
     if (!isRecord(entry)) continue;
     const ownerSkill = entry.owner_skill;
     if (ownerSkill === undefined || ownerSkill === null || ownerSkill === false) continue;
     const owner = typeof entry.owner === "string" ? entry.owner : "";
     const tool = owner.replace(/^external:/, "");
-    const source = isRecord(externalTools[tool]) ? (externalTools[tool] as Record<string, unknown>) : undefined;
+    let source: Record<string, unknown> | undefined;
+    if (externalToolKeys !== undefined) {
+      const toolKey = externalToolKeys.find((key) => key === tool);
+      if (toolKey !== undefined && isRecord(externalTools[String(toolKey)])) {
+        source = externalTools[String(toolKey)] as Record<string, unknown>;
+      }
+    } else if (isRecord(externalTools[tool])) {
+      source = externalTools[tool] as Record<string, unknown>;
+    }
     if (!source || !rubyNumericEquals(source.owner_skill, ownerSkill)) {
       errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${ownerSkill}`);
     }

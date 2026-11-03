@@ -1776,7 +1776,7 @@ var require_addPairToJSMap = __commonJS({
         } else if (map instanceof Set) {
           map.add(jsKey);
         } else {
-          const stringKey = stringifyKey(key, jsKey, ctx);
+          const stringKey = stringifyKey2(key, jsKey, ctx);
           const jsValue = toJS.toJS(value, stringKey, ctx);
           if (stringKey in map)
             Object.defineProperty(map, stringKey, {
@@ -1791,7 +1791,7 @@ var require_addPairToJSMap = __commonJS({
       }
       return map;
     }
-    function stringifyKey(key, jsKey, ctx) {
+    function stringifyKey2(key, jsKey, ctx) {
       if (jsKey === null)
         return "";
       if (typeof jsKey !== "object")
@@ -7508,7 +7508,14 @@ var PSYCH_INTEGER = /^(?:[-+]?0b[0-1_]+|[-+]?0[0-7_]+|[-+]?(?:0|[1-9][0-9_]*)|[-
 var TAG_STR = "tag:yaml.org,2002:str";
 var TAG_FLOAT = "tag:yaml.org,2002:float";
 var TAG_BINARY = "tag:yaml.org,2002:binary";
-var STR_TAG_FAMILY = /^!(?:str|ruby\/string)(?::(.*))?$/;
+var STR_TAG = /^!str$/;
+var RUBY_STRING_TAG = /^!ruby\/string(?::(.*))?$/;
+var RUBY_SYMBOL_TAG = /^!ruby\/sym(bol)?(?::(.*))?$/;
+var RUBY_CLASS_TAG = /^!ruby\/class$/;
+var RUBY_MODULE_TAG = /^!ruby\/module$/;
+var RUBY_REGEXP_TAG = /^!ruby\/regexp$/;
+var RUBY_RANGE_TAG = /^!ruby\/range$/;
+var RUBY_ENCODING_TAG = /^!ruby\/encoding$/;
 var SAFE_INTEGER = 9007199254740991n;
 var internedDates = /* @__PURE__ */ new Map();
 var internedFloats = /* @__PURE__ */ new Map();
@@ -7528,6 +7535,15 @@ var PsychFloat = class {
   }
   toString() {
     return rubyFloatToString(this.value);
+  }
+};
+var PsychObject = class {
+  name;
+  constructor(name) {
+    this.name = name;
+  }
+  toString() {
+    return this.name;
   }
 };
 function psychDate(iso) {
@@ -7554,7 +7570,7 @@ function rubyFloatToString(value) {
   if (Object.is(value, -0)) return "-0.0";
   if (value === 0) return "0.0";
   const absolute = Math.abs(value);
-  if (absolute >= 1e16 || absolute < 1e-4) {
+  if (absolute >= 1e15 || absolute < 1e-4) {
     const [mantissa, exponent] = value.toExponential().split("e");
     const decorated = mantissa.includes(".") ? mantissa : `${mantissa}.0`;
     const exponentSign = exponent[0];
@@ -7650,7 +7666,7 @@ function tokenize(value, datePermitted) {
     const integral = sexagesimal(parts.slice(0, last));
     const whole = typeof integral === "bigint" ? Number(integral) : integral;
     const fractional = Number(parts[last]);
-    return psychFloat(whole + fractional * 60);
+    return psychFloat(whole + fractional * 60 ** Math.abs(last - 2));
   }
   if (PSYCH_FLOAT.test(value)) {
     const parsed = parsePsychFloat(value);
@@ -7664,7 +7680,32 @@ function tokenize(value, datePermitted) {
   return value;
 }
 function resolveTaggedScalar(value, tag, datePermitted) {
-  if (tag === TAG_STR || tag !== null && STR_TAG_FAMILY.test(tag)) return value;
+  if (tag === TAG_STR || tag !== null && STR_TAG.test(tag)) return value;
+  if (tag !== null && RUBY_STRING_TAG.test(tag)) {
+    const subclass = RUBY_STRING_TAG.exec(tag)?.[1];
+    if (subclass !== void 0 && subclass !== "") {
+      throw new Error(`Tried to load unspecified class: ${subclass}`);
+    }
+    return value;
+  }
+  if (tag !== null && RUBY_SYMBOL_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Symbol");
+  }
+  if (tag !== null && RUBY_MODULE_TAG.test(tag)) {
+    throw new Error(`Tried to load unspecified class: ${value.trim()}`);
+  }
+  if (tag !== null && RUBY_REGEXP_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Regexp");
+  }
+  if (tag !== null && RUBY_RANGE_TAG.test(tag)) {
+    throw new Error("Tried to load unspecified class: Range");
+  }
+  if (tag !== null && RUBY_CLASS_TAG.test(tag)) {
+    return new PsychObject(value.trim().split("::").pop() ?? value);
+  }
+  if (tag !== null && RUBY_ENCODING_TAG.test(tag)) {
+    return new PsychObject(value);
+  }
   if (tag === TAG_FLOAT || tag === "!float") {
     return rubyFloatCoercion(tokenize(value, datePermitted));
   }
@@ -7681,9 +7722,13 @@ function mergePairs(pairs) {
       if (pair.value instanceof import_yaml.YAMLMap) {
         merged.push(...mergePairs(pair.value.items));
       } else if (pair.value instanceof import_yaml.YAMLSeq) {
-        const sources = pair.value.items.filter((item) => item instanceof import_yaml.YAMLMap);
-        for (let index = sources.length - 1; index >= 0; index -= 1) {
-          merged.push(...mergePairs(sources[index].items));
+        if (pair.value.items.every((item) => item instanceof import_yaml.YAMLMap)) {
+          const sources = pair.value.items;
+          for (let index = sources.length - 1; index >= 0; index -= 1) {
+            merged.push(...mergePairs(sources[index].items));
+          }
+        } else {
+          merged.push(pair);
         }
       } else {
         merged.push(pair);
@@ -7728,7 +7773,46 @@ function psychParse(text, options) {
       return void 0;
     }
   });
-  return document.toJS();
+  const converted = document.toJS();
+  recordTypedKeys(document.contents, converted);
+  return converted;
+}
+var typedKeys = /* @__PURE__ */ new WeakMap();
+function stringifyKey(key) {
+  if (key === null) return "null";
+  if (key instanceof Array) return "";
+  return String(key);
+}
+function recordTypedKeys(node, converted) {
+  if (node instanceof import_yaml.YAMLMap) {
+    if (converted !== null && typeof converted === "object" && !(converted instanceof Array)) {
+      const keys = [];
+      for (const pair of node.items) {
+        keys.push(pair.key instanceof import_yaml.Scalar ? pair.key.value : pair.key);
+      }
+      typedKeys.set(converted, keys);
+      const seen = /* @__PURE__ */ new Set();
+      for (const pair of node.items) {
+        const jsKey = stringifyKey(pair.key instanceof import_yaml.Scalar ? pair.key.value : pair.key);
+        if (seen.has(jsKey)) continue;
+        seen.add(jsKey);
+        const property = converted[jsKey];
+        if (property !== void 0) recordTypedKeys(pair.value, property);
+      }
+    }
+  } else if (node instanceof import_yaml.YAMLSeq) {
+    if (converted instanceof Array) {
+      for (let index = 0; index < node.items.length && index < converted.length; index += 1) {
+        recordTypedKeys(node.items[index], converted[index]);
+      }
+    }
+  }
+}
+function psychTypedKeys(map) {
+  if (map !== null && typeof map === "object" && !(map instanceof Array)) {
+    return typedKeys.get(map);
+  }
+  return void 0;
 }
 function isPsychFloat(value) {
   return value instanceof PsychFloat;
@@ -8103,24 +8187,37 @@ function checkSources(registry) {
     return;
   }
   const skillNames = new Set(lintSkillDirectories().map((skill) => skill.name));
-  const sourceNames = Object.keys(sources.skills);
+  const sourceNames = psychTypedKeys(sources.skills) ?? Object.keys(sources.skills);
   for (const skill of skillNames) {
-    if (!sourceNames.includes(skill)) errors.push(`sources.yaml: missing provenance for ${skill}`);
+    if (!sourceNames.some((name) => name === skill)) {
+      errors.push(`sources.yaml: missing provenance for ${skill}`);
+    }
   }
   for (const skill of sourceNames) {
-    if (!skillNames.has(skill)) errors.push(`sources.yaml: provenance has no skill directory for ${skill}`);
+    if (!skillNames.has(skill)) {
+      errors.push(`sources.yaml: provenance has no skill directory for ${skill}`);
+    }
   }
   if (!registry.valid) return;
   const registryValue = parseYaml(path2.join(ROOT, "registry.yaml"));
   if (!isRecord(registryValue) || !Array.isArray(registryValue.intents)) return;
   const externalTools = isRecord(sources.external_tools) ? sources.external_tools : {};
+  const externalToolKeys = psychTypedKeys(externalTools);
   for (const entry of registryValue.intents) {
     if (!isRecord(entry)) continue;
     const ownerSkill = entry.owner_skill;
     if (ownerSkill === void 0 || ownerSkill === null || ownerSkill === false) continue;
     const owner = typeof entry.owner === "string" ? entry.owner : "";
     const tool = owner.replace(/^external:/, "");
-    const source = isRecord(externalTools[tool]) ? externalTools[tool] : void 0;
+    let source;
+    if (externalToolKeys !== void 0) {
+      const toolKey = externalToolKeys.find((key) => key === tool);
+      if (toolKey !== void 0 && isRecord(externalTools[String(toolKey)])) {
+        source = externalTools[String(toolKey)];
+      }
+    } else if (isRecord(externalTools[tool])) {
+      source = externalTools[tool];
+    }
     if (!source || !rubyNumericEquals(source.owner_skill, ownerSkill)) {
       errors.push(`sources.yaml: external owner ${tool} must record shipped owner_skill ${ownerSkill}`);
     }
