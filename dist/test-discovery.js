@@ -7531,10 +7531,12 @@ var PsychFloat = class {
   }
 };
 function psychDate(iso) {
-  let instance = internedDates.get(iso);
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(iso);
+  const normalized = match === null ? iso : `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+  let instance = internedDates.get(normalized);
   if (instance === void 0) {
-    instance = new PsychDate(iso);
-    internedDates.set(iso, instance);
+    instance = new PsychDate(normalized);
+    internedDates.set(normalized, instance);
   }
   return instance;
 }
@@ -7724,6 +7726,16 @@ var PERMISSIVE_TIMESTAMP = {
   }
 };
 function psychParse(text, options) {
+  if (text.startsWith("\uFEFF")) {
+    const stripped = text.slice(1);
+    const firstBreak = stripped.indexOf("\n");
+    const firstLine2 = firstBreak === -1 ? stripped : stripped.slice(0, firstBreak);
+    if (firstLine2.trim() !== "" && !firstLine2.trimStart().startsWith("#")) {
+      text = firstLine2;
+    } else {
+      text = stripped;
+    }
+  }
   const documents = (0, import_yaml.parseAllDocuments)(text, {
     uniqueKeys: false,
     logLevel: "silent",
@@ -7765,15 +7777,19 @@ function recordTypedKeys(node, converted) {
   if (node instanceof import_yaml.YAMLMap) {
     if (converted !== null && typeof converted === "object" && !(converted instanceof Array)) {
       const keys = [];
-      for (const pair of node.items) {
-        keys.push(pair.key instanceof import_yaml.Scalar ? pair.key.value : pair.key);
-      }
-      typedKeys.set(converted, keys);
       const seen = /* @__PURE__ */ new Set();
       for (const pair of node.items) {
+        const key = pair.key instanceof import_yaml.Scalar ? pair.key.value : pair.key;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        keys.push(key);
+      }
+      typedKeys.set(converted, keys);
+      const walked = /* @__PURE__ */ new Set();
+      for (const pair of node.items) {
         const jsKey = stringifyKey(pair.key instanceof import_yaml.Scalar ? pair.key.value : pair.key);
-        if (seen.has(jsKey)) continue;
-        seen.add(jsKey);
+        if (walked.has(jsKey)) continue;
+        walked.add(jsKey);
         const property = converted[jsKey];
         if (property !== void 0) recordTypedKeys(pair.value, property);
       }

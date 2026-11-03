@@ -74,10 +74,13 @@ class PsychFloat {
 }
 
 function psychDate(iso: string): PsychDate {
-  let instance = internedDates.get(iso);
+  const match = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(iso);
+  const normalized =
+    match === null ? iso : `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+  let instance = internedDates.get(normalized);
   if (instance === undefined) {
-    instance = new PsychDate(iso);
-    internedDates.set(iso, instance);
+    instance = new PsychDate(normalized);
+    internedDates.set(normalized, instance);
   }
   return instance;
 }
@@ -285,6 +288,16 @@ export interface PsychParseOptions {
 }
 
 export function psychParse(text: string, options: PsychParseOptions): unknown {
+  if (text.startsWith("\uFEFF")) {
+    const stripped = text.slice(1);
+    const firstBreak = stripped.indexOf("\n");
+    const firstLine = firstBreak === -1 ? stripped : stripped.slice(0, firstBreak);
+    if (firstLine.trim() !== "" && !firstLine.trimStart().startsWith("#")) {
+      text = firstLine;
+    } else {
+      text = stripped;
+    }
+  }
   const documents = parseAllDocuments(text, {
     uniqueKeys: false,
     logLevel: "silent",
@@ -332,15 +345,19 @@ function recordTypedKeys(node: unknown, converted: unknown): void {
   if (node instanceof YAMLMap) {
     if (converted !== null && typeof converted === "object" && !(converted instanceof Array)) {
       const keys: unknown[] = [];
+      const seen = new Set<unknown>();
       for (const pair of node.items) {
-        keys.push(pair.key instanceof Scalar ? pair.key.value : pair.key);
+        const key = pair.key instanceof Scalar ? pair.key.value : pair.key;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        keys.push(key);
       }
       typedKeys.set(converted as object, keys);
-      const seen = new Set<string>();
+      const walked = new Set<string>();
       for (const pair of node.items) {
         const jsKey = stringifyKey(pair.key instanceof Scalar ? pair.key.value : pair.key);
-        if (seen.has(jsKey)) continue;
-        seen.add(jsKey);
+        if (walked.has(jsKey)) continue;
+        walked.add(jsKey);
         const property = (converted as Record<string, unknown>)[jsKey];
         if (property !== undefined) recordTypedKeys(pair.value, property);
       }

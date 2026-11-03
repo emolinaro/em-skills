@@ -847,6 +847,73 @@ test("end-to-end tooling", async (t) => {
     fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry("999999999999999.0")));
     output = lintFixture(fixture, "fail");
     expectNotContains(output, "e+", "float below 1e15 rendered exponentially");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      `\uFEFFversion: 1\nintents:\n  - intent: qa\n    owner: qa\n    positive:\n      - "qa"\n    near_miss:\n      - "near"\n    project_overrides: []\n`,
+    );
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "registry.yaml: intents must be a list", "BOM-prefixed registry parsed as a valid document");
+
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      `\uFEFFversion: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n`,
+    );
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry("qa")));
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "sources.yaml: skills must be a mapping", "BOM-prefixed sources parsed as a valid document");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      `\uFEFF\nversion: 1\nintents:\n  - intent: qa\n    owner: qa\n    positive:\n      - "qa"\n    near_miss:\n      - "near"\n    project_overrides: []\n`,
+    );
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n",
+    );
+    lintFixture(fixture, "ok");
+
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(`${entry("2020-01-01")}${entry("2020-1-1")}`));
+    output = lintFixture(fixture, "fail");
+    expectContains(
+      output,
+      "duplicate intent owner for 2020-01-01",
+      "calendar-equal date spellings did not intern to one intent",
+    );
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: qa\n    owner: \"external:foo\"\n    guide: 2020-1-1\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    output = lintFixture(fixture, "fail");
+    expectContains(output, "unknown local guide 2020-01-01", "date guide rendered the non-normalized spelling");
+
+    fs.writeFileSync(
+      path.join(fixture, "registry.yaml"),
+      registryFor("  - intent: qa\n    owner: \"external:foo\"\n    owner_skill: 2020-01-01\n    guide: qa\n    positive:\n      - \"qa\"\n    near_miss:\n      - \"near\"\n    project_overrides: []\n"),
+    );
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\nexternal_tools:\n  foo:\n    owner_skill: 2020-1-1\n",
+    );
+    output = lintFixture(fixture, "fail");
+    expectNotContains(
+      output,
+      "must record shipped owner_skill",
+      "calendar-equal owner_skill dates compared unequal",
+    );
+
+    fs.writeFileSync(
+      path.join(fixture, "sources.yaml"),
+      "version: 1\nskills:\n  qa:\n    upstreams: []\n    imported_ideas: []\n    local_changes: []\n    last_reviewed: 2026-10-31\n  zz:\n    upstreams: []\n  zz:\n    imported_ideas: []\n",
+    );
+    fs.writeFileSync(path.join(fixture, "registry.yaml"), registryFor(entry("qa")));
+    output = lintFixture(fixture, "fail");
+    assert.equal(
+      (output.match(/provenance has no skill directory for zz/g) ?? []).length,
+      1,
+      "identical duplicate string keys reported twice in provenance diagnostics",
+    );
   });
 
   await t.test("mechanism verification", () => {
