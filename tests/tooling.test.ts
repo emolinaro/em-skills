@@ -1354,10 +1354,43 @@ exit 1
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectNotContains(result.output, "README.md: documented interpreter dependency", "no-longer migration prose was not exempt");
 
+    const cap = INTERPRETER[0].toUpperCase() + INTERPRETER.slice(1);
+    fs.writeFileSync(
+      path.join(repo, "README.md"),
+      `We no longer support ${cap} 2.6; install ${cap} 3.2 to run the archived scripts.\n`,
+    );
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "README.md: documented interpreter dependency", "no-longer prose with an install instruction was not rejected");
+
+    fs.writeFileSync(
+      path.join(repo, "README.md"),
+      `We no longer use ${INTERPRETER} scripts/lint-skills for the gates.\n`,
+    );
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "README.md: documented interpreter dependency", "no-longer prose with a script path was not rejected");
+
+    fs.writeFileSync(path.join(repo, "README.md"), `Not ${INTERPRETER} free; install ${INTERPRETER} 3.2.\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "README.md: documented interpreter dependency", "negated mention with an install instruction was not rejected");
+
     fs.writeFileSync(path.join(repo, "README.md"), `The suite no longer needs ${INTERPRETER}.\n`);
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectNotContains(result.output, "README.md: documented interpreter dependency", "no-longer needs prose was not exempt");
+
+    fs.writeFileSync(path.join(repo, "README.md"), `See: ${INTERPRETER} docs.\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "colon prose ending a sentence was not exempt");
+
+    const toolProse = ["Warning:", ["gem", "stones."].join(" ")].join(" ");
+    fs.writeFileSync(path.join(repo, "README.md"), `${toolProse}\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "colon tool prose ending a sentence was not exempt");
 
     fs.writeFileSync(path.join(repo, "config.yaml"), `note: "the ${INTERPRETER} tools were replaced"\n`);
     spawnSync("git", ["add", "-A"], { cwd: repo });

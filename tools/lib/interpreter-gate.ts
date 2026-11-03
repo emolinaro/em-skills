@@ -37,9 +37,9 @@ const NEGATIVE_RUBY =
 const DEPENDENCY_VERB =
   /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
 const RUBY_COMMAND =
-  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)|:\s+(?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)/i;
+  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s*$)|:\s+(?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s*$)/i;
 const RUBY_TOOL_COMMAND =
-  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)|:\s+(?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)/i;
+  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s*$)|:\s+(?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/\-]|\s+[^\s]*\.[^\s"'`]+|\s*$)/i;
 const RUBY_VERSION = /\b(?:ruby|jruby|macruby|rbx|irb)\s*[><=~]*\s*\d/i;
 const RUBY_PACKAGE = /\b(?:ruby|jruby|macruby|rbx|irb)\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
 
@@ -65,7 +65,14 @@ function readText(file: string): string | undefined {
 }
 
 function dependencyLine(line: string): boolean {
-  if (NEGATIVE_RUBY.test(line)) return false;
+  const span = NEGATIVE_RUBY.exec(line);
+  if (span !== null) {
+    const after = line.slice(span.index + span[0].length);
+    if (!/(?:^|\s)\S*[\/\-]/.test(after)) {
+      const remainder = line.slice(0, span.index) + line.slice(span.index + span[0].length);
+      return dependencyLine(remainder);
+    }
+  }
   if (RUBY_COMMAND.test(line) || RUBY_TOOL_COMMAND.test(line)) return true;
   if (!RUBY_WORD.test(line)) return false;
   if (DEPENDENCY_VERB.test(line)) return true;
