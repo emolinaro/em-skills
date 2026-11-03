@@ -94,6 +94,7 @@ npm test
 ```
 
 Inspect the generated checklist and run it in fresh sessions for every supported agent before considering activation proven.
+The gates parse well-formed `registry.yaml`, `sources.yaml`, and frontmatter exactly as the tooling they replaced; parity for exotic malformed YAML shapes (BOM nesting, typed and collection keys, bigint-versus-float equality, year-0 leap days) is out of scope and must not be claimed.
 Installation, push, pull-request creation, or retirement of an existing active owner requires the relevant human decision.
 
 ## Finished

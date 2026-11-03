@@ -1325,6 +1325,40 @@ exit 1
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
     expectContains(result.output, "config.yaml: documented interpreter dependency", "chained midline invocation was not rejected");
 
+    fs.writeFileSync(path.join(repo, "config.yaml"), `script: ${INTERPRETER} tests/foo.rb\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "config.yaml: documented interpreter dependency", "unquoted YAML value invocation was not rejected");
+
+    fs.writeFileSync(path.join(repo, ".no-mistakes.yaml"), `commands:\n  test: ${INTERPRETER} tests/example\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, ".no-mistakes.yaml: documented interpreter dependency", "single-line pipeline command was not rejected");
+
+    fs.rmSync(path.join(repo, ".no-mistakes.yaml"));
+    spawnSync("git", ["rm", "--cached", "-q", ".no-mistakes.yaml"], { cwd: repo });
+
+    const installScript = ["gem", "install rails"].join(" ");
+    fs.writeFileSync(path.join(repo, "config.yaml"), `install: ${installScript}\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectContains(result.output, "config.yaml: documented interpreter dependency", "YAML value tool invocation was not rejected");
+
+    fs.writeFileSync(path.join(repo, "config.yaml"), `note: the ${INTERPRETER} tools were removed\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "config.yaml: documented interpreter dependency", "colon prose without a path was not exempt");
+
+    fs.writeFileSync(path.join(repo, "README.md"), `We no longer require ${INTERPRETER}.\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "no-longer migration prose was not exempt");
+
+    fs.writeFileSync(path.join(repo, "README.md"), `The suite no longer needs ${INTERPRETER}.\n`);
+    spawnSync("git", ["add", "-A"], { cwd: repo });
+    result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });
+    expectNotContains(result.output, "README.md: documented interpreter dependency", "no-longer needs prose was not exempt");
+
     fs.writeFileSync(path.join(repo, "config.yaml"), `note: "the ${INTERPRETER} tools were replaced"\n`);
     spawnSync("git", ["add", "-A"], { cwd: repo });
     result = run(process.execPath, [path.join(repo, "dist/lint-skills.js")], { success: false, sandbox: false });

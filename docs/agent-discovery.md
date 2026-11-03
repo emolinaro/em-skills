@@ -25,6 +25,7 @@ done
 The sections below identify the bundled files, commands, and loader observations that establish each discovery root.
 
 `./dist/test-discovery.js` reproduces the user-root loader checks using a new temporary HOME, temporary XDG config/data/cache/state directories, an empty project, and a clean environment. Native commands run with `sandbox-exec`: network operations are denied, and writes are allowed only within that temporary tree and to `/dev/null`. A per-process 25-second timeout bounds the check. No credentials, real settings, plugins, or agent-home overrides are inherited. Its report distinguishes native loading from layout verification; a passing layout is not evidence of model activation. The Claude Code probe tolerates that binary's missing-credentials exit status and parses its debug log instead of command output.
+Its YAML parsing reproduces the replaced tooling's diagnostics, output shape, and exit codes for well-formed `registry.yaml` input; parity for exotic malformed YAML - BOM-prefixed documents with nested first lines, typed and collection mapping keys, bigint-versus-float equality, year-0 leap days, and similar edge shapes - is out of scope and must not be claimed.
 
 ## pi
 

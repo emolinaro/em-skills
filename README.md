@@ -121,6 +121,9 @@ Bundled copies are committed under `dist/`, so running them does not require an 
 This is a development-only requirement, separate from installing and using the skills.
 Native discovery checks additionally use any installed agent binaries, as described below.
 
+The YAML parsers in these tools reproduce the diagnostics, output shape, and exit codes of the tooling they replaced for well-formed `registry.yaml`, `sources.yaml`, and frontmatter input.
+Parity for exotic malformed YAML - BOM-prefixed documents with nested first lines, typed and collection mapping keys, bigint-versus-float equality, year-0 leap days, and similar edge shapes - is out of scope and must not be claimed.
+
 Run the local gates:
 
 ```sh

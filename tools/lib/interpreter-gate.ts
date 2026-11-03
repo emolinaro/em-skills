@@ -32,13 +32,14 @@ const SHELL_EXTENSION = /\.(?:sh|bash|zsh|ksh)$/i;
 const RUBY_SOURCE = /\.rb$/i;
 const RUBY_DEPENDENCY_FILE = /^(?:Gemfile|Rakefile|config\.ru|Vagrantfile|Thorfile|Guardfile|Puppetfile|Berksfile|Capfile|.+\.gemspec)$/i;
 const RUBY_WORD = /\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
-const NEGATIVE_RUBY = /\b(?:no|not|without|never)\s+(?:a\s+)?(?:ruby|jruby|macruby|rbx|irb)\b/i;
+const NEGATIVE_RUBY =
+  /\b(?:no\s+longer(?:\s+\w+){1,3}|no|not|without|never)\s+(?:a\s+)?(?:ruby|jruby|macruby|rbx|irb)\b/i;
 const DEPENDENCY_VERB =
   /\b(?:install|installing|installed|require|requires|required|dependency|dependencies|run|running|exec|execute|use|using|need|needs|needed)\b/i;
 const RUBY_COMMAND =
-  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)/i;
+  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:ruby|jruby|macruby|rbx|irb)(?:\s|$)|["'`](?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)|:\s+(?:ruby|jruby|macruby|rbx|irb)(?=\s+[^\s]*[\/.-]|\s*$)/i;
 const RUBY_TOOL_COMMAND =
-  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)/i;
+  /(?:^\s*|[$>]\s*|&&|\|\||;\s*|\|\s*|\$\()(?:bundle|gem|rake|rspec|minitest)(?:\s|$)|["'`](?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)|:\s+(?:bundle|gem|rake|rspec|minitest)(?=\s+(?:exec|install|update)|\s+[^\s]*[\/.-]|\s*$)/i;
 const RUBY_VERSION = /\b(?:ruby|jruby|macruby|rbx|irb)\s*[><=~]*\s*\d/i;
 const RUBY_PACKAGE = /\b(?:ruby|jruby|macruby|rbx|irb)\b.*\b(?:gem|bundler|bundle|rake|rspec|minitest)\b/i;
 
