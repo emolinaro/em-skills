@@ -61,7 +61,7 @@ The installer deliberately uses each agent's own root so ownership and removal r
 ## Install
 
 Requires git and Bash 3.2 or newer, including stock macOS Bash, on a filesystem supporting symlinks. Keep this checkout at a stable path while installed.
-The skill-link installer requires no Ruby, npm, or other language runtime. Mechanism executables and their runtime dependencies come from the separate dotfiles installation above.
+The skill-link installer requires no additional language runtime. Mechanism executables and their runtime dependencies come from the separate dotfiles installation above.
 No arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`.
 An unknown or empty selection prints usage and fails before writing.
 
@@ -87,8 +87,8 @@ Default installation uses the user roots in the matrix, honoring the named envir
 
 Reinstallation leaves correct links untouched. Install preflights every selected destination and refuses existing foreign files, directories, or symlinks, including broken links.
 `--check` writes nothing, reports every missing or foreign skill with its agent name, and fails on drift.
-It also runs `scripts/verify-mechanisms`, which checks that each of the five CLIs answers `--help` and each shipped shim has a readable `SKILL.md` under `~/.agents/skills`.
-The standalone check and `--check` exit non-zero on missing CLIs, failed help commands, or missing shims, name each failure, and point at the dotfiles repository for repair.
+It also runs `scripts/verify-mechanisms`, which checks Node.js 20 or newer, that each of the five CLIs answers `--help`, and that each shipped shim has a readable `SKILL.md` under `~/.agents/skills`.
+The standalone check and `--check` exit non-zero on missing CLIs, failed help commands, missing shims, or missing or outdated Node.js, name each failure, and point at the dotfiles repository for repair.
 Neither check writes, installs, repairs, or makes network calls. Install and uninstall still manage only this checkout's skill links.
 `--uninstall` removes only symlinks resolving inside this checkout's `skills/`, including stale links whose final source directory was removed; it reports unrelated entries left alone.
 Empty skill roots and unrelated config files stay intact. Symlinked config-root components are refused so they cannot redirect writes or removals into another tree.
@@ -116,20 +116,24 @@ A trigger needs an operational verb and a mechanism noun in one clause; four nou
 The lint uses lexical matching with documented limits. An instruction whose verb and noun both fall outside these lists is not caught. Accepted false positive: "Check the server logs for browser errors." requires `chrome-devtools-axi` because "check" and "browser" match, even though the action concerns server logs. Accepted false negative: a conditional cannot or may-not clause can hide a following unnamed mechanism operation when its comma tail lacks a recognized contrastive marker, so "If the login form cannot be submitted, open the browser and reproduce the failure." and "The forge may not be reachable, so list the issues from the local mirror." pass without an owner, while the same clauses with an instead tail still require one. Known-limitation tests pin these boundaries. Further calibration cases are documented and tested as accepted boundaries without expanding or narrowing the matching rules.
 Skill instructions must work when discovered and loaded directly on any supported agent.
 
-The developer tools `scripts/lint-skills`, `scripts/test-discovery`, and the tooling test harness require Ruby 2.6 or newer.
-This is a development-only dependency, separate from installing and using the skills.
+The developer tools `tools/lint-skills.ts`, `tools/test-discovery.ts`, and the `node:test` suite require Node.js 20 or newer.
+Bundled copies are committed under `dist/`, so running them does not require an npm install; rebuilding requires `npm ci` and `npm run build`.
+This is a development-only requirement, separate from installing and using the skills.
 Native discovery checks additionally use any installed agent binaries, as described below.
+
+The YAML parsers in these tools reproduce the diagnostics, output shape, and exit codes of the tooling they replaced for well-formed `registry.yaml`, `sources.yaml`, and frontmatter input.
+Parity for exotic malformed YAML - BOM-prefixed documents with nested first lines, typed and collection mapping keys, bigint-versus-float equality, year-0 leap days, and similar edge shapes - is out of scope and must not be claimed.
 
 Run the local gates:
 
 ```sh
-./scripts/lint-skills
-./scripts/test-discovery
-bash tests/tooling.test.sh
+./dist/lint-skills.js
+./dist/test-discovery.js
+npm test
 ./scripts/verify-mechanisms
 ```
 
-By default, `scripts/test-discovery` creates and removes its own temporary HOME, installs all four agents there, reports user and project roots, and verifies every link.
+By default, `./dist/test-discovery.js` creates and removes its own temporary HOME, installs all four agents there, reports user and project roots, and verifies every link.
 On macOS it also runs the installed pi bundled loader, OpenCode's offline listing, Codex's rendered skill catalog, and Claude Code's `--debug-file` skill-loading report in an OS sandbox that denies network access and writes outside the temporary tree, with credentials and inherited config overrides absent.
 Claude Code runs without credentials and exits over missing authentication; the check reads its skill-loading debug lines instead and reports loader visibility only when the installed version writes parseable lines.
 Unavailable binaries, missing pi bundled modules, an unparseable Claude Code debug log, or absence of the OS sandbox produce an explicit not-verified or layout-only result, never a claim of native loading.
@@ -137,16 +141,16 @@ A native loader that runs but misses a skill fails the check. No model prompts o
 
 ```sh
 # Fast portable layout gate, still using its own disposable HOME:
-./scripts/test-discovery --layout-only
+./dist/test-discovery.js --layout-only
 # Read-only report for a specified HOME; no agent process is started:
-./scripts/test-discovery --home "$HOME" --project "$PWD"
+./dist/test-discovery.js --home "$HOME" --project "$PWD"
 # Include positive, near-miss, and explicit invocation prompts for manual testing:
-./scripts/test-discovery --checklist
+./dist/test-discovery.js --checklist
 ```
 
 The tooling suite isolates HOME and XDG directories for every installer command, strips inherited environment overrides, verifies unrelated skills/config files and idempotency, and tests collision and lint failures.
 It requires the real dotfiles tools and shims, links the existing shim files into temporary HOME fixtures, and verifies both standalone and installer checks with the real CLIs.
-Missing tools are simulated with a PATH that omits each executable; missing shims and failed help commands are also tested. No test makes package-manager calls or downloads, and no test writes into real user config directories.
+Missing tools are simulated with PATHs that omit all mechanisms or a single selected executable; missing shims and failed help commands are also tested. No test makes package-manager calls or downloads, and no test writes into real user config directories.
 On macOS, an OS sandbox also prevents test subprocesses from writing outside their temporary tree or using the network.
 Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
 Hosted CI remains frozen; these are local gates.

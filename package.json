@@ -1,0 +1,23 @@
+{
+  "name": "em-skills-tooling",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline lint and discovery tooling for the em-skills repository",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "test": "node --test dist/tests/tooling.test.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

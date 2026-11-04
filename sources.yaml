@@ -314,3 +314,11 @@ external_tools:
     owner_skill: tasks-axi
     consumed_as_is: true
     last_reviewed: 2026-10-31
+bundled_packages:
+  yaml:
+    source: https://github.com/eemeli/yaml
+    version: 2.9.1
+    license: ISC
+    consumed_as_is: true
+    local_changes: Bundled into the committed dist tools by esbuild; no source modification.
+    last_reviewed: 2026-11-03

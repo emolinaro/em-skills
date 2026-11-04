@@ -5,7 +5,7 @@ set -eo pipefail
 usage() {
   printf '%s\n' \
     'Usage: verify-mechanisms [--help]' \
-    'Check five installed axi CLIs with --help and their skill shims under ~/.agents/skills.' \
+    'Check five installed axi CLIs with --help, their skill shims under ~/.agents/skills, and Node.js 20 or newer.' \
     'Read-only: never installs, upgrades, pins, vendors, or repairs anything.' \
     'Installation owner: https://github.com/emolinaro/dotfiles'
 }
@@ -25,6 +25,19 @@ if [[ "${HOME:-}" != /* ]]; then
 fi
 
 failures=0
+node_floor=20
+if ! command -v node >/dev/null 2>&1; then
+  printf '%s\n' "verify-mechanisms: missing Node.js: install Node.js ${node_floor} or newer through https://github.com/emolinaro/dotfiles" >&2
+  failures=1
+else
+  node_version=$(node -p 'process.versions.node' 2>/dev/null || true)
+  node_major=${node_version%%.*}
+  if ! [[ "$node_major" =~ ^[0-9]+$ ]] || [[ "$node_major" -lt "$node_floor" ]]; then
+    printf 'verify-mechanisms: Node.js %s or newer required (found %s): install through https://github.com/emolinaro/dotfiles\n' "$node_floor" "${node_version:-unknown}" >&2
+    failures=1
+  fi
+fi
+
 for cli in chrome-devtools-axi gh-axi lavish-axi quota-axi tasks-axi; do
   shim=$cli
   if [[ "$cli" == lavish-axi ]]; then shim=lavish; fi
@@ -54,4 +67,4 @@ if [[ $failures -ne 0 ]]; then
   exit 1
 fi
 
-printf 'verify-mechanisms: OK (5 CLIs and 5 skill shims; lavish-axi uses lavish)\n'
+printf 'verify-mechanisms: OK (5 CLIs, 5 skill shims, Node.js >= 20; lavish-axi uses lavish)\n'
