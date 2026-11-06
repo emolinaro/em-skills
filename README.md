@@ -234,7 +234,7 @@ Both collections stay installed until that evidence exists, and their always-on 
 
 The following owners are intentionally absent from this first draft:
 
-- Planning, specification, and discovery: `design-intake` for initial clarification, `product-intake` for product strategy, `write-spec` for executable specifications, `write-plan` for implementation plans, and `wayfinder` for multi-session decision maps.
+- Planning, specification, and discovery: `product-intake` for product strategy, `write-plan` for implementation plans, and `wayfinder` for multi-session decision maps.
 - Design: `design-review` for live visual quality and `design-plan-review` for proposed interfaces.
 - Developer experience: `dx-review` for onboarding, time-to-first-success, errors, and plan-versus-reality checks.
 - Security: `security-audit` for read-only application threat and evidence review.

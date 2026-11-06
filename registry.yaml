@@ -106,6 +106,28 @@ intents:
     near_miss:
       - "Write ordinary project documentation for this API."
     project_overrides: []
+  - intent: initial-clarification
+    owner: design-intake
+    positive:
+      - "I have a rough idea for a feature. Figure out what is actually decided before we scope anything."
+      - "This request is vague. Work out which parts are ambiguous, which need my decision, and which you can safely assume."
+      - "Before we plan this, tell me what you would need to ask and why."
+    near_miss:
+      - "The requirement is already decided. Write it up as an executable spec with acceptance criteria."
+      - "Prepare this finished work for delivery."
+      - "Run the authorized delivery gate and publish if every check passes."
+    project_overrides: []
+  - intent: executable-specification
+    owner: write-spec
+    positive:
+      - "We just decided the requirements. Record them as an executable spec with runnable acceptance checks and explicit exclusions."
+      - "Turn this decided conversation into a spec: decided requirement, checks we can run, what is out of scope, and open questions with provenance."
+      - "Write the specification that parallel and planned execution will consume, marking each decision as mine, evidence-backed, or your assumption."
+    near_miss:
+      - "This request is still vague. Interview me to resolve the ambiguity before writing anything."
+      - "Prepare this finished work for delivery."
+      - "Run the authorized delivery gate and publish if every check passes."
+    project_overrides: []
   - intent: worktree-lifecycle
     owner: "external:treehouse"
     guide: worktree-use
