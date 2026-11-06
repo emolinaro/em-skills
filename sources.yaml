@@ -190,7 +190,6 @@ skills:
         license: MIT
     imported_ideas:
       - Diff-to-doc coverage: extract public-surface changes and check documented statements against the diff.
-      - Diataxis coverage map as an audit lens over reference, how-to, tutorial, and explanation roles.
       - Report gaps first; missing documentation is flagged, never backfilled.
     local_changes:
       - Rewritten as a read-only audit with evidence-verified findings and a did-not-check list.
