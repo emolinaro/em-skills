@@ -178,6 +178,24 @@ skills:
       - Delegates the authorized delivery state machine to installed no-mistakes and never merges.
       - Named gh-axi for read-only forge inspection without changing publication gates.
     last_reviewed: 2026-10-31
+  documentation-audit:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: document-release/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: document-generate/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Diff-to-doc coverage: extract public-surface changes and check documented statements against the diff.
+      - Diataxis coverage map as an audit lens over reference, how-to, tutorial, and explanation roles.
+      - Report gaps first; missing documentation is flagged, never backfilled.
+    local_changes:
+      - Rewritten as a read-only audit with evidence-verified findings and a did-not-check list.
+      - Added generated-file and CHANGELOG prohibitions and the wrong-side verdict so code drift is never papered over.
+    last_reviewed: 2026-11-06
   skill-authoring:
     upstreams:
       - repository: https://github.com/davidondrej/skills

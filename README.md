@@ -238,7 +238,7 @@ The following owners are intentionally absent from this first draft:
 - Design: `design-review` for live visual quality and `design-plan-review` for proposed interfaces.
 - Developer experience: `dx-review` for onboarding, time-to-first-success, errors, and plan-versus-reality checks.
 - Security: `security-audit` for read-only application threat and evidence review.
-- Documentation: `documentation-audit` for diff-to-doc coverage and `document-generate` for Diataxis-shaped authoring.
+- Documentation: `document-generate` for Diataxis-shaped authoring.
 - Test and architecture audit: `test-audit`, `shared-code-audit`, and `eval-plan` for evidence-backed test value, extraction value, and paid evaluation design.
 - Memory and retrospective: `context-handoff`, `capture-learning`, and `retro` for durable handoff, evidence-backed learnings, and trend review.
 - Parallel execution: `parallel-work` and `execute-task-graph` for authorized independent work and dependency-frontier execution.
