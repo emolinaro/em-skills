@@ -167,8 +167,8 @@ flowchart TD
   B -- yes --> C["extend the existing owner"]
   B -- no --> D["write skills/NAME/SKILL.md"]
   D --> E["register in registry.yaml + sources.yaml"]
-  E --> F["scripts/lint-skills"]
-  F --> G["scripts/test-discovery"]
+  E --> F["./dist/lint-skills.js"]
+  F --> G["./dist/test-discovery.js"]
   G --> H["commit on a branch"]
 ```
 
