@@ -34,7 +34,7 @@ Its YAML parsing reproduces the replaced tooling's diagnostics, output shape, an
 - **Project roots:** `.pi/skills`, plus `.agents/skills` in the working directory and ancestors up to the repository root (filesystem root outside a repository). The installed package's `docs/skills.md`, section **Locations**, explicitly lists these roots, the additional user root `~/.agents/skills`, and the project-trust requirement. Read it with `cat "$(brew --prefix pi-coding-agent)/libexec/lib/node_modules/@earendil-works/pi-coding-agent/docs/skills.md"`.
 - **Layout and loader evidence:** that document specifies recursive discovery of directories containing `SKILL.md`. The installed `dist/core/skills.js` resolves directory symlinks and deduplicates identical real paths. `dist/test-discovery.js` imports its `loadSkills` export in Node with `{cwd: process.cwd(), skillPaths: [], includeDefaults: true}`. All 16 repository skill names and resolved source paths were returned from the temporary native user root. This tests the bundled loader, not a model session or the project-trust UI.
 - **Frontmatter:** bundled docs list specification fields and the `disable-model-invocation` extension. Unknown fields are ignored. pi tolerates a name differing from the parent directory; our stricter name/directory rule remains portable.
-- **Live configuration evidence:** `ls -ld "$HOME/.pi/agent/skills"` confirmed an existing empty user skill root. No config mutation or settings-file inspection was needed.
+- **Live configuration evidence:** `ls -ld "$HOME/.pi/agent/skills"` found no user skill root; `~/.pi/agent` exists on this machine without a skills subdirectory. No config mutation or settings-file inspection was needed.
 
 ## OpenCode
 
