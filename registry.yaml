@@ -80,6 +80,16 @@ intents:
     near_miss:
       - "Review these source changes without running the product."
     project_overrides: []
+  - intent: documentation-truth-audit
+    owner: documentation-audit
+    positive:
+      - "Audit whether our documentation still matches reality: the README pins four agent release numbers that rot on every upgrade."
+      - "The install docs still tell readers to run a scripting-language interpreter this repository removed. Check every documented command against the current tree."
+      - "Check this repository's docs for stale commands, paths, and prerequisites before we cut the next release."
+    near_miss:
+      - "Run this branch's documentation-update gate as part of delivery preflight."
+      - "Review this diff for correctness and production risk."
+    project_overrides: []
   - intent: delivery-preflight
     owner: ship
     positive:
