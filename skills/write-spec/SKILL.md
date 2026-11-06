@@ -36,7 +36,7 @@ While writing, treat every gap as a finding:
 
 - An unmarked decision is a defect: mark its provenance or delete it.
 - A criterion that cannot be run is a defect: make it runnable or move it to open questions.
-- Any gap that fails `design-intake`'s escalation test is not yours to fill: an assumption never changes a product contract, an authorization boundary, a standing human ruling, spending, or destructive reach, and is never recorded where the wrong guess is not cheaply reversible. Escalate such a gap to an open question or return the input to `design-intake`.
+- Any gap that is human-only and passes `design-intake`'s escalation test is not yours to fill: an assumption never changes a product contract, an authorization boundary, a standing human ruling, spending, or destructive reach, and is never recorded where the wrong guess is not cheaply reversible. Escalate such a gap to an open question or return the input to `design-intake`.
 - Two statements that contradict are a defect: do not average them; record both and mark the conflict as an open question.
 
 A spec that surprises its reader with decisions they never made has failed, even if every check passes.

@@ -256,11 +256,12 @@ skills:
     imported_ideas:
       - A spec records decisions already made; it does not interview and inventing content to fill a section is a defect.
       - Acceptance criteria must be pass/fail checks with no subjective language.
-      - Explicit out-of-scope refusals and the reason this work exists belong in the spec.
+      - Explicit out-of-scope refusals belong in the spec, implemented as the exclusions section.
     local_changes:
       - Made issue filing optional and approval-gated; no outside-review CLI requirement or tracker dependency.
       - Added per-decision provenance marks (human statement, evidence, agent assumption) and the ambiguity-as-defect checks.
       - Scoped to the executable specification artifact; interviewing undecided requests moved to design-intake.
+      - Dropped the upstream rationale section, because the accepted artifact has exactly five sections and records no why-this-work-exists section.
     last_reviewed: 2026-11-06
   worktree-use:
     upstreams:
