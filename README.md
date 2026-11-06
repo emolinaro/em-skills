@@ -3,7 +3,7 @@
 `em-skills` is a small personal skill set for pi, OpenCode, Codex, and Claude Code.
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
-This draft implements the Phase 0 safeguards and Phase 1 engineering core recommended by the skills landscape review.
+This draft implements the Phase 0 safeguards, the Phase 1 engineering core, and the Phase 2 intake-to-spec pair - `design-intake` and `write-spec` - recommended by the skills landscape review; the remaining Phase 2 owners stay in the roadmap below.
 
 ## Design rules
 

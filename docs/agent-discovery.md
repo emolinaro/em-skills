@@ -1,6 +1,6 @@
 # Agent discovery evidence
 
-Observed on **2026-11-07** on the task machine. Discovery evidence must be re-verified after an agent upgrade; release numbers are deliberately not pinned here. These observations come from each installed agent, not paths inferred from another agent. No skills were installed into the real user's configuration. Existing directory checks were read-only and did not read credentials or settings contents.
+Observed on **2026-11-06** on the task machine. Discovery evidence must be re-verified after an agent upgrade; release numbers are deliberately not pinned here. These observations come from each installed agent, not paths inferred from another agent. No skills were installed into the real user's configuration. Existing directory checks were read-only and did not read credentials or settings contents.
 
 The initial inventory was `command -v pi opencode codex claude`, followed by each binary's `--version` and `--help`, and `ls -l` of the returned executables. All four commands resolved under `/opt/homebrew/bin`. Resolve installation targets at read time rather than copying release-specific package directories into these instructions:
 

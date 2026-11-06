@@ -17,7 +17,7 @@ Surface it, never smooth it over: a spec that quietly resolves an open question 
 Every spec contains exactly these sections:
 
 1. **Decided requirement.** What will be true when the work is done, stated once, in the project's own vocabulary. Not a wish, not a direction - a statement a stranger could check.
-2. **Acceptance criteria.** Every criterion is a check that can be run: a command, a greppable state, a test, an observable behavior with its exact observation. A criterion that cannot be run is a placeholder; label it as such or replace it. "Works correctly" and "edge cases handled" are not criteria.
+2. **Acceptance criteria.** Every criterion is a check that can be run: a command, a greppable state, a test, an observable behavior with its exact observation. A criterion that cannot be run is a defect, not a placeholder: make it runnable or move it to open questions. "Works correctly" and "edge cases handled" are not criteria.
 3. **Explicit exclusions.** What is deliberately not in scope, named concretely. The things refused are often the most valuable lines in the document; an empty exclusions section means the spec was not interrogated, not that everything is included.
 4. **Open questions.** What remains undecided, each with its consequence: what a wrong default would cost, and who owns the answer. An open question is not a defect; a silent one is.
 5. **Provenance.** Every recorded decision carries its source, marked as exactly one of: **human statement** (the human said it, in the request or an answer), **evidence** (a command, file, test, or history shows it), or **agent assumption** (the agent filled a gap; the assumption and its reason are recorded where the human can reject it). A decision with no mark is a defect. An agent assumption never masquerades as a human decision.
@@ -36,7 +36,7 @@ While writing, treat every gap as a finding:
 
 - An unmarked decision is a defect: mark its provenance or delete it.
 - A criterion that cannot be run is a defect: make it runnable or move it to open questions.
-- An assumption that changes a public contract, an authorization boundary, or a standing human ruling is not yours to record: escalate it to an open question or return the input to `design-intake`.
+- Any gap that fails `design-intake`'s escalation test is not yours to fill: an assumption never changes a product contract, an authorization boundary, a standing human ruling, spending, or destructive reach, and is never recorded where the wrong guess is not cheaply reversible. Escalate such a gap to an open question or return the input to `design-intake`.
 - Two statements that contradict are a defect: do not average them; record both and mark the conflict as an open question.
 
 A spec that surprises its reader with decisions they never made has failed, even if every check passes.

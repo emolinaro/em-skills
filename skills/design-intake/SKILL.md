@@ -23,7 +23,7 @@ A fact findable in the repository is never an interview question.
 
 ## The three outcomes
 
-Every request ends in exactly one of these states, stated explicitly:
+Every open point ends in exactly one of these states, stated explicitly:
 
 - **Proceed as asked.** The request is unambiguous enough for the work at hand. No questions, no assumptions. Interviewing here would be ceremony; the skill's job in this case is to say so and get out of the way.
 - **Proceed with a recorded assumption.** Open points exist, but each is reversible, unconstrained by any human ruling, and cheaper to state than to ask. Record every assumption in one visible place, each with its reason and the cost of being wrong, so the human can reject any of them in one line. An assumption is not a decision; label it as yours.
