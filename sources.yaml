@@ -220,6 +220,49 @@ skills:
       - Rewritten for this registry, portable discovery across supported agents, and deterministic lint.
       - Required explicit axi mechanism ownership and references to the dotfiles-shipped owner skills.
     last_reviewed: 2026-10-31 # Re-reviewed for the agent-neutral discovery checklist.
+  design-intake:
+    upstreams:
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/brainstorming/SKILL.md
+        license: MIT
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/productivity/grilling/SKILL.md
+        license: MIT
+      - repository: https://github.com/davidondrej/skills
+        revision: d5c727c82e55df04374888c1d708a1a65354d2ba
+        path: skills/thinking-and-docs/before-building/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Interview to the minimum depth the decision needs; look before asking and never ask what the project already answers.
+      - One question at a time, worded so the answer changes what gets built.
+      - Surface the one to three consequential choices hidden in a request and recommend an answer for each.
+    local_changes:
+      - Removed the mandatory design-doc and approval ceremony so tiny or fully specified tasks proceed directly.
+      - Added the three explicit outcomes (proceed, proceed with recorded assumption, stop for human decision) and the question and escalation tests.
+      - Bounded the skill to resolving ambiguity; recording the decided requirement moved to write-spec.
+    last_reviewed: 2026-11-06
+  write-spec:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: spec/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc48e189e579f4b0bdf6aa
+        path: skills/engineering/to-spec/SKILL.md
+        license: MIT
+    imported_ideas:
+      - A spec records decisions already made; it does not interview and inventing content to fill a section is a defect.
+      - Acceptance criteria must be pass/fail checks with no subjective language.
+      - Explicit out-of-scope refusals belong in the spec, implemented as the exclusions section.
+    local_changes:
+      - Made issue filing optional and approval-gated; no outside-review CLI requirement or tracker dependency.
+      - Added per-decision provenance marks (human statement, evidence, agent assumption) and the ambiguity-as-defect checks.
+      - Scoped to the executable specification artifact; interviewing undecided requests moved to design-intake.
+      - Dropped the upstream rationale section, because the accepted artifact has exactly five sections and records no why-this-work-exists section.
+    last_reviewed: 2026-11-06
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse
