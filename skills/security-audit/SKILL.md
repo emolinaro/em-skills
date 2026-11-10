@@ -79,8 +79,9 @@ Every candidate finding separates three judgments:
 Code tracing supports a finding; it cannot establish that a request succeeded or a service booted.
 Label each finding's evidence state - static, runtime-reproduced, or advisory-corroborated - and never present one as another.
 Do not apply blanket exclusions for development dependencies, availability attacks, or historical secrets; analyze attacker control and impact.
-Never copy a credential, key, token, or personal-data value into the report or a quoted command; never paste credential-bearing file contents or a history dump into the report.
-Report only the location with a masked indicator, and redact any credential-bearing evidence before it is written.
+Never print or retain a raw credential, key, token, or personal-data value, credential-bearing file contents, or a history dump anywhere in the session, a quoted command, or the report.
+Scope history searches by path or pickaxe, redact their output before it is shown, and report only the location with a masked indicator.
+Redact any credential-bearing evidence before it is written.
 Missing hardening alone is a finding only with a concrete failure scenario.
 
 ## Phase 5: independent challenge
@@ -107,4 +108,4 @@ Follow the findings with a did-not-check list naming every category, surface, an
 
 ## Finished
 
-This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, the independent challenge is recorded, and the worktree is unchanged.
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, no raw credential-bearing file contents or history dump is printed or retained, the independent challenge is recorded, and the worktree is unchanged.
