@@ -10,7 +10,7 @@ It never spends before an approval, never spends past the approved cap, and neve
 
 ## Mechanisms
 
-Spend awareness: `quota-axi` owns quota reads, including both asks' reads, and the preflight before any spend-aware step.
+Spend awareness: `quota-axi` owns quota reads, including both asks', and the preflight before any spend-aware step.
 Read its owner skill and help before using it.
 Preflight it, read-only:
 
@@ -58,16 +58,15 @@ Checklist, each item pass or fixed before continuing:
 - Output budget: the declared output budget is stated and its floor named.
 - Retry behavior: the exact retry behavior and a finite retry limit for this evaluation are written, not assumed.
 - Concurrency: observed at zero cost, the harness reads the named setting or runs one call at a time, and the observed value is recorded equal to the preregistered count.
-- Decoys: every preregistered decoy is scored through the same scorer path in the stub or free mode, each rejected or below its bar, with scores and the scorer's result against its bar recorded.
+- Decoys: every preregistered decoy is scored through the same scorer path in the stub or free mode, its score and the scorer's result against its bar recorded, and none at or above its bar; or zero-cost scoring is unavailable, recorded as a deferral to the priced pilot.
 - Reservation fit: the recorded concurrency times the largest single item, priced, fits under the spend cap.
 
 A failing item ends the dry run with it named; the pilot starts on nothing but a pass.
-If zero-cost scoring is impossible, score the decoys in the priced pilot, inside the approved cap and spend table, keeping three real items per arm.
 
 ## Step 3: pilot approval
 
 Read current quota state through `quota-axi` and record it as its own item before the ask.
-Present, in this order: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit, plus the preregistered decoys at that limit when zero-cost scoring is impossible, plus the recorded concurrency, at the highest per-item cost - the stop rules, and the harness command the pilot would execute.
+Present, in this order: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit, plus the preregistered decoys at that limit when zero-cost scoring is unavailable, plus the recorded concurrency, at the highest per-item cost - the stop rules, and the harness command the pilot would execute.
 Then ask one question: approve at that cap, reduce it, or stop here.
 
 No paid call runs before a recorded yes; both approvals are human decisions, never this skill's to make, infer from silence, or record.
@@ -76,6 +75,7 @@ A reduced cap is the approved cap; an answer to stop spends nothing and leaves t
 ## Step 4: priced pilot
 
 Three items per arm, settled against actual usage, spent only through the project's harness under the approved cap.
+Deferred decoys are scored here, priced inside the approved cap and spend table, with three real items per arm unchanged.
 
 Before each pilot call and the full-run ask, refresh the quota state.
 A pilot item whose quota read fails or shows no runway is not run; the pilot stops, reports the failed or blocked read with its quota evidence, records the spend so far, and nothing further runs.
@@ -90,14 +90,14 @@ Stop and report, without the full-run approval, when the pilot missed a preregis
 ## Step 5: the full-run approval ask
 
 Present, in this order: the projection, the spend table, the quota state as read, the pilot's per-bar results, each decoy score and verdict, the stop rules, and the harness command the full run would execute.
-Then ask one question: approve at the projected cost, reduce it, or stop and keep the pilot results as the record.
+Then ask one question: approve at the projected cost, reduce it, or stop and keep the pilot results.
 
 An approval covers only the run as priced; the freeze rule binds any later change.
 When the answer is to stop, the pilot results stand as the record and nothing further runs.
 
 ## Report
 
-The report names the path that ended the run - a failed preflight, a dry-run stop, a caller decline, a failed or blocked quota read, a stop rule, or a completed pilot - and records its evidence: the missing mechanism or failing item on an early stop; the preregistration, dry-run result, and stop rules when they exist; where recorded, the quota state, the spend table with concurrency, unknown charges, and worst case, the projection with its error band, the per-bar results, and every decoy score and verdict with the scorer result against its bar; the failed or blocked read's evidence; the stop rule and the spend so far; and every ask reached, its outcome the caller's answer.
+The report names the path that ended the run - a failed preflight, a dry-run stop, a caller decline, a failed or blocked quota read, a stop rule, or a completed pilot - and records its evidence: the missing mechanism or failing item on an early stop; the preregistration, dry-run result, and stop rules when they exist; where recorded, the quota state, the spend table with concurrency, unknown charges, and worst case, the projection with its error band, the per-bar results, and every decoy score and verdict with the scorer result against its bar; the failed or blocked read's evidence; the stop rule and the spend so far; and every ask's outcome the caller's answer.
 No approval is asked for a step never reached, and any remaining gap is named.
 
 ## Finished
