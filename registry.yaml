@@ -116,6 +116,8 @@ intents:
       - "The requirement is already decided. Write it up as an executable spec with acceptance criteria."
       - "Prepare this finished work for delivery."
       - "Run the authorized delivery gate and publish if every check passes."
+      - "Is this idea worth building at all, and who is the narrowest user it should serve?"
+      - "This project is too big for one session and nobody knows the route yet; map the decision tickets first."
     project_overrides: []
   - intent: executable-specification
     owner: write-spec
@@ -127,6 +129,56 @@ intents:
       - "This request is still vague. Interview me to resolve the ambiguity before writing anything."
       - "Prepare this finished work for delivery."
       - "Run the authorized delivery gate and publish if every check passes."
+    project_overrides: []
+  - intent: product-strategy
+    owner: product-intake
+    positive:
+      - "I have an idea for a new product. Help me figure out whether it is worth building and who it is actually for."
+      - "Before we spend a weekend on this, pressure-test the idea: is the demand real or are people just being nice?"
+      - "Who is the narrowest first user for this, and what is the smallest version they would genuinely use?"
+    near_miss:
+      - "The product decision is made. Interview me to resolve the remaining requirement ambiguity."
+      - "Record our decided requirements as an executable specification."
+      - "Slice this decided specification into ordered implementation tasks."
+    project_overrides: []
+  - intent: implementation-plan
+    owner: write-plan
+    positive:
+      - "The spec is decided. Turn it into an implementation plan of vertical slices with blocking edges and exact validation per slice."
+      - "Plan this decided work as tracer-bullet slices that each run end to end."
+      - "Break this specification into an ordered task graph with per-slice checks."
+    near_miss:
+      - "The requirement is still vague. Interview me to resolve the ambiguity before anything else."
+      - "Record the decided requirement as an executable spec with acceptance checks."
+      - "This work exceeds one session and the route is unknown; map the decision tickets first."
+    project_overrides: []
+  - intent: multi-session-decision-map
+    owner: wayfinder
+    positive:
+      - "This project is too big for one session and we do not know the route yet. Build a map of decision tickets we resolve one at a time."
+      - "Start a shared map of the open unknowns blocking this large migration, and resolve one decision per session until the path is clear."
+    near_miss:
+      - "The route is clear and the spec is decided; slice it into an implementation plan."
+      - "Run one autonomous loop until coverage reaches 80 percent."
+    project_overrides: []
+  - intent: parallel-independent-work
+    owner: parallel-work
+    positive:
+      - "These three fixes touch different subsystems and share nothing. Run them side by side and reconcile the results."
+      - "Check these items are actually independent, fan them out, and integrate what comes back."
+    near_miss:
+      - "Execute this ordered task graph along its ready frontier."
+      - "Plan the work before deciding what runs in parallel."
+    project_overrides: []
+  - intent: task-graph-execution
+    owner: execute-task-graph
+    positive:
+      - "Execute this plan's task graph: take tasks from the ready frontier in order, one fresh context each, and close every task with review."
+      - "Drive this implementation plan to done, respecting the blocking edges and running each task's exact validation."
+    near_miss:
+      - "These items are independent with no blocking edges; run them side by side."
+      - "Run a single autonomous loop to a verifiable stop condition."
+      - "Run the authorized delivery gate and publish this committed branch."
     project_overrides: []
   - intent: worktree-lifecycle
     owner: "external:treehouse"

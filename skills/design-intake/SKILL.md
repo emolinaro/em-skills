@@ -1,6 +1,6 @@
 ---
 name: design-intake
-description: Use when a new request is not yet decided or scoped and the ambiguity must be resolved before any spec, plan, or implementation work starts; interviews at the minimum depth the decision needs and states which questions it asked and why, distinguishing proceed as asked, proceed with a recorded assumption, and stop for a human-only decision; do not use when the requirement is already decided and needs recording (write-spec), when completed work needs delivery preflight (ship), or when the delivery gate itself is authorized (delivery-gate).
+description: Use when a new request is not yet decided or scoped and the ambiguity must be resolved before any spec, plan, or implementation work starts; interviews at the minimum depth the decision needs and states which questions it asked and why, distinguishing proceed as asked, proceed with a recorded assumption, and stop for a human-only decision; do not use when the requirement is already decided and needs recording (write-spec), when completed work needs delivery preflight (ship), when the delivery gate itself is authorized (delivery-gate), when the question is whether an idea is worth building and who it serves (product-intake), or when the work is larger than one session and the route to the destination is not yet known (wayfinder).
 ---
 
 # Design intake
@@ -50,7 +50,7 @@ Neither is triggered by clarifying a request.
 
 It does not write design documents as ceremony. It produces the decided requirement, its recorded assumptions, and its open decisions - the inputs `write-spec` consumes - not a document whose purpose is approval theater.
 
-For product strategy questions (who the product serves, whether the idea is worth building), stop and name the product decision rather than interviewing for it here.
+For product strategy questions (who the product serves, whether the idea is worth building), stop and name the product decision for `product-intake` rather than interviewing for it here; for work larger than one session whose route is not yet known, name the map for `wayfinder` rather than interviewing for the route.
 
 ## Finished
 
