@@ -78,4 +78,4 @@ When no candidate survives the evidence bar, say so and state the limits; a vali
 
 ## Finished
 
-This skill is finished when the report states the window, the observed tip, and the branch state reviewed, every reported candidate names its verified copies, severity, reliability benefit, net code accounting, smallest helper, destination, migration sequence, and main risk that is never none, rejected candidates, covered work, and unverified leads are named separately, evidence limits and any forge gap are stated, and the worktree is unchanged.
+This skill is finished when the report states the window, the observed tip, and the branch state reviewed, every reported candidate names its verified copies, severity, the claim or risk as written, reliability benefit, net code accounting, smallest helper, destination, migration sequence, and main risk that is never none, the recommendations are ranked with an explanation of why the others rank lower, rejected candidates, covered work, and unverified leads are named separately, evidence limits and any forge gap are stated, an empty result is stated with its limits, and the worktree is unchanged.
