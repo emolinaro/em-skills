@@ -5,8 +5,8 @@ description: Use when a paid evaluation must be designed and preregistered befor
 
 # Eval plan
 
-Stand between an evaluation idea and the first priced call: preregister what counts and what stops the run, prove the pipeline at zero cost, then gate the pilot and the full run on two separate human approvals, each stating the most it may cost.
-The deliverable is a preregistration, a dry-run result, a pilot spend table, and the approval asks; never a completed paid evaluation.
+Stand between an evaluation idea and the first priced call: preregister what counts and what stops the run, prove the pipeline at zero cost, then gate the pilot and the full run on two human approvals, each stating the most it may cost.
+The deliverable is the record of what ran, never a completed paid evaluation.
 
 This skill plans a measurement and its budget.
 It never spends before an approval, never spends past the approved cap, and never approves its own spend.
@@ -70,7 +70,7 @@ A checklist item that cannot pass ends the dry run with the item named; the pilo
 Present, in this order and nothing before it: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit plus the recorded concurrency, priced at the highest per-item cost - the stop rules, and the exact harness command the pilot would execute.
 Then ask one question: approve the pilot at that cap, reduce it, or stop here.
 
-No paid call runs before a recorded yes, and this skill never answers for the caller, never treats silence as yes, and never records its own approval.
+No paid call runs before a recorded yes, and both approvals are human decisions: this skill never answers for the caller, never treats silence as yes, and never records its own approval.
 A reduced cap is the approved cap; an answer to stop spends nothing and leaves the dry run as the record.
 
 ## Step 4: priced pilot
@@ -92,17 +92,22 @@ Stop and report, without asking for the full-run approval, when the pilot missed
 Present, in this order and nothing before it: the projection, the spend table, the quota state as read, the pilot's per-bar results, the stop rules, and the exact harness command the full run would execute.
 Then ask one question: approve the full run at the projected cost, reduce it, or stop here and keep the pilot results as the record.
 
-The approval is a human decision.
-This skill never answers it, never treats silence as yes, and never records its own approval.
 An approval covers only the run as priced; any change to bars, arms, decoys, or stop rules after approval is a new evaluation with a new preregistration and a new ask.
 When the answer is to stop, the pilot results stand as the record and nothing further runs.
 
 ## Report
 
-The report states the preregistration path, the dry-run checklist result, the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, the per-bar pilot results, the stop rules, and each approval ask that was reached with its outcome recorded as the caller's answer.
-On a stop path it records the stop rule that fired and the spend so far, and asks nothing for a step it never reached.
-Any gap - a quota read that failed its preflight, an unsettleable charge, a skipped checklist item - is named in the report, never smoothed over.
+The report names the path that ended the run - a failed quota preflight, a dry-run item that could not pass, a caller decline, a stop rule, or a completed pilot - and records the evidence that path produced: the missing mechanism or failing checklist item when it stopped early; the preregistration path, the dry-run result, and the stop rules when they exist; the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, and the per-bar pilot results; the spend so far when a stop rule fired; and each approval ask reached with its outcome as the caller's answer.
+No approval is asked for a step the run never reached, and any remaining gap is named, never smoothed over.
 
 ## Finished
 
-This skill is finished when the preregistration is complete with all six sections, the dry run passed its checklist or stopped naming the failing item, every paid call ran under a recorded approval at the cap it stated, the pilot either ran three items per arm with every attempt settled or marked unknown and recorded its quota state and spend table, the stop rules fired or the full-run approval ask was presented with the projection, spend table, quota state, per-bar results, stop rules, and exact harness command, and the caller's answer is recorded without this skill approving, spending past an approved cap, or proceeding past a failed preflight.
+This skill is finished when the run ended on one of these designed paths, named in the report:
+
+- The quota preflight failed, with the missing mechanism named and nothing spent.
+- The dry run stopped, naming the checklist item that could not pass.
+- The caller stopped at the pilot approval, with nothing spent and the dry run as the record.
+- A stop rule fired, with every paid call under the approved cap, the rule named, and the spend so far recorded.
+- The pilot completed with the six preregistration sections present, the dry run passed, three items per arm settled or marked unknown, its spend table recorded, and the full-run ask presented as Step 5 requires, with the caller's answer recorded.
+
+No path approves spend on its own, spends past an approved cap, or proceeds past a failed preflight.

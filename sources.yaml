@@ -492,6 +492,7 @@ skills:
       - Replaced the gstack quota helper with quota-axi for spend awareness: read-only preflight before any spend-aware step, stop-and-name-the-gap when it fails, never estimate spend without it.
       - Made the approval gate explicitly human and absolute: this skill never approves its own spend, never treats silence as approval, and an approval covers only the run as priced.
       - Split the gate in two, with no paid call before the first: an approval ask that states the pilot cap and the worst-case pilot spend, then a second ask before the full run, with the worst case computed from the harness's own preregistered concurrency, defaulting to one.
+      - Made every designed terminal path a valid finish - a failed quota preflight, a failed dry run, a caller decline, a stop rule, or a completed pilot - with the report naming the path and its evidence.
       - Named the test-audit, qa, write-spec, and write-plan boundaries.
     last_reviewed: 2026-11-10
   worktree-use:
