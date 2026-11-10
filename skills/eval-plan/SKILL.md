@@ -24,7 +24,7 @@ When the preflight fails, stop, name the missing mechanism, and report the gap.
 Never substitute another quota tool, never estimate spend without it, never assume quota state.
 Do not install, upgrade, or repair the mechanism here.
 
-Paid provider commands belong to the project's own evaluation harness; this skill never embeds one vendor's command line, never calls a provider directly, and hands the caller the exact command the project already runs, named by its own manifest.
+Paid provider commands belong to the project's own evaluation harness; this skill never embeds one vendor's command line, never calls a provider directly, and hands the caller the exact command the project runs, named by its own manifest.
 The dry run uses the project's stub or free mode, never a paid call.
 
 ## Boundaries
@@ -59,10 +59,10 @@ The checklist, each item pass or fixed before continuing:
 - Price basis: every arm carries a per-item estimate with its basis.
 - Output budget: the declared output budget is stated and its floor named.
 - Retry behavior: the exact retry behavior is written, not assumed.
-- Concurrency: the harness reads the preregistered count from the named setting, observed at zero cost.
+- Concurrency: the harness reads the preregistered count from the named setting, or keeps one call in flight when it has none, observed at zero cost.
 - Reservation fit: the recorded concurrency times the largest single item, priced, fits under the spend cap.
 
-A failing item ends the dry run with the item named; the pilot refuses to start on anything but a pass.
+A failing item ends the dry run with the item named; the pilot starts on nothing but a pass.
 
 ## Step 3: pilot approval
 
@@ -82,10 +82,10 @@ A pilot item whose quota read shows no runway stops the pilot: the item is repor
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
 The spend table carries, per arm and total: spent, unknown charges, the recorded concurrency, and the worst case - the projection plus the recorded concurrency times the highest per-item cost.
-The projection states mean cost per item, the projection to the total count, and a labeled estimate as its error band.
+The projection states mean cost per item, the total projection, and a labeled estimate as its error band.
 A pilot call whose cost, the recorded concurrency times the highest per-item cost, and the spend so far would together exceed the approved pilot cap is not made; the pilot stops there and reports that cap as the stop rule that fired.
 
-Stop and report, without asking for the full-run approval, when the pilot missed a preregistered bar, when the budget is exhausted, or when the projection exceeds the spend cap.
+Stop and report, without asking for the full-run approval, when the pilot missed a preregistered bar, the budget is exhausted, or the projection exceeds the spend cap.
 
 ## Step 5: the full-run approval ask
 
