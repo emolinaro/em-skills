@@ -16,7 +16,8 @@ This skill never extracts, never edits files, never opens issues or pull request
 The comparison runs on repository commands and files - reading recent history, comparing duplicated blocks, and tracing callers with read-only search commands.
 
 One adapter exists for the open-work check: `gh-axi` owns forge operations and may read open and recently merged work, read-only.
-Before using it, preflight, read-only:
+Read its installed owner skill and command help before using it.
+Preflight it, read-only:
 
 ```sh
 command -v gh-axi && gh-axi --help >/dev/null 2>&1

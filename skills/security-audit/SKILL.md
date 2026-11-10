@@ -18,7 +18,8 @@ The portable core needs no external mechanism: the audit runs on repository comm
 No preflight is required for the static core.
 
 One optional adapter exists for advisory context: `gh-axi` owns forge operations and may read dependency or advisory context from the forge, read-only.
-Before using it, preflight, read-only:
+Read its installed owner skill and command help before using it.
+Preflight it, read-only:
 
 ```sh
 command -v gh-axi && gh-axi --help >/dev/null 2>&1
