@@ -29,7 +29,7 @@ command -v chrome-devtools-axi && chrome-devtools-axi --help >/dev/null 2>&1
 When the preflight fails: in live mode, stop, name the missing mechanism, and report it - never substitute another browser tool and never proceed as if live surfaces had been exercised; in plan mode, score from the plan text and record that no live evidence was gathered.
 Do not install, upgrade, or repair the mechanism here.
 
-When a visual review surface for human feedback is wanted, `lavish-axi` owns that surface; read its installed `lavish` owner skill.
+When a visual review surface for human feedback is wanted, `lavish-axi` owns that surface; read its installed `lavish` owner skill, and have that surface write its artifact outside the reviewed worktree, in the task's scratch or evidence location.
 Preflight it, read-only, before use - a plain `lavish-axi --help` creates its state directory and sends telemetry on every run, so pin the state root at the filesystem root and disable telemetry:
 
 ```sh

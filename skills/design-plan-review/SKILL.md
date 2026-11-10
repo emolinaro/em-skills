@@ -36,7 +36,7 @@ When the preflight fails, stop, name the missing mechanism, and report it.
 Score from the plan text alone rather than substituting another browser tool or proceeding as if the interface had been seen.
 Do not install, upgrade, or repair the mechanism here.
 
-When a visual review surface for human feedback on a proposed direction is wanted, `lavish-axi` owns that surface; read its installed `lavish` owner skill.
+When a visual review surface for human feedback on a proposed direction is wanted, `lavish-axi` owns that surface; read its installed `lavish` owner skill, and have that surface write its artifact outside the reviewed worktree, in the task's scratch or evidence location.
 Preflight it, read-only, before use - a plain `lavish-axi --help` creates its state directory and sends telemetry on every run, so pin the state root at the filesystem root and disable telemetry:
 
 ```sh
