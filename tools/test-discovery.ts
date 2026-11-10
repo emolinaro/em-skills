@@ -68,6 +68,12 @@ function killGroup(pid: number | undefined): void {
   }
 }
 
+let captureSequence = 0;
+
+// opencode is a Bun binary that can exit with buffered stdout still undelivered
+// when stdout is a pipe, so a pipe capture truncates its skill listing once
+// enough skills are installed. Capture through the filesystem instead: the
+// loader writes to an inherited regular file, which does not drop the tail.
 async function runSandboxed(
   command: string[],
   env: NodeJS.ProcessEnv,
@@ -76,20 +82,20 @@ async function runSandboxed(
   timeoutSeconds: number,
 ): Promise<RunResult> {
   const profile = sandboxProfile(scratch);
+  captureSequence += 1;
+  const prefix = path.join(scratch, `.probe-${process.pid}-${captureSequence}`);
+  const stdoutPath = `${prefix}.stdout`;
+  const stderrPath = `${prefix}.stderr`;
+  const stdoutFd = fs.openSync(stdoutPath, "w");
+  const stderrFd = fs.openSync(stderrPath, "w");
   const child = spawn("/usr/bin/sandbox-exec", ["-p", profile, ...command], {
     cwd: project,
     env,
     detached: true,
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: ["ignore", stdoutFd, stderrFd],
   });
-  let stdout = "";
-  let stderr = "";
-  child.stdout?.on("data", (chunk: Buffer) => {
-    stdout += chunk.toString("utf8");
-  });
-  child.stderr?.on("data", (chunk: Buffer) => {
-    stderr += chunk.toString("utf8");
-  });
+  fs.closeSync(stdoutFd);
+  fs.closeSync(stderrFd);
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
@@ -99,6 +105,15 @@ async function runSandboxed(
     child.on("close", (code) => resolve(code));
   });
   clearTimeout(timer);
+  let stdout = "";
+  let stderr = "";
+  try {
+    stdout = fs.readFileSync(stdoutPath, "utf8");
+    stderr = fs.readFileSync(stderrPath, "utf8");
+  } finally {
+    fs.rmSync(stdoutPath, { force: true });
+    fs.rmSync(stderrPath, { force: true });
+  }
   return { status, stdout, stderr, timedOut };
 }
 

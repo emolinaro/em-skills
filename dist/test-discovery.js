@@ -7860,22 +7860,23 @@ function killGroup(pid) {
     }
   }
 }
+var captureSequence = 0;
 async function runSandboxed(command, env, scratch, project, timeoutSeconds) {
   const profile = sandboxProfile(scratch);
+  captureSequence += 1;
+  const prefix = path2.join(scratch, `.probe-${process.pid}-${captureSequence}`);
+  const stdoutPath = `${prefix}.stdout`;
+  const stderrPath = `${prefix}.stderr`;
+  const stdoutFd = fs2.openSync(stdoutPath, "w");
+  const stderrFd = fs2.openSync(stderrPath, "w");
   const child = spawn("/usr/bin/sandbox-exec", ["-p", profile, ...command], {
     cwd: project,
     env,
     detached: true,
-    stdio: ["ignore", "pipe", "pipe"]
+    stdio: ["ignore", stdoutFd, stderrFd]
   });
-  let stdout = "";
-  let stderr = "";
-  child.stdout?.on("data", (chunk) => {
-    stdout += chunk.toString("utf8");
-  });
-  child.stderr?.on("data", (chunk) => {
-    stderr += chunk.toString("utf8");
-  });
+  fs2.closeSync(stdoutFd);
+  fs2.closeSync(stderrFd);
   let timedOut = false;
   const timer = setTimeout(() => {
     timedOut = true;
@@ -7885,6 +7886,15 @@ async function runSandboxed(command, env, scratch, project, timeoutSeconds) {
     child.on("close", (code) => resolve(code));
   });
   clearTimeout(timer);
+  let stdout = "";
+  let stderr = "";
+  try {
+    stdout = fs2.readFileSync(stdoutPath, "utf8");
+    stderr = fs2.readFileSync(stderrPath, "utf8");
+  } finally {
+    fs2.rmSync(stdoutPath, { force: true });
+    fs2.rmSync(stderrPath, { force: true });
+  }
   return { status, stdout, stderr, timedOut };
 }
 async function runClaudeProbe(binary, log, env, scratch, project) {

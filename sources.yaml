@@ -349,6 +349,55 @@ skills:
       - Added integration on the consumed interface and review closeout per task.
       - Named parallel-work, goal-loop, and delivery-gate as the boundaries this skill refuses to absorb.
     last_reviewed: 2026-11-10
+  design-review:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: design-review/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Screenshot-based audit of hierarchy, spacing, consistency, interaction, and responsive quality with before and after verification.
+      - Extract the rendered design system (fonts, colors, heading scale, spacing, touch targets) and judge deviations against the project's design source of truth.
+      - The first-impression capture and squint test before analysis.
+    local_changes:
+      - Report-only default with fix work as separate explicit authorization; the upstream fix loop, atomic commits, and risk self-regulation were removed.
+      - Removed gstack footers, telemetry, helper paths, detector binaries, and the aside-specific runtime; browser evidence is delegated to chrome-devtools-axi with a declared preflight and fail-loud behavior.
+      - Added the qa, design-plan-review, and dx-review boundaries and the did-not-check list.
+    last_reviewed: 2026-11-10
+  design-plan-review:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: plan-design-review/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Dimension-by-dimension 0-10 scoring with concrete what-would-make-this-a-10 guidance per gap.
+      - Information architecture, interaction states, user journey, specificity, design-system alignment, responsive and accessibility, and unresolved-decision passes.
+      - A gap the plan already lists as deferred is still an unresolved finding.
+    local_changes:
+      - Report-only; the plan is never edited, and plan-file footers, auto-edit behavior, per-issue approval loops, and mockup generation were removed.
+      - Removed gstack footers, telemetry, helper paths, and state roots; the scope gate became one focused question.
+      - Added the design-review, qa, and code-review boundaries and the did-not-check list.
+    last_reviewed: 2026-11-10
+  dx-review:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: devex-review/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: plan-devex-review/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Persona-grounded scoring: name the target developer before judging any dimension.
+      - Time to first success, onboarding friction, error-message quality, and plan-versus-reality (boomerang) comparison as the durable checks.
+      - Every score carries its evidence state: tested, read, or inferred.
+    local_changes:
+      - Combined the upstream plan and live review skills into one owner with plan mode (browser optional) and live mode (browser required).
+      - Removed gstack footers, telemetry, helper paths, the Aside runtime, and the external review log; browser evidence is delegated to chrome-devtools-axi with a declared preflight and fail-loud behavior.
+      - Added the design-review, qa, documentation-audit, and code-review boundaries and the did-not-test list.
+    last_reviewed: 2026-11-10
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse

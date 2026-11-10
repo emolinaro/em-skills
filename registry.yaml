@@ -79,6 +79,36 @@ intents:
       - "Test the CLI the way a user runs it and capture the failure evidence."
     near_miss:
       - "Review these source changes without running the product."
+      - "Judge the visual hierarchy and spacing of the live settings page against our design system and report only."
+    project_overrides: []
+  - intent: live-design-audit
+    owner: design-review
+    positive:
+      - "Audit the live landing page's visual hierarchy and spacing against our design system, with screenshot evidence, and report findings without fixing anything."
+      - "The checkout screen looks off. Judge its typography, color, and interaction states from the real rendered page and report only."
+    near_miss:
+      - "QA the new checkout flow end to end and report whether the feature works."
+      - "Score our proposed settings-page redesign plan before we build it."
+    project_overrides: []
+  - intent: design-plan-scoring
+    owner: design-plan-review
+    positive:
+      - "Score this dashboard redesign plan on information architecture, interaction states, and responsive behavior before we implement it, and tell me what a 10 looks like for each gap."
+      - "Review the UI section of our implementation plan for design completeness before engineering starts."
+    near_miss:
+      - "Audit the visual quality of the dashboard we already shipped."
+      - "Walk the checkout flow in the browser and report functional defects."
+    project_overrides: []
+  - intent: developer-experience-review
+    owner: dx-review
+    positive:
+      - "Review the developer experience of our CLI: who the target developer is, time to first success, and error-message quality, with evidence."
+      - "Compare the onboarding our plan promised against what a new developer actually experiences, and report the gaps."
+    near_miss:
+      - "Audit the visual hierarchy and spacing of our docs site's landing page."
+      - "Check whether our README still matches what the code actually does."
+      - "Review this branch's diff for correctness and production risk."
+      - "QA the new CLI commands end to end and report any defects."
     project_overrides: []
   - intent: documentation-truth-audit
     owner: documentation-audit

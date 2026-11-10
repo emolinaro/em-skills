@@ -17,6 +17,8 @@ Never install, upgrade, pin, vendor, or repair it here, and never substitute a s
 
 Identify the target page, session, permitted actions, and evidence destination from the task.
 Preserve the user's existing session and unrelated tabs.
+The session belongs to the human: use their existing authenticated session rather than typing passwords, one-time codes, or other credentials into a page.
+Never print, retain, or cite cookies, tokens, authorization headers, or localStorage values; redact every secret from console or network evidence before it enters the retained evidence directory or the report.
 Follow the installed owner's connection guidance; do not invent a separate connection layer.
 
 Default to read-only inspection: navigation to the requested page, snapshots, screenshots, console and network reads, and observational script evaluation.
@@ -54,18 +56,19 @@ Multi-statement evaluation accepts a function; inspect its effects before runnin
 
 Choose a persistent task evidence directory before capture, outside the worktree when the task is report-only.
 Record URL, time, viewport, session context, reproduction steps, commands, exit status, and the path to each artifact.
-Save evidence before navigation or session changes can discard it:
+Save evidence before navigation or session changes can discard it, capturing console and network output to a scratch path outside the evidence directory:
 
 ```sh
 chrome-devtools-axi snapshot --full > "$evidence_dir/before.snapshot.txt"
 chrome-devtools-axi screenshot "$evidence_dir/before.png"
-chrome-devtools-axi console > "$evidence_dir/before.console.txt"
-chrome-devtools-axi network > "$evidence_dir/before.network.txt"
+chrome-devtools-axi console > "$scratch_dir/before.console.txt"
+chrome-devtools-axi network > "$scratch_dir/before.network.txt"
 ```
 
-Set `evidence_dir` to the task's chosen directory first.
+Set `evidence_dir` to the task's chosen directory and `scratch_dir` to a temporary path outside it first.
+Redact cookies, tokens, and authorization headers in the scratch console and network files, then move only the redacted copies into `evidence_dir` as `before.console.txt` and `before.network.txt` and link only those.
 Check command success and inspect the saved files before citing them.
-Console and network lists may be paginated; save relevant additional pages and detail records when the finding depends on them.
+Console and network lists may be paginated; capture relevant additional pages and detail records to the scratch path and redact them the same way when the finding depends on them.
 Keep before and after captures under distinct names and do not overwrite or delete cited evidence.
 Use the screenshot's reported absolute path and link retained files in the report so later readers can inspect the proof.
 
