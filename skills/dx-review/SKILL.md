@@ -52,12 +52,13 @@ Score each 0 to 10, with evidence for every score and its evidence state marked:
 1. **Getting started.** From the documented start state to a first understood success: steps, time, and copy-paste completeness of the quick start. Name the clock's start and end explicitly.
 2. **API, CLI, and SDK ergonomics.** Naming consistency across the surface, sensible defaults where the simplest call gives a useful result, progressive disclosure, and discoverability from help output.
 3. **Error messages.** Trace real error paths: a missing required argument, an unknown flag, and one unexpected failure. Each is judged on whether it says what happened, gives a fix on the first or last line, states the recovery, and does not leak secrets. A failure signalled as success or a secret in a trace is a high-severity finding.
-4. **Documentation findability.** Whether the persona can find what they need quickly, whether examples are copy-paste complete, and whether docs match the version in use.
+4. **Documentation findability.** Whether the persona can find what they need quickly and whether examples are copy-paste complete. Any documentation defect beyond those two belongs to `documentation-audit`, is recorded as context, and is never scored here as documentation truth.
 5. **Upgrade path.** Deprecation warnings, migration guidance, and compatibility policy, judged from changelogs and release notes.
 6. **Environment fit.** Non-interactive mode, structured output, CI suitability, and cross-platform behavior.
 
 In plan mode, score each dimension from the plan text and record what the plan specifies versus leaves to chance.
-In live mode, drive the real surface: run the CLI help and safe rejected forms, follow the documented getting-started path, and exercise web surfaces through `browser-control`.
+In live mode, drive the real surface: run the CLI help, safe rejected forms, and other read-only commands freely, follow the documented getting-started path, and exercise web surfaces through `browser-control`.
+Obtain explicit authorization once per run before any destructive, paid, production, or externally visible step, and record an unapproved path as not exercised.
 Run every live step that writes - installing, scaffolding, or following a quick start - in a disposable environment, a temporary HOME or an isolated copy of the project, so the reviewed worktree is untouched; a step that can only run in place is resolved without its mutating form and recorded as not exercised.
 Report every artifact a live step generated, with its path, instead of claiming the tree is unchanged.
 

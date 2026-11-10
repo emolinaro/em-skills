@@ -45,7 +45,7 @@ When no source of truth exists, say so, judge against universal principles, and 
 
 Identify the target URL or running app, the pages in scope, and the viewport set.
 Default to desktop, tablet, and mobile captures per page.
-Preserve the user's existing session and unrelated tabs; follow the credential rule in `browser-control` when a page sits behind sign-in.
+Preserve the user's existing session and unrelated tabs, and follow the credential rule in `browser-control` on every page, signed in or not.
 
 ## Capture baseline evidence
 
