@@ -108,6 +108,7 @@ intents:
       - "Audit the visual hierarchy and spacing of our docs site's landing page."
       - "Check whether our README still matches what the code actually does."
       - "Review this branch's diff for correctness and production risk."
+      - "QA the new CLI commands end to end and report any defects."
     project_overrides: []
   - intent: documentation-truth-audit
     owner: documentation-audit

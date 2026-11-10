@@ -392,7 +392,7 @@ skills:
     local_changes:
       - Combined the upstream plan and live review skills into one owner with plan mode (browser optional) and live mode (browser required).
       - Removed gstack footers, telemetry, helper paths, the Aside runtime, and the external review log; browser evidence is delegated to chrome-devtools-axi with a declared preflight and fail-loud behavior.
-      - Added the design-review, documentation-audit, and code-review boundaries and the did-not-test list.
+      - Added the design-review, qa, documentation-audit, and code-review boundaries and the did-not-test list.
     last_reviewed: 2026-11-10
   worktree-use:
     upstreams:

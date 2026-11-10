@@ -35,7 +35,15 @@ command -v chrome-devtools-axi && chrome-devtools-axi --help >/dev/null 2>&1
 When the preflight fails, stop, name the missing mechanism, and report it.
 Score from the plan text alone rather than substituting another browser tool or proceeding as if the interface had been seen.
 Do not install, upgrade, or repair the mechanism here.
-When a visual review surface for human feedback on a proposed direction is wanted, `lavish-axi` owns that surface and gets the same declaration and preflight.
+
+When a visual review surface for human feedback on a proposed direction is wanted, `lavish-axi` owns that surface; read its installed `lavish` owner skill.
+Preflight it, read-only, before use - a plain `lavish-axi --help` creates its state directory and sends telemetry on every run, so pin the state root at the filesystem root and disable telemetry:
+
+```sh
+command -v lavish-axi && LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 lavish-axi --help >/dev/null 2>&1
+```
+
+When this preflight fails, stop, name the missing mechanism, and report it - never substitute another surface and never proceed as if the review surface existed.
 
 ## Score each dimension
 
