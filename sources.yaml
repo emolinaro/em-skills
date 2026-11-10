@@ -398,6 +398,58 @@ skills:
       - Removed gstack footers, telemetry, helper paths, the Aside runtime, and the external review log; browser evidence is delegated to chrome-devtools-axi with a declared preflight and fail-loud behavior.
       - Added the design-review, qa, documentation-audit, and code-review boundaries and the did-not-test list.
     last_reviewed: 2026-11-10
+  security-audit:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: cso/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Build the application model first - actors, assets, entrypoints, tenant boundaries, and security invariants - before any finding.
+      - Attack surface census per entrypoint with recorded assessment state; counts and scanner success do not establish coverage.
+      - Separate severity, confidence, and evidence judgments; code tracing cannot establish runtime behavior.
+      - An independent challenge pass per finding, with a labeled sequential fallback when no independent reviewer is available.
+      - Supported findings require an attacker-controlled entrypoint, a boundary crossing, and demonstrated in-scope impact.
+      - Report completeness as complete, partial, or not assessed, independent of finding count.
+    local_changes:
+      - Report-only and read-only by default; fixes are separate explicit authorization.
+      - Removed the gstack helper, launcher, Docker, scanner harness, state roots, and run lifecycle; the static audit on repository commands and files is the portable core.
+      - Replaced the gstack-cso helper adapter with one optional forge adapter: dependency or advisory context read read-only through gh-axi, verified by a read-only preflight, skipped with a stated gap when it fails.
+      - Folded the phase scaffolding into five named phases and named the code-review and risky-changes boundaries.
+    last_reviewed: 2026-11-10
+  test-audit:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: test-audit/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - A test value sweep with a low-value catalog, retention bar, and complete evidence cards before any verdict.
+      - Optimize for confidence, not deletion count; zero candidates is a valid result.
+      - Deletions are approved batch by batch; a batch that grows production lines must say why.
+      - Production code is retired only when the suite still passes, never on grep evidence alone.
+    local_changes:
+      - Report-only default made absolute: this skill never writes tests and never applies a batch without separate explicit authorization.
+      - Removed the gstack state root, report sidecar, session-kind gating, and the AskUserQuestion flow; approval is the caller's explicit authorization, one batch at a time.
+      - Made the evidence card portable (test, detects, non_test_callers, search_command, stronger_proof, history, unlocks, validation) and named the test-driven-development, qa, and verify-completion boundaries.
+    last_reviewed: 2026-11-10
+  shared-code-audit:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: deslop-shared-libs/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Recommendations only; never edit, never extract, never invent callers to fill a quota.
+      - At least two verified first-party authored callers with functions and lines; similar names or formatting do not establish equivalent behavior.
+      - Account for the whole change: removed, added, and saved lines counted separately, including tests and integration, with moved code on both sides.
+      - Name the main risk as a concrete behavior that could differ after migration, or the shared-failure blast radius, never none.
+      - Check work already underway so recommendations do not duplicate existing efforts.
+    local_changes:
+      - Reduced to a portable recent-work comparison on local repository history; the upstream forge-window paging budgets and safe-git helper were removed.
+      - Added the DRY-aesthetics rejection: candidates without concrete reliability benefit and net code saving are reported as not recommended.
+      - Made the recommendations-only boundary absolute and named the codebase-design and test-audit boundaries.
+    last_reviewed: 2026-11-10
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse

@@ -110,6 +110,37 @@ intents:
       - "Review this branch's diff for correctness and production risk."
       - "QA the new CLI commands end to end and report any defects."
     project_overrides: []
+  - intent: application-security-audit
+    owner: security-audit
+    positive:
+      - "Audit this service for security findings: model the application, enumerate the attack surface, and test it against OWASP and STRIDE, reporting evidence-qualified findings without fixing anything."
+      - "Do a read-only threat model of the checkout API - who are the actors, where are the trust boundaries, and which findings survive an independent challenge pass."
+      - "Check the dependency tree for known vulnerabilities and trace whether each advisory is actually reachable from our entrypoints."
+    near_miss:
+      - "Review this branch's diff for correctness and production risk before we merge."
+      - "We are changing billing defaults. Validate the real-world assumptions before implementation."
+    project_overrides: []
+  - intent: test-suite-value-audit
+    owner: test-audit
+    positive:
+      - "Audit the test suite for low-value and duplicate tests and the test-only code they keep alive; report candidates with evidence cards and approve deletions batch by batch."
+      - "Find the tests that cost more than they protect, prove it with evidence, and tell me which test-only exports would die with them."
+      - "Which of our tests are restating the source or replaying the same contract twice? Judge the suite's value and report only."
+    near_miss:
+      - "Implement this behavior test-first and prove the test turns red."
+      - "QA the new checkout flow through the browser and report functional defects without fixing them."
+      - "The implementation is done. Verify everything before you tell me it is complete."
+    project_overrides: []
+  - intent: shared-code-extraction-audit
+    owner: shared-code-audit
+    positive:
+      - "Compare recent work for shared-code extraction candidates and recommend only the ones with concrete reliability benefit and net code saved."
+      - "Find worthwhile shared-code extractions in the last two weeks of changes; recommendations only, with the copies, the divergence, and the line accounting."
+      - "Is extracting this duplicated validation logic worth it? Show the verified callers, the reliability benefit, and the net lines saved before recommending."
+    near_miss:
+      - "Design a smaller interface around this module and choose the right seam."
+      - "Judge whether our existing tests earn their keep and which test-only code they keep alive."
+    project_overrides: []
   - intent: documentation-truth-audit
     owner: documentation-audit
     positive:

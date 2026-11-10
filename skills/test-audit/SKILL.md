@@ -1,0 +1,92 @@
+---
+name: test-audit
+description: Use when the existing test suite must be judged for value - finding low-value, duplicate, or tautological tests and the test-only code they keep alive, with evidence cards per candidate; read-only and report-only by default, deletions happen only in batches the caller approves one by one; it never writes tests (test-driven-development), never drives the product surface for behavior evidence (qa), and never checks a specific completion claim (verify-completion).
+---
+
+# Test audit
+
+Judge whether existing tests earn their keep, and which test-only code they keep alive.
+The deliverable is an evidence-backed report of retirement candidates and retained tests, not a deletion and not a rewrite.
+
+Default mode is report-only.
+Deleting or rewriting anything is separate explicit authorization, granted batch by batch.
+This skill never writes tests, never commits, never pushes, never opens a pull request, and never runs the delivery gate.
+
+## Mechanisms
+
+No external mechanism required; the audit runs on repository commands and files - reading tests, tracing callers, and running the repository's own read-only search and history commands.
+No preflight is needed.
+When the repository's test runner is used to validate a batch, run it only after that batch is explicitly approved, and never edit files while a runner is executing.
+
+## Boundaries
+
+This skill never writes behavior through red-green; that is `test-driven-development`, which creates tests while this skill judges existing ones.
+It never drives the product surface for behavior evidence; that is `qa`.
+It never checks a specific completion claim; that is `verify-completion`.
+It never reviews a diff for correctness and production risk; that is `code-review`.
+It never runs the delivery gate, pushes, or publishes; that belongs to the delivery owner.
+It never allocates or administers a worktree; that lifecycle belongs to the installed worktree owner.
+
+## Scope
+
+Determine scope first: the paths given, or the whole repository; a change-based scope limits candidates to tests touched since a named reference.
+Count the in-scope test files and state the scope and budget in the report.
+Optimize for confidence, not deletion count: a few well-evidenced candidates beat a large speculative list, and zero candidates is a valid result.
+
+## Low-value catalog
+
+Shortlist mechanically before deep reading:
+
+- Assertion-free coverage probes that execute code without verifying behavior.
+- Self-comparisons and identity copies expected against themselves.
+- Copied fixtures, inventories, or export lists that restate the source.
+- Exact source, import, or string greps that are not a declared contract.
+- Private predicate or call-shape tests duplicated at a real boundary.
+- Duplicate invocations of the same contract.
+- Per-caller replays of a shared helper's tests.
+- Tests whose only purpose is keeping a test-only export, global, or wrapper alive.
+- Production code whose only callers are tests.
+
+A shortlist line is a lead, not a verdict; a source grep may be the declared contract the retention bar keeps.
+A test carrying an explicit keep marker is never a candidate; record it as suppressed with its reason.
+
+## Retention bar
+
+Keep a test that independently enforces a public API, protocol, configuration, migration, storage, security, platform, default, or architecture contract.
+Static or slow is not a reason to delete.
+Call order counts when order is observable; source inspection counts when it is the cheapest independent guard.
+
+## Evidence card
+
+Read each candidate completely, with its production owner, its callers, and overlapping tests, before any verdict.
+Every retirement candidate carries a complete evidence card:
+
+- Test: the file and name.
+- Detects: the specific behavior or invariant it protects.
+- Non-test callers: the result of searching for production callers of any test-only code it keeps alive.
+- Search command: the exact command run, with exclusions.
+- Stronger proof: the overlapping test that already covers the behavior, or why none is needed.
+- History: why the test exists, from repository history.
+- Unlocks: the test-only code its retirement would remove.
+- Validation: the command that proves the suite still passes after removal.
+
+An incomplete card means the candidate is not ready; report it as such rather than guessing.
+Verdicts: retire, rewrite at the owning boundary, extend into an existing table or fixture, or retain.
+
+## Report
+
+Report, per candidate, grouped by owning boundary:
+
+- File and line of the test.
+- The claim or risk as written: what the test asserts it protects versus what it actually protects.
+- The evidence card and verdict.
+- The test-only production code it keeps alive, with its callers.
+- Production and test lines each batch would remove, counted separately.
+
+Then list retained false positives and why they stay, suppressed tests with their reasons, and the validation commands to run per batch.
+Ask for approval one batch at a time; each approved batch is a separate task with its own review.
+When a batch is approved, apply only its edits, remove the obsolete test-only code it unlocks, run the detected validation, and report the exact line counts removed.
+
+## Finished
+
+This skill is finished when every in-scope candidate carries a complete evidence card and verdict, retained false positives and suppressed tests are listed with reasons, every batch proposal names its line counts and validation command, and the worktree is unchanged unless a batch was explicitly approved.

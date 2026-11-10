@@ -1,0 +1,108 @@
+---
+name: security-audit
+description: Use when the security of an application as it exists must be audited - building the application model, enumerating the attack surface, and testing it against OWASP and STRIDE threat categories with qualified evidence and an independent challenge pass; static read-only audit is the portable core; read-only, it reports findings with severity and never fixes, never reviews a diff for general code quality (code-review), and never validates real-world product assumptions before a change ships (risky-changes).
+---
+
+# Security audit
+
+Audit the security of a system as it exists: build the application model, enumerate the attack surface, test it against threat categories, qualify every piece of evidence, and challenge every finding independently.
+The deliverable is a report of supported security findings, not a fix, not a diff review, and not a completion certificate.
+
+Default mode is report-only, static, and read-only.
+Applying a fix is separate explicit authorization.
+This skill never pushes, opens a pull request, merges, or runs the delivery gate.
+
+## Mechanisms
+
+The portable core needs no external mechanism: the audit runs on repository commands and files - reading source, configuration, dependency manifests, and infrastructure definitions already in the repository.
+No preflight is required for the static core.
+
+One optional adapter exists for advisory context: `gh-axi` owns forge operations and may read dependency or advisory context from the forge, read-only.
+Before using it, preflight, read-only:
+
+```sh
+command -v gh-axi && gh-axi --help >/dev/null 2>&1
+```
+
+When the preflight fails, skip the adapter, state the gap explicitly in the report - which dependency or advisory context was not consulted - and continue the static audit.
+Never substitute another forge tool, never improvise network access, and never proceed as if the advisory context had been read.
+Do not install, upgrade, or repair the mechanism here.
+Optional scanners are explicit adapters named in the report when available; a missing scanner is a stated gap, never a silent downgrade of coverage.
+
+## Boundaries
+
+This skill never audits a diff for correctness or general code quality; that is `code-review`.
+It never validates real-world product assumptions before a change ships; that is `risky-changes`, and neither triggers the other.
+It never drives the product surface for behavior evidence; that is `qa`.
+It never writes tests (`test-driven-development`) or designs module interfaces (`codebase-design`).
+It never runs the delivery gate, pushes, or publishes; that belongs to the delivery owner.
+It never allocates or administers a worktree; that lifecycle belongs to the installed worktree owner.
+
+## Phase 1: application model
+
+Before any finding, map the application from its repository:
+
+- Stacks, frameworks, and entrypoints: HTTP routes, queues, jobs, webhooks, CLI surfaces.
+- Actors and trust levels: anonymous, authenticated, privileged, service-to-service, operator.
+- Assets: credentials, personal data, payment state, tenant data, authority records.
+- Boundaries: tenant isolation, network zones, privilege transitions, input validation edges.
+- Security invariants the code claims to hold: authorization checks, session handling, secret handling.
+- Deployment and configuration paths that affect any of the above.
+
+Corroborate repository claims in callers and configuration rather than trusting comments.
+A stack or invariant the repository does not establish is recorded as unknown, not assumed safe.
+
+## Phase 2: attack surface census
+
+Enumerate the concrete surface in scope, per entrypoint: public, authenticated, administrative, cross-tenant, upload, webhook, job, integration, and secret paths.
+Record what was assessed and what was not; counts and route totals do not establish coverage.
+A surface not censused is a named gap in the report, never an implicit pass.
+
+## Phase 3: threat categories
+
+Test the censused surface against both lenses, at minimum:
+
+- OWASP Top 10: broken access control, cryptographic failures, injection, insecure design, misconfiguration, vulnerable dependencies, authentication failures, integrity failures, logging failures, server-side request forgery.
+- STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.
+
+For each category, either a tested area with evidence or an explicit not-assessed entry.
+A category skipped is named in the report; none is silently dropped.
+
+## Phase 4: evidence qualification
+
+Every candidate finding separates three judgments:
+
+- Severity: realistic attacker prerequisites and impact in this application, not a pattern name or a score alone.
+- Confidence: how strongly the evidence supports the precise claim, with counterevidence stated.
+- Evidence: static tracing through real code paths; an exploit reproduced at runtime; or an advisory matched to a reachable dependency.
+
+Code tracing supports a finding; it cannot establish that a request succeeded or a service booted.
+Label each finding's evidence state - static, runtime-reproduced, or advisory-corroborated - and never present one as another.
+Do not apply blanket exclusions for development dependencies, availability attacks, or historical secrets; analyze attacker control and impact.
+Missing hardening alone is a finding only with a concrete failure scenario.
+
+## Phase 5: independent challenge
+
+Challenge every surviving candidate before reporting.
+When an already-authorized independent reviewer is available, give it the locations, the invariant, and the rubric without the producer's conclusion, and record its dissent or agreement.
+Otherwise perform a separate skeptical pass, labeled `sequential challenge; independent agent unavailable`, that argues the finding away: legitimate behavior, existing mitigation, unreachable path, or intended trust decision.
+Record dissent and assumptions.
+Agreement by a second pass or a scanner warning does not prove runtime behavior.
+
+## Report
+
+One finding per entry, in this order:
+
+- Severity: high, medium, or low.
+- File and line, or the configuration path.
+- The risk as written: the attacker, the boundary crossed, and the impact.
+- The evidence, with its qualified state.
+- The repair direction, stated without implementing it.
+
+Lead the report with the coverage verdict - complete, partial, or not assessed - followed by scope and material gaps.
+For an empty supported set say so exactly; never infer a clean result from absent evidence.
+Follow the findings with a did-not-check list naming every category, surface, and adapter gap not covered, including any skipped advisory context.
+
+## Finished
+
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, the independent challenge is recorded, and the worktree is unchanged.
