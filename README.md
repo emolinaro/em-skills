@@ -3,7 +3,7 @@
 `em-skills` is a small personal skill set for pi, OpenCode, Codex, and Claude Code.
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
-This draft implements the Phase 0 safeguards, the Phase 1 engineering core, and the Phase 2 planning and execution owners - `design-intake`, `write-spec`, `product-intake`, `write-plan`, `wayfinder`, `parallel-work`, and `execute-task-graph` - recommended by the skills landscape review; the remaining Phase 2 retirement of the vendored collections stays in the roadmap below.
+This draft implements the Phase 0 safeguards, the Phase 1 engineering core, the Phase 2 planning and execution owners - `design-intake`, `write-spec`, `product-intake`, `write-plan`, `wayfinder`, `parallel-work`, and `execute-task-graph` - and the Phase 3 wave-1 experience-review owners - `design-review`, `design-plan-review`, and `dx-review` - recommended by the skills landscape review; the remaining Phase 2 retirement of the vendored collections stays in the roadmap below.
 
 ## Design rules
 
@@ -235,9 +235,7 @@ Both collections stay installed until that evidence exists, and their always-on 
 The following owners and follow-ups remain outside this set:
 
 - Planning and discovery follow-up: retiring `using-superpowers` and the gstack router from active discovery, gated on the real-work behavior trials described under [Adoption boundary](#adoption-boundary).
-- Design: `design-review` for live visual quality and `design-plan-review` for proposed interfaces.
-- Developer experience: `dx-review` for onboarding, time-to-first-success, errors, and plan-versus-reality checks.
-- Security: `security-audit` for read-only application threat and evidence review.
+- Design follow-up: `security-audit` coverage for read-only application threat and evidence review is the remaining Phase 3 wave.
 - Documentation: `document-generate` for Diataxis-shaped authoring.
 - Test and architecture audit: `test-audit`, `shared-code-audit`, and `eval-plan` for evidence-backed test value, extraction value, and paid evaluation design.
 - Memory and retrospective: `context-handoff`, `capture-learning`, and `retro` for durable handoff, evidence-backed learnings, and trend review.
