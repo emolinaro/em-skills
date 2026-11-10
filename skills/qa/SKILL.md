@@ -20,6 +20,7 @@ Drive the product the way the user does:
 
 Do not replace an available end-user path with source inspection or a narrow unit test.
 Use safe test data and obtain approval before destructive, paid, production, or externally visible actions.
+This skill never designs a paid evaluation or its budget; that is `eval-plan`, which plans the measurement while this skill exercises the system.
 
 ## Establish a baseline
 

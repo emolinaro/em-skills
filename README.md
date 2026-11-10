@@ -3,7 +3,7 @@
 `em-skills` is a small personal skill set for pi, OpenCode, Codex, and Claude Code.
 It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
 
-This draft implements the Phase 0 safeguards, the Phase 1 engineering core, the Phase 2 planning and execution owners - `design-intake`, `write-spec`, `product-intake`, `write-plan`, `wayfinder`, `parallel-work`, and `execute-task-graph` - the Phase 3 wave-1 experience-review owners - `design-review`, `design-plan-review`, and `dx-review` - and the Phase 3 wave-2 evidence-audit owners - `security-audit`, `test-audit`, and `shared-code-audit` - recommended by the skills landscape review; the remaining Phase 2 retirement of the vendored collections stays in the roadmap below.
+This draft implements the Phase 0 safeguards, the Phase 1 engineering core, the Phase 2 planning and execution owners - `design-intake`, `write-spec`, `product-intake`, `write-plan`, `wayfinder`, `parallel-work`, and `execute-task-graph` - the Phase 3 wave-1 experience-review owners - `design-review`, `design-plan-review`, and `dx-review` - the Phase 3 wave-2 evidence-audit owners - `security-audit`, `test-audit`, and `shared-code-audit` - and the Phase 3 wave-3 documentation and evaluation owners - `document-generate` and `eval-plan` - recommended by the skills landscape review; the remaining Phase 2 retirement of the vendored collections stays in the roadmap below.
 
 ## Design rules
 
@@ -235,8 +235,6 @@ Both collections stay installed until that evidence exists, and their always-on 
 The following owners and follow-ups remain outside this set:
 
 - Planning and discovery follow-up: retiring `using-superpowers` and the gstack router from active discovery, gated on the real-work behavior trials described under [Adoption boundary](#adoption-boundary).
-- Documentation: `document-generate` for Diataxis-shaped authoring.
-- Evaluation: `eval-plan` for paid evaluation design.
 - Memory and retrospective: `context-handoff`, `capture-learning`, and `retro` for durable handoff, evidence-backed learnings, and trend review.
 - Specialist packs: opt-in iOS QA and repair, PDF inspection and creation, diagram generation, and motion design.
 

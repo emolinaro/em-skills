@@ -455,6 +455,44 @@ skills:
       - Made the recommendations-only boundary absolute and named the codebase-design and test-audit boundaries.
       - Every candidate carries a high, medium, or low severity separate from its ranking.
     last_reviewed: 2026-11-10
+  document-generate:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: document-generate/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Research the whole before writing any part; insufficient research produces surface-level documentation.
+      - Diataxis quadrants serve different readers; do not mix tutorial content into reference or reference into how-tos.
+      - Reference accuracy is non-negotiable: types, defaults, and constraints pulled from code, never loosely paraphrased.
+      - A tutorial gets to a working result within the first three steps; every step produces a visible change.
+      - An explanation leads with the problem, names trade-offs, and links to reference material rather than repeating it.
+      - Cross-link documents so nothing is undiscoverable; every document is reachable from the entry point.
+    local_changes:
+      - Removed the gstack suite preamble, telemetry, helper paths, platform-detection step, and the commit, push, and pull-request publication steps; this skill writes documentation files and never publishes.
+      - Made the write authority explicit: documentation content in the repository's docs surface in Diataxis shapes plus the smallest registration edits, never CHANGELOG.md, release notes, generated files, AGENTS.md, CLAUDE.md, or anything outside documentation scope.
+      - Removed the upstream scope and format question flow; scope comes from the caller and format from the repository's own docs conventions.
+      - Folded the quality self-review into a named self-review section and named the documentation-audit, write-spec, and write-plan boundaries.
+    last_reviewed: 2026-11-10
+  eval-plan:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: eval-plan/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Three steps stand between an eval idea and the first priced call, in order: preregistration, zero-cost dry run, priced pilot; only then is approval asked for the full run.
+      - Preregistered text is frozen once the pilot starts; a changed bar, arm, decoy, or stop rule is a new eval with a new preregistration.
+      - Held-out sets named in the preregistration are never read, quoted, or summarized; the dry run reads development items only.
+      - A pilot misses nothing silently: settle every attempt with its actual cost or keep the unknown charge visible in every spend table.
+      - Stop and report, without asking for approval, when the pilot missed a bar, the budget is exhausted, or the projection exceeds the cap.
+    local_changes:
+      - Removed the gstack suite preamble, telemetry, helper paths, spend ledger, model-resolution policy, blinding fixtures, and the tier-3 roadmap; the preregistered experiment, dry run, pilot, and approval ask are the portable core.
+      - Generalized provider commands: the harness command that makes paid calls is the project's own, named by the project's manifest; this skill never embeds one vendor's command line and never calls a provider directly.
+      - Replaced the gstack quota helper with quota-axi for spend awareness: read-only preflight before any spend-aware step, stop-and-name-the-gap when it fails, never estimate spend without it.
+      - Made the approval gate explicitly human and absolute: this skill never approves its own spend, never treats silence as approval, and an approval covers only the run as priced.
+      - Named the test-audit, qa, write-spec, and write-plan boundaries.
+    last_reviewed: 2026-11-10
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse

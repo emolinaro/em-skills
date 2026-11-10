@@ -151,6 +151,28 @@ intents:
       - "Run this branch's documentation-update gate as part of delivery preflight."
       - "Review this diff for correctness and production risk."
     project_overrides: []
+  - intent: documentation-authoring
+    owner: document-generate
+    positive:
+      - "Write the missing documentation for this feature from scratch: research the repository and produce the tutorial, how-to, reference, and explanation pages it needs."
+      - "There are no docs for the settings module. Read the code and tests, then write complete documentation in our docs directory."
+      - "Document this CLI with a getting-started tutorial, task guides for the top jobs, and a reference page for every flag, all traceable to the code."
+    near_miss:
+      - "Check whether our README still matches what the code actually does."
+      - "The requirement is decided. Record it as an executable spec with acceptance criteria."
+      - "Turn this decided specification into an implementation plan of vertical slices."
+    project_overrides: []
+  - intent: paid-evaluation-plan
+    owner: eval-plan
+    positive:
+      - "Preregister a paid eval before we spend anything: bars, arms, decoys, and stop rules first, then a zero-cost dry run, then a three-item priced pilot whose spend table gates my approval."
+      - "Design the measurement for comparing these model setups on our task set, with the budget and its stop rules written down before the first paid call."
+      - "Plan a paid evaluation with a spend cap and a pilot: prove the pipeline for free, price three items per arm, and ask me before the full run."
+    near_miss:
+      - "Judge whether our existing tests earn their keep and which test-only code they keep alive."
+      - "QA the new checkout flow end to end and report functional defects without fixing them."
+      - "The spec is decided. Turn it into an implementation plan of vertical slices with blocking edges."
+    project_overrides: []
   - intent: delivery-preflight
     owner: ship
     positive:
