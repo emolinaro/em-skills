@@ -232,9 +232,9 @@ Both collections stay installed until that evidence exists, and their always-on 
 
 ## Roadmap
 
-The following owners are intentionally absent from this set:
+The following owners and follow-ups remain outside this set:
 
-- Planning and discovery follow-up: retiring `using-superpowers` and the gstack router from active discovery after the Phase 2 replacements pass behavior trials on real work.
+- Planning and discovery follow-up: retiring `using-superpowers` and the gstack router from active discovery, gated on the real-work behavior trials described under [Adoption boundary](#adoption-boundary).
 - Design: `design-review` for live visual quality and `design-plan-review` for proposed interfaces.
 - Developer experience: `dx-review` for onboarding, time-to-first-success, errors, and plan-versus-reality checks.
 - Security: `security-audit` for read-only application threat and evidence review.
