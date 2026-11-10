@@ -473,6 +473,7 @@ skills:
       - Made the write authority explicit: documentation content in the repository's docs surface in Diataxis shapes plus the smallest registration edits, with documentation navigation and registration files inside documentation scope even when the repository keeps them as configuration; code, tests, product, build, CI, deployment, and non-documentation application configuration, CHANGELOG.md, generated release notes, generated files, AGENTS.md, CLAUDE.md, and anything else outside documentation scope stay out.
       - Removed the upstream scope and format question flow; scope comes from the caller and format from the repository's own docs conventions.
       - Folded the quality self-review into a named self-review section, guarded executed examples with a disposable environment or a non-mutating form, and named the documentation-audit, write-spec, and write-plan boundaries.
+      - Guarded credentials: a credential-shaped value found while researching is never written; a masked placeholder names its location and kind, checked in self-review and required at finish.
     last_reviewed: 2026-11-10
   eval-plan:
     upstreams:

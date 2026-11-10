@@ -66,6 +66,7 @@ Confirm the plan with the caller when it would create more than five documents.
 - How-to: the title starts with "How to"; every step is an action with an exact command or edit; each guide carries a verification step and a troubleshooting entry when the task can fail.
 - Tutorial: the reader sees something working within the first three steps; every step produces a visible change; a commonly failing step shows the error and its fix; the guide ends with what was built.
 - Explanation: leads with the problem, not the solution; names the trade-offs and the alternatives considered; links to reference material rather than repeating it.
+- Secrets: never write a credential-shaped value found while researching - a token, API key, password, private key, or a connection string with embedded credentials; write a masked placeholder naming its location and kind.
 - Every document links to its neighbors in the other shapes, and a new document is reachable from the repository's documentation entry point within two hops.
 - Write for a smart reader who has not seen the code; active voice, concrete nouns, short sentences.
 
@@ -75,7 +76,7 @@ Run every example and command in a disposable environment - a temporary HOME or 
 
 Review each written document before reporting:
 
-- Accuracy: every example runs as written, every described signature matches the code, every command produces the described output.
+- Accuracy: every example runs as written, every described signature matches the code, every command produces the described output, and no credential-shaped value appears outside a masked placeholder naming its location and kind.
 - Completeness: reference documents cover the whole public surface; how-tos cover the top tasks a reader would attempt; a tutorial reaches a working result.
 - Shape: tutorial steps carry no reference material; reference carries no explanation of why.
 
@@ -90,4 +91,4 @@ The worktree contains documentation content and documentation-navigation edits o
 
 ## Finished
 
-This skill is finished when the research counts are stated, the partition plan is reported, every written document names its file, shape, and coverage, the report names what was deliberately left unchanged and every registration edit, every claim in the written documents is traceable to code that was read with gaps named as not documented, no file outside the write authority was touched, and nothing was committed, pushed, or published.
+This skill is finished when the research counts are stated, the partition plan is reported, every written document names its file, shape, and coverage, the report names what was deliberately left unchanged and every registration edit, every claim in the written documents is traceable to code that was read with gaps named as not documented, no credential-shaped value was written outside a masked placeholder, no file outside the write authority was touched, and nothing was committed, pushed, or published.
