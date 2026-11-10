@@ -62,6 +62,7 @@ Set aside proposals already covered and name them separately; they do not count 
 
 ## Report
 
+State the window, the observed tip, and the branch state reviewed.
 Report, per candidate:
 
 - File and line of each copy, verified at the recorded revision.
@@ -71,10 +72,10 @@ Report, per candidate:
 - The smallest helper, its destination, and the migration sequence.
 - The main risk or uncertainty: a concrete behavior that could differ after migration, or the blast radius of a shared failure - never "none".
 
-Then rank the recommendations, explain why the others rank lower, and separately name any candidates rejected as DRY aesthetics and any work already underway.
-State the evidence limits: what was not read, what windows were truncated, and any coverage gap.
+Then rank the recommendations, explain why the others rank lower, and separately name any candidates rejected as DRY aesthetics, any work already underway, and any unverified lead whose open-work status remains unknown.
+State the evidence limits: what was not read, what windows were truncated, and any coverage gap or forge gap.
 When no candidate survives the evidence bar, say so and state the limits; a valid empty result beats an invented quota.
 
 ## Finished
 
-This skill is finished when every reported candidate names its verified copies, severity, reliability benefit, and net code accounting, rejected candidates and covered work are named separately, evidence limits and any forge gap are stated, and the worktree is unchanged.
+This skill is finished when the report states the window, the observed tip, and the branch state reviewed, every reported candidate names its verified copies, severity, reliability benefit, net code accounting, smallest helper, destination, migration sequence, and main risk that is never none, rejected candidates, covered work, and unverified leads are named separately, evidence limits and any forge gap are stated, and the worktree is unchanged.

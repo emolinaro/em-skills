@@ -1,6 +1,6 @@
 ---
 name: security-audit
-description: Use when the security of an application as it exists must be audited - building the application model, enumerating the attack surface, and testing it against OWASP and STRIDE threat categories with qualified evidence and an independent challenge pass; static read-only audit is the portable core; read-only, it reports findings with severity and never fixes, never reviews a diff for general code quality (code-review), and never validates real-world product assumptions before a change ships (risky-changes).
+description: Use when the security of an application as it exists must be audited - building the application model, enumerating the attack surface, and testing it against OWASP and STRIDE threat categories with qualified evidence and an independent challenge pass; static read-only audit is the portable core, with runtime evidence only when supplied by the caller or a separately authorized `qa` run; read-only, it reports findings with severity and never fixes, never reviews a diff for general code quality (code-review), and never validates real-world product assumptions before a change ships (risky-changes).
 ---
 
 # Security audit
@@ -33,7 +33,7 @@ Optional scanners are explicit adapters named in the report when available; a mi
 
 This skill never audits a diff for correctness or general code quality; that is `code-review`.
 It never validates real-world product assumptions before a change ships; that is `risky-changes`, and neither triggers the other.
-It never drives the product surface for behavior evidence; that is `qa`.
+It never executes target code or drives the product surface to obtain behavior evidence; that is `qa`, and runtime evidence enters only when the caller supplied it or a separately authorized `qa` run produced it.
 It never writes tests (`test-driven-development`) or designs module interfaces (`codebase-design`).
 It never runs the delivery gate, pushes, or publishes; that belongs to the delivery owner.
 It never allocates or administers a worktree; that lifecycle belongs to the installed worktree owner.
@@ -74,10 +74,12 @@ Every candidate finding separates three judgments:
 
 - Severity: realistic attacker prerequisites and impact in this application, not a pattern name or a score alone.
 - Confidence: how strongly the evidence supports the precise claim, with counterevidence stated.
-- Evidence: static tracing through real code paths; an exploit reproduced at runtime; or an advisory matched to a reachable dependency.
+- Evidence: static tracing through real code paths; runtime evidence supplied by the caller or produced by a separately authorized `qa` run; or an advisory matched to a reachable dependency.
 
 Code tracing supports a finding; it cannot establish that a request succeeded or a service booted.
-Label each finding's evidence state - static, runtime-reproduced, or advisory-corroborated - and never present one as another.
+This audit never executes target code or drives the product surface to obtain evidence.
+Record runtime evidence only when the caller supplied it or a separately authorized `qa` run produced it, and label it `runtime-supplied`.
+Label each finding's evidence state - static, runtime-supplied, or advisory-corroborated - and never present one as another.
 Do not apply blanket exclusions for development dependencies, availability attacks, or historical secrets; analyze attacker control and impact.
 Never print or retain a raw credential, key, token, or personal-data value, credential-bearing file contents, or a history dump anywhere in the session, a quoted command, or the report.
 Scope history searches by path or pickaxe, redact their output before it is shown, and report only the location with a masked indicator.
@@ -99,6 +101,7 @@ One finding per entry, in this order:
 - Severity: high, medium, or low.
 - File and line, or the configuration path.
 - The risk as written: the attacker, the boundary crossed, and the impact.
+- Confidence: how strongly the evidence supports the precise claim, with counterevidence stated.
 - The evidence, with its qualified state.
 - The repair direction, stated without implementing it; for an exposed secret, revocation or rotation first, with removal from history alone insufficient.
 
@@ -108,4 +111,4 @@ Follow the findings with a did-not-check list naming every category, surface, an
 
 ## Finished
 
-This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, no raw credential-bearing file contents or history dump is printed or retained, the independent challenge is recorded, and the worktree is unchanged.
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, the report leads with a coverage verdict of complete, partial, or not assessed, an empty supported set is stated exactly, every finding carries severity, location, risk, confidence with counterevidence, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, no raw credential-bearing file contents or history dump is printed or retained, the did-not-check list names every uncovered category, surface, and adapter gap, the independent challenge is recorded, and the worktree is unchanged.

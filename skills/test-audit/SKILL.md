@@ -16,7 +16,8 @@ This skill never commits, never pushes, never opens a pull request, and never ru
 
 No external mechanism required; the audit runs on repository commands and files - reading tests, tracing callers, and running the repository's own read-only search and history commands.
 No preflight is needed.
-When the repository's test runner is used to validate a batch, run it only after that batch is explicitly approved, and never edit files while a runner is executing.
+Detect the repository's test runner from its own manifest or task configuration - package script, Makefile target, or equivalent - before proposing a batch, and name it in the validation field.
+When the runner is used to validate a batch, run it only after that batch is explicitly approved, and never edit files while a runner is executing.
 
 ## Boundaries
 
@@ -70,7 +71,7 @@ Every retirement candidate carries a complete evidence card:
 - Stronger proof: the overlapping test that already covers the behavior, or why none is needed.
 - History: why the test exists, from repository history.
 - Unlocks: the test-only code its retirement would remove.
-- Validation: the command that proves the suite still passes after removal.
+- Validation: the detected command that proves the suite still passes after removal.
 
 An incomplete card means the candidate is not ready; report it as such rather than guessing.
 Verdicts: retire or retain.
@@ -78,6 +79,7 @@ A rewrite at the owning boundary or an extension into an existing table or fixtu
 
 ## Report
 
+Lead with the scope, the in-scope test-file count, and the budget.
 Report, per candidate, grouped by owning boundary:
 
 - File and line of the test.
@@ -85,12 +87,14 @@ Report, per candidate, grouped by owning boundary:
 - The claim or risk as written: what the test asserts it protects versus what it actually protects.
 - The evidence card and the retire-or-retain verdict, with any rewrite or extend recommendation handed to the owning test author.
 - The test-only production code it keeps alive, with its callers and entrypoint reachability.
-- Production and test lines each batch would remove and add, counted separately; a batch that would grow production lines states why before any separate authorization for that growth.
+- Production and test lines each batch would remove, counted separately; a batch that would need production growth is stated with its reason and handed to the owning author or a separate authorized task as a recommendation, never applied by this skill.
 
 Then list retained false positives and why they stay, suppressed tests with their reasons, and the validation commands to run per batch.
 Ask for approval one batch at a time; each approved batch is a separate task with its own review.
-When a batch is approved, apply only its deletions, remove the obsolete test-only code they unlock, run the detected validation, and report the exact line counts removed and added.
+When a batch is approved, apply only its deletions, remove the obsolete test-only code they unlock, and run the detected validation.
+The batch is complete only when that validation passes; on failure or when no runner can run, restore the batch exactly, report it as not applied with the exact failure, and leave the worktree otherwise unchanged.
+Report the exact line counts removed.
 
 ## Finished
 
-This skill is finished when every in-scope candidate carries a complete evidence card, a severity, and a retire-or-retain verdict, retained false positives and suppressed tests are listed with reasons, every batch proposal names its removed and added line counts with a reason for any production growth and its validation command, and the worktree is unchanged unless a deletion batch was explicitly approved.
+This skill is finished when the report states the scope, in-scope test-file count, and budget, every in-scope candidate carries a complete evidence card, a severity, the claim or risk as written, a retire-or-retain verdict, and any rewrite or extend recommendation, retained false positives and suppressed tests are listed with reasons, every batch proposal names its removed line count, hands any growth-bearing batch to the owning author or a separate authorized task as a recommendation outside this skill, and names its detected validation command, every applied batch passed that validation, and the worktree is unchanged unless a deletion batch was explicitly approved and validated.

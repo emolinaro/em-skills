@@ -435,7 +435,7 @@ skills:
       - Report-only made absolute: this skill never writes or rewrites tests; deleting tests and the test-only production code they unlock in a batch the caller explicitly approves is the only edit path, and a rewrite or extension is a recommendation to the owning test author.
       - Removed the gstack state root, report sidecar, session-kind gating, and the AskUserQuestion flow; approval is the caller's explicit authorization, one batch at a time.
       - Made the evidence card portable (test, detects, non_test_callers, entrypoint_reachability, search_command, stronger_proof, history, unlocks, validation) and named the test-driven-development, qa, and verify-completion boundaries.
-      - Every candidate carries a high, medium, or low severity alongside its verdict, and every batch reports removed and added lines separately.
+      - Every candidate carries a high, medium, or low severity alongside its verdict; every batch reports removed lines, hands any growth-bearing batch to the owning author, and is complete only after its detected validation passes, restoring the batch and reporting it as not applied on failure.
     last_reviewed: 2026-11-10
   shared-code-audit:
     upstreams:
