@@ -22,9 +22,9 @@ command -v quota-axi && quota-axi --help >/dev/null 2>&1
 
 When the preflight fails, stop, name the missing mechanism, and report the gap.
 Never substitute another quota tool, never estimate spend without it, never assume quota state.
-Do not install, upgrade, or repair the mechanism here.
+Do not install, upgrade, or repair it here.
 
-Paid provider commands belong to the project's own evaluation harness; this skill never embeds one vendor's command line, never calls a provider directly, and hands the caller the exact command the project runs, named by its own manifest.
+Paid provider commands belong to the project's own evaluation harness; this skill never embeds a vendor command line, never calls a provider directly, and hands the caller the exact command the project runs, named by its own manifest.
 The dry run uses the project's stub or free mode, never a paid call.
 
 ## Boundaries
@@ -58,7 +58,7 @@ The checklist, each item pass or fixed before continuing:
 
 - Price basis: every arm carries a per-item estimate with its basis.
 - Output budget: the declared output budget is stated and its floor named.
-- Retry behavior: the exact retry behavior is written, not assumed.
+- Retry behavior: the exact retry behavior and a finite retry limit for this evaluation are written, not assumed.
 - Concurrency: the harness reads the preregistered count from the named setting, or keeps one call in flight when it has none, observed at zero cost.
 - Reservation fit: the recorded concurrency times the largest single item, priced, fits under the spend cap.
 
@@ -70,7 +70,7 @@ Read current quota state through `quota-axi` and record it as its own item befor
 Present, in this order and nothing before it: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit plus the recorded concurrency, priced at the highest per-item cost - the stop rules, and the exact harness command the pilot would execute.
 Then ask one question: approve the pilot at that cap, reduce it, or stop here.
 
-No paid call runs before a recorded yes, and both approvals are human decisions: this skill never answers for the caller, never treats silence as yes, and never records its own approval.
+No paid call runs before a recorded yes; both approvals are human decisions: this skill never answers for the caller, never treats silence as yes, and never records its own approval.
 A reduced cap is the approved cap; an answer to stop spends nothing and leaves the dry run as the record.
 
 ## Step 4: priced pilot
@@ -78,7 +78,7 @@ A reduced cap is the approved cap; an answer to stop spends nothing and leaves t
 Three items per arm, settled against actual usage, spent only through the project's harness under the approved pilot cap.
 
 Before each pilot call, refresh the recorded quota state.
-A pilot item whose quota read shows no runway stops the pilot: the item is reported as blocked by quota with its quota evidence, the spend so far is recorded, and nothing is retried or run further.
+A pilot item whose quota read shows no runway stops the pilot: the item is reported as blocked by quota with its quota evidence, the spend so far recorded, and nothing retried or run further.
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
 The spend table carries, per arm and total: spent, unknown charges, the recorded concurrency, and the worst case - the projection plus the recorded concurrency times the highest per-item cost.
@@ -90,7 +90,7 @@ Stop and report, without asking for the full-run approval, when the pilot missed
 ## Step 5: the full-run approval ask
 
 Present, in this order and nothing before it: the projection, the spend table, the quota state as read, the pilot's per-bar results, the stop rules, and the exact harness command the full run would execute.
-Then ask one question: approve the full run at the projected cost, reduce it, or stop here and keep the pilot results as the record.
+Then ask one question: approve the full run at the projected cost, reduce it, or stop and keep the pilot results as the record.
 
 An approval covers only the run as priced; the freeze rule binds any later change.
 When the answer is to stop, the pilot results stand as the record and nothing further runs.
@@ -98,7 +98,7 @@ When the answer is to stop, the pilot results stand as the record and nothing fu
 ## Report
 
 The report names the path that ended the run - a failed quota preflight, a dry-run item that could not pass, a caller decline, a quota-blocked pilot item, a stop rule, or a completed pilot - and records that path's evidence: the missing mechanism or failing item for an early stop; the preregistration, the dry-run result, and the stop rules when they exist; where recorded, the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, and the per-bar pilot results; the blocked item, its quota evidence, and the spend so far on a quota block; the spend so far on a stop rule; and every approval ask reached with its outcome as the caller's answer.
-No approval is asked for a step the run never reached, and any remaining gap is named.
+No approval is asked for a step never reached, and any remaining gap is named.
 
 ## Finished
 
