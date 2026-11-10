@@ -27,7 +27,6 @@ command -v gh-axi && gh-axi --help >/dev/null 2>&1
 When the preflight fails, skip the adapter, state the gap explicitly in the report - which dependency or advisory context was not consulted - and continue the static audit.
 Never substitute another forge tool, never improvise network access, and never proceed as if the advisory context had been read.
 Do not install, upgrade, or repair the mechanism here.
-Optional scanners are explicit adapters named in the report when available; a missing scanner is a stated gap, never a silent downgrade of coverage.
 
 ## Boundaries
 
@@ -92,7 +91,7 @@ Challenge every surviving candidate before reporting.
 When an already-authorized independent reviewer is available, give it the locations, the invariant, and the rubric without the producer's conclusion, and record its dissent or agreement.
 Otherwise perform a separate skeptical pass, labeled `sequential challenge; independent agent unavailable`, that argues the finding away: legitimate behavior, existing mitigation, unreachable path, or intended trust decision.
 Record dissent and assumptions.
-Agreement by a second pass or a scanner warning does not prove runtime behavior.
+Agreement by a second pass does not prove runtime behavior.
 
 ## Report
 
@@ -111,4 +110,4 @@ Follow the findings with a did-not-check list naming every category, surface, an
 
 ## Finished
 
-This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, the report leads with a coverage verdict of complete, partial, or not assessed followed by scope and material gaps, an empty supported set is stated exactly, every finding carries severity, location, risk, confidence with counterevidence, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, no raw credential-bearing file contents or history dump is printed or retained, the did-not-check list names every uncovered category, surface, and adapter gap, the independent challenge is recorded, and the worktree is unchanged.
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, the report leads with a coverage verdict of complete, partial, or not assessed followed by scope and material gaps, an empty supported set is stated exactly, every finding in the required order carries severity, location, risk as written, confidence with counterevidence, qualified evidence, and repair direction stated without implementing it, with revocation or rotation named first for an exposed secret; exposed credentials appear only as a location and masked indicator; no raw secret values, credential-bearing file contents, or history dumps are printed or retained; the did-not-check list names every uncovered category, surface, and adapter gap including any skipped advisory context; the independent challenge is recorded; and the worktree is unchanged.

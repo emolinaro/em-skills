@@ -85,7 +85,7 @@ Report, per candidate, grouped by owning boundary:
 - File and line of the test.
 - Severity: high, medium, or low, from the risk of leaving the test as it is - a false pass over a live contract is high, duplicated maintenance is medium, cosmetic cost is low.
 - The claim or risk as written: what the test asserts it protects versus what it actually protects.
-- The evidence card and the retire-or-retain verdict, with any rewrite or extend recommendation handed to the owning test author.
+- The evidence card and, when complete, the retire-or-retain verdict with any rewrite or extend recommendation handed to the owning test author; when incomplete, a not-ready report naming the missing card fields and no verdict.
 - The test-only production code it keeps alive, with its callers and entrypoint reachability.
 - Production and test lines each batch would remove, counted separately; a batch that would need production growth is stated with its reason and handed to the owning author or a separate authorized task as a recommendation, never applied by this skill.
 
@@ -97,5 +97,6 @@ Report the exact line counts removed.
 
 ## Finished
 
-This skill is finished when the report states the scope, in-scope test-file count, and budget, and every in-scope candidate is either reported complete with the file and line of the test, a complete evidence card, a severity, the claim or risk as written, a retire-or-retain verdict, and any rewrite or extend recommendation, or reported as not ready with the missing card fields named.
-It is also finished when retained false positives and suppressed tests are listed with reasons, every batch proposal names its separate production and test removed line counts, hands any growth-bearing batch to the owning author or a separate authorized task as a recommendation outside this skill, and names its detected validation command, and every approved batch is either applied with validation passed and its exact removed line count reported, or restored and reported as not applied with the exact failure; the worktree stays unchanged unless a deletion batch was explicitly approved and validated.
+This skill is finished when the report states the scope, in-scope test-file count, and budget, and every in-scope candidate is reported grouped by owning boundary as either complete with the file and line of the test, a complete evidence card, a severity, the claim or risk as written, the test-only production code it keeps alive with its callers and entrypoint reachability, a retire-or-retain verdict, and any rewrite or extend recommendation, or not ready with the missing card fields named and no verdict.
+It is also finished when retained false positives and suppressed tests are listed with reasons, every batch proposal names its separate production and test removed line counts, hands any growth-bearing batch to the owning author or a separate authorized task as a recommendation outside this skill, and names its detected validation commands to run per batch, with each batch proposed and approved one at a time as a separate task with its own review.
+It is finished when every approved batch is either applied with validation passed and its exact removed line count reported, or restored and reported as not applied with the exact failure, and the worktree stays unchanged unless a deletion batch was explicitly approved and validated.
