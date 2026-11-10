@@ -263,6 +263,92 @@ skills:
       - Scoped to the executable specification artifact; interviewing undecided requests moved to design-intake.
       - Dropped the upstream rationale section, because the accepted artifact has exactly five sections and records no why-this-work-exists section.
     last_reviewed: 2026-11-06
+  product-intake:
+    upstreams:
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: office-hours/SKILL.md.tmpl
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: plan-ceo-review/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Demand reality separates behavior from interest; waitlists and compliments are not demand.
+      - The status quo workaround is the real competitor; no workaround often means weak pain.
+      - Name the actual human, not a category, and find the narrowest wedge worth paying for soon.
+      - Challenge the premise before proposing solutions, and end with one concrete next action.
+    local_changes:
+      - Removed persona language, office-hours staging, design-doc artifact paths, and downstream gstack skill handoffs.
+      - Collapsed the staged phases into a decision order with evidence-strength labels.
+      - Bounded to the worth-building verdict; requirement work is named as belonging to other owners.
+    last_reviewed: 2026-11-10
+  write-plan:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc489189e579f4b0bdf6aa
+        path: skills/engineering/to-tickets/SKILL.md
+        license: MIT
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/writing-plans/SKILL.md
+        license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: plan-eng-review/SKILL.md.tmpl
+        license: MIT
+    imported_ideas:
+      - Vertical tracer-bullet tickets with explicit blocking edges, each independently verifiable.
+      - Exact validation per task with the output that means pass; a check that cannot fail proves nothing.
+      - Architecture, failure-mode, and coverage checks a plan must survive before execution.
+      - Do not embed full code; record decisions and interfaces, and keep the plan proportional to its spec.
+    local_changes:
+      - Removed the tracker dependency, worktree scaffolding, execution-method handoff ceremony, and saved-plan path conventions.
+      - Collapsed per-step checklists into slice-level rules with the interfaces a slice produces named once.
+      - Added the plan-versus-wayfinder boundary: a route that is not yet known is not a plan problem.
+    last_reviewed: 2026-11-10
+  wayfinder:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc489189e579f4b0bdf6aa
+        path: skills/engineering/wayfinder/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Work larger than one session is planned as a shared map of decision tickets resolved one at a time.
+      - Resolved tickets record evidence so later sessions trust rather than re-derive.
+    local_changes:
+      - Made a local Markdown map the default; remote tracker writes are optional and approval-gated.
+      - Added one-ticket-per-session discipline, the exit condition into planning, and the goal-loop boundary.
+      - Routed product and requirement questions away from the map rather than resolving them here.
+    last_reviewed: 2026-11-10
+  parallel-work:
+    upstreams:
+      - repository: https://github.com/obra/superpowers
+        revision: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+        path: skills/dispatching-parallel-agents/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Dispatch one agent per independent problem domain; construct exactly the context each needs.
+      - Reconcile results: verify each summary, check conflicts, and run the full suite after integration.
+    local_changes:
+      - Made the independence test explicit: no shared state, no ordering, no shared context, independent verification.
+      - Prohibited delegation from a worker identity and added the inline fallback when no authorized agent tool exists.
+      - Named treehouse for checkout lifecycle and execute-task-graph as the ordered-graph near miss.
+    last_reviewed: 2026-11-10
+  execute-task-graph:
+    upstreams:
+      - repository: https://github.com/mattpocock/skills
+        revision: a496f5513d4a4cf889bc489189e579f4b0bdf6aa
+        path: skills/engineering/implement-spec/SKILL.md
+        license: MIT
+    imported_ideas:
+      - Frontier scheduling over a dependency graph: take ready tasks in order, never violate an edge.
+      - A fresh context per task, carrying only the task's brief, its interfaces, and its validation.
+    local_changes:
+      - Replaced direct worktree and pull-request actions with fleet contracts and approval gates.
+      - Added integration on the consumed interface and review closeout per task.
+      - Named parallel-work, goal-loop, and delivery-gate as the boundaries this skill refuses to absorb.
+    last_reviewed: 2026-11-10
   worktree-use:
     upstreams:
       - repository: https://github.com/kunchenguid/treehouse

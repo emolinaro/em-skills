@@ -50,7 +50,7 @@ Neither is triggered by clarifying a request.
 
 It does not write design documents as ceremony. It produces the decided requirement, its recorded assumptions, and its open decisions - the inputs `write-spec` consumes - not a document whose purpose is approval theater.
 
-For product strategy questions (who the product serves, whether the idea is worth building), stop and name the product decision rather than interviewing for it here.
+For product strategy questions (who the product serves, whether the idea is worth building), stop and name the product decision for `product-intake` rather than interviewing for it here.
 
 ## Finished
 
