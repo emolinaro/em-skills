@@ -10,8 +10,8 @@ It never spends before an approval, never spends past the approved cap, and neve
 
 ## Mechanisms
 
-Spend awareness: `quota-axi` owns quota reads, including both asks', and the preflight before any spend-aware step.
-Read its owner skill and help before using it.
+Spend awareness: `quota-axi` owns quota reads, including at both asks, and the preflight before any spend-aware step.
+Read its installed owner skill and command help before using it.
 Preflight it, read-only:
 
 ```sh
