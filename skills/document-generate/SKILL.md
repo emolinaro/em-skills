@@ -71,6 +71,8 @@ Confirm the plan with the caller when it would create more than five documents.
 
 ## Self-review before reporting
 
+Run every example and command in a disposable environment - a temporary HOME or an isolated copy - or resolve it without executing its mutating form, so no example changes this worktree.
+
 Review each written document before reporting:
 
 - Accuracy: every example runs as written, every described signature matches the code, every command produces the described output.

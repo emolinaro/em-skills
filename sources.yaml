@@ -472,7 +472,7 @@ skills:
       - Removed the gstack suite preamble, telemetry, helper paths, platform-detection step, and the commit, push, and pull-request publication steps; this skill writes documentation files and never publishes.
       - Made the write authority explicit: documentation content in the repository's docs surface in Diataxis shapes plus the smallest registration edits, with documentation navigation and registration files inside documentation scope even when the repository keeps them as configuration; code, tests, product, build, CI, deployment, and non-documentation application configuration, CHANGELOG.md, generated release notes, generated files, AGENTS.md, CLAUDE.md, and anything else outside documentation scope stay out.
       - Removed the upstream scope and format question flow; scope comes from the caller and format from the repository's own docs conventions.
-      - Folded the quality self-review into a named self-review section and named the documentation-audit, write-spec, and write-plan boundaries.
+      - Folded the quality self-review into a named self-review section, guarded executed examples with a disposable environment or a non-mutating form, and named the documentation-audit, write-spec, and write-plan boundaries.
     last_reviewed: 2026-11-10
   eval-plan:
     upstreams:
@@ -482,7 +482,7 @@ skills:
         license: MIT
     imported_ideas:
       - Three steps stand between an eval idea and the first priced call, in order: preregistration, zero-cost dry run, and the human approval of a stated pilot cap; the priced pilot runs only after that approval, and the full run needs a second one.
-      - Preregistered text is frozen from the pilot approval; a changed bar, arm, decoy, stop rule, recorded concurrency, or held-out exposure is a new eval with a new preregistration and a new ask.
+      - Preregistered text is frozen from the pilot approval; a changed bar, arm, decoy, stop rule, recorded concurrency, retry limit, or held-out exposure is a new eval with a new preregistration and a new ask.
       - Held-out sets named in the preregistration are never read, quoted, or summarized; the dry run reads development items only.
       - A pilot misses nothing silently: settle every attempt with its actual cost or keep the unknown charge visible in every spend table.
       - Stop and report, without asking for full-run approval, when the pilot missed a bar, the budget is exhausted, or the projection exceeds the cap.
@@ -493,6 +493,7 @@ skills:
       - Made the approval gate explicitly human and absolute: this skill never approves its own spend, never treats silence as approval, and an approval covers only the run as priced.
       - Split the gate in two, with no paid call before the first: an approval ask that states the pilot cap and the worst-case pilot spend, then a second ask before the full run, with the worst case computed from the harness's own preregistered concurrency, defaulting to one.
       - Made every designed terminal path a valid finish - a failed quota preflight, a failed dry run, a caller decline, a quota-blocked pilot item, a stop rule, or a completed pilot - with the report naming the path and its evidence.
+      - Exercised the preregistered decoys and scorer: each decoy is scored through the same scorer path at zero cost, or in the priced pilot inside the approved cap and spend table, its score and verdict recorded, and a decoy at or above its bar stopping the pilot.
       - Named the test-audit, qa, write-spec, and write-plan boundaries.
     last_reviewed: 2026-11-10
   worktree-use:
