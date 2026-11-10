@@ -116,6 +116,8 @@ intents:
       - "The requirement is already decided. Write it up as an executable spec with acceptance criteria."
       - "Prepare this finished work for delivery."
       - "Run the authorized delivery gate and publish if every check passes."
+      - "Is this idea worth building at all, and who is the narrowest user it should serve?"
+      - "This project is too big for one session and nobody knows the route yet; map the decision tickets first."
     project_overrides: []
   - intent: executable-specification
     owner: write-spec
