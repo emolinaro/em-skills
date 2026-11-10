@@ -17,6 +17,8 @@ Never install, upgrade, pin, vendor, or repair it here, and never substitute a s
 
 Identify the target page, session, permitted actions, and evidence destination from the task.
 Preserve the user's existing session and unrelated tabs.
+The session belongs to the human: use their existing authenticated session rather than typing passwords, one-time codes, or other credentials into a page.
+Never print, save, or cite cookies, tokens, authorization headers, or localStorage values, and redact every secret from console or network evidence before retaining or linking it.
 Follow the installed owner's connection guidance; do not invent a separate connection layer.
 
 Default to read-only inspection: navigation to the requested page, snapshots, screenshots, console and network reads, and observational script evaluation.

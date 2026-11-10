@@ -58,6 +58,8 @@ Score each 0 to 10, with evidence for every score and its evidence state marked:
 
 In plan mode, score each dimension from the plan text and record what the plan specifies versus leaves to chance.
 In live mode, drive the real surface: run the CLI help and safe rejected forms, follow the documented getting-started path, and exercise web surfaces through `browser-control`.
+Run every live step that writes - installing, scaffolding, or following a quick start - in a disposable environment, a temporary HOME or an isolated copy of the project, so the reviewed worktree is untouched; a step that can only run in place is resolved without its mutating form and recorded as not exercised.
+Report every artifact a live step generated, with its path, instead of claiming the tree is unchanged.
 
 ## Boomerang comparison
 
@@ -72,7 +74,7 @@ Each finding carries:
 - Severity: high for friction that stops or misleads the persona at first contact, medium for friction that degrades trust, low for polish.
 - Location: the document, command, or surface, with file and line where it is text.
 - The friction as the persona experiences it, with the time or step at which they hit it.
-- Evidence: the captured output, screenshot, or file read, with its evidence state.
+- Evidence: the captured output, screenshot, or file read, with its evidence state and any secret redacted.
 - The repair direction, stated without implementing it.
 
 ## Report
@@ -92,4 +94,4 @@ It never allocates, returns, or administers a worktree; that lifecycle belongs t
 
 ## Finished
 
-This skill is finished when every dimension carries a score with its evidence state, every finding names the persona's friction with evidence, the did-not-test list is explicit, any boomerang comparison is stated, and the worktree is unchanged.
+This skill is finished when every dimension carries a score with its evidence state, every finding names the persona's friction with evidence, the did-not-test list is explicit, any boomerang comparison is stated, and the reviewed worktree is unchanged or every artifact a live step generated is reported.

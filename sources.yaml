@@ -385,6 +385,10 @@ skills:
         revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
         path: devex-review/SKILL.md.tmpl
         license: MIT
+      - repository: https://github.com/garrytan/gstack
+        revision: 047dad78ba757ebd6f29267f68a4695a7b002cbd
+        path: plan-devex-review/SKILL.md.tmpl
+        license: MIT
     imported_ideas:
       - Persona-grounded scoring: name the target developer before judging any dimension.
       - Time to first success, onboarding friction, error-message quality, and plan-versus-reality (boomerang) comparison as the durable checks.

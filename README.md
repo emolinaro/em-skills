@@ -235,7 +235,7 @@ Both collections stay installed until that evidence exists, and their always-on 
 The following owners and follow-ups remain outside this set:
 
 - Planning and discovery follow-up: retiring `using-superpowers` and the gstack router from active discovery, gated on the real-work behavior trials described under [Adoption boundary](#adoption-boundary).
-- Design follow-up: `security-audit` coverage for read-only application threat and evidence review is the remaining Phase 3 wave.
+- Security: `security-audit` for read-only application threat and evidence review, one of the remaining Phase 3 packs.
 - Documentation: `document-generate` for Diataxis-shaped authoring.
 - Test and architecture audit: `test-audit`, `shared-code-audit`, and `eval-plan` for evidence-backed test value, extraction value, and paid evaluation design.
 - Memory and retrospective: `context-handoff`, `capture-learning`, and `retro` for durable handoff, evidence-backed learnings, and trend review.
