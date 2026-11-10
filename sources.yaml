@@ -411,10 +411,12 @@ skills:
       - An independent challenge pass per finding, with a labeled sequential fallback when no independent reviewer is available.
       - Supported findings require an attacker-controlled entrypoint, a boundary crossing, and demonstrated in-scope impact.
       - Report completeness as complete, partial, or not assessed, independent of finding count.
+      - Never duplicate a credential in a report; retain only redacted evidence, and revoke or rotate an exposed secret before removing history.
     local_changes:
-      - Report-only and read-only by default; fixes are separate explicit authorization.
+      - Report-only and read-only; applying a fix is a separate task under separate authorization, never performed by this audit.
       - Removed the gstack helper, launcher, Docker, scanner harness, state roots, and run lifecycle; the static audit on repository commands and files is the portable core.
       - Replaced the gstack-cso helper adapter with one optional forge adapter: dependency or advisory context read read-only through gh-axi, verified by a read-only preflight, skipped with a stated gap when it fails.
+      - Credential and personal-data evidence is redacted to a location plus a masked indicator, and an exposed secret requires revocation or rotation, with history removal alone insufficient.
       - Folded the phase scaffolding into five named phases and named the code-review and risky-changes boundaries.
     last_reviewed: 2026-11-10
   test-audit:
@@ -428,10 +430,12 @@ skills:
       - Optimize for confidence, not deletion count; zero candidates is a valid result.
       - Deletions are approved batch by batch; a batch that grows production lines must say why.
       - Production code is retired only when the suite still passes, never on grep evidence alone.
+      - Never retire production code reachable from a package entrypoint on in-repo caller evidence alone.
     local_changes:
-      - Report-only default made absolute: this skill never writes tests and never applies a batch without separate explicit authorization.
+      - Report-only made absolute: this skill never writes or rewrites tests; deleting tests and the test-only production code they unlock in a batch the caller explicitly approves is the only edit path, and a rewrite or extension is a recommendation to the owning test author.
       - Removed the gstack state root, report sidecar, session-kind gating, and the AskUserQuestion flow; approval is the caller's explicit authorization, one batch at a time.
-      - Made the evidence card portable (test, detects, non_test_callers, search_command, stronger_proof, history, unlocks, validation) and named the test-driven-development, qa, and verify-completion boundaries.
+      - Made the evidence card portable (test, detects, non_test_callers, entrypoint_reachability, search_command, stronger_proof, history, unlocks, validation) and named the test-driven-development, qa, and verify-completion boundaries.
+      - Every candidate carries a high, medium, or low severity alongside its verdict, and every batch reports removed and added lines separately.
     last_reviewed: 2026-11-10
   shared-code-audit:
     upstreams:
@@ -446,9 +450,10 @@ skills:
       - Name the main risk as a concrete behavior that could differ after migration, or the shared-failure blast radius, never none.
       - Check work already underway so recommendations do not duplicate existing efforts.
     local_changes:
-      - Reduced to a portable recent-work comparison on local repository history; the upstream forge-window paging budgets and safe-git helper were removed.
+      - Reduced to a portable recent-work comparison; the upstream forge-window paging budgets and safe-git helper were removed, leaving one read-only gh-axi adapter for open and recently merged work with a local-branch and local-merge fallback and a stated gap when its preflight fails.
       - Added the DRY-aesthetics rejection: candidates without concrete reliability benefit and net code saving are reported as not recommended.
       - Made the recommendations-only boundary absolute and named the codebase-design and test-audit boundaries.
+      - Every candidate carries a high, medium, or low severity separate from its ranking.
     last_reviewed: 2026-11-10
   worktree-use:
     upstreams:

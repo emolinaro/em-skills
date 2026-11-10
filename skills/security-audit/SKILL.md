@@ -9,7 +9,7 @@ Audit the security of a system as it exists: build the application model, enumer
 The deliverable is a report of supported security findings, not a fix, not a diff review, and not a completion certificate.
 
 Default mode is report-only, static, and read-only.
-Applying a fix is separate explicit authorization.
+Applying a fix is a separate task under separate authorization, never performed by this audit.
 This skill never pushes, opens a pull request, merges, or runs the delivery gate.
 
 ## Mechanisms
@@ -79,6 +79,8 @@ Every candidate finding separates three judgments:
 Code tracing supports a finding; it cannot establish that a request succeeded or a service booted.
 Label each finding's evidence state - static, runtime-reproduced, or advisory-corroborated - and never present one as another.
 Do not apply blanket exclusions for development dependencies, availability attacks, or historical secrets; analyze attacker control and impact.
+Never copy a credential, key, token, or personal-data value into the report or a quoted command; never paste credential-bearing file contents or a history dump into the report.
+Report only the location with a masked indicator, and redact any credential-bearing evidence before it is written.
 Missing hardening alone is a finding only with a concrete failure scenario.
 
 ## Phase 5: independent challenge
@@ -97,7 +99,7 @@ One finding per entry, in this order:
 - File and line, or the configuration path.
 - The risk as written: the attacker, the boundary crossed, and the impact.
 - The evidence, with its qualified state.
-- The repair direction, stated without implementing it.
+- The repair direction, stated without implementing it; for an exposed secret, revocation or rotation first, with removal from history alone insufficient.
 
 Lead the report with the coverage verdict - complete, partial, or not assessed - followed by scope and material gaps.
 For an empty supported set say so exactly; never infer a clean result from absent evidence.
@@ -105,4 +107,4 @@ Follow the findings with a did-not-check list naming every category, surface, an
 
 ## Finished
 
-This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, the independent challenge is recorded, and the worktree is unchanged.
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, every finding carries severity, location, risk, qualified evidence, and repair direction, exposed credentials appear only as a location and masked indicator, the independent challenge is recorded, and the worktree is unchanged.

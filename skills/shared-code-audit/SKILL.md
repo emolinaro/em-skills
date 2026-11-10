@@ -13,8 +13,18 @@ This skill never extracts, never edits files, never opens issues or pull request
 
 ## Mechanisms
 
-No external mechanism required; the audit runs on repository commands and files - reading recent history, comparing duplicated blocks, and tracing callers with read-only search commands.
-No preflight is needed.
+The comparison runs on repository commands and files - reading recent history, comparing duplicated blocks, and tracing callers with read-only search commands.
+
+One adapter exists for the open-work check: `gh-axi` owns forge operations and may read open and recently merged work, read-only.
+Before using it, preflight, read-only:
+
+```sh
+command -v gh-axi && gh-axi --help >/dev/null 2>&1
+```
+
+When the preflight fails, fall back to open local branches and recent local merges, state the gap explicitly in the report - which forge work was not consulted - and report a candidate whose open-work status is still unknown as an unverified lead, never as a recommendation.
+Never substitute another forge tool, never improvise network access, and never proceed as if the forge had been read.
+Do not install, upgrade, or repair the mechanism here.
 
 ## Boundaries
 
@@ -47,6 +57,7 @@ Two copies that differ only cosmetically, with no reliability benefit, is DRY ae
 ## Check work already underway
 
 Before recommending, check open and recently merged work covering the same code, so a recommendation is not work someone already did.
+Read open pull requests and recently merged work through the `gh-axi` adapter; use the local-branch and local-merge fallback only when its preflight fails.
 Set aside proposals already covered and name them separately; they do not count toward the recommendation list.
 
 ## Report
@@ -54,6 +65,7 @@ Set aside proposals already covered and name them separately; they do not count 
 Report, per candidate:
 
 - File and line of each copy, verified at the recorded revision.
+- Severity: high, medium, or low, from the reliability risk the duplication carries today.
 - The claim or risk as written: the divergence or repeated-fix evidence, quoted.
 - The reliability benefit and the net code accounting, marked as estimates where they are estimates.
 - The smallest helper, its destination, and the migration sequence.
@@ -65,4 +77,4 @@ When no candidate survives the evidence bar, say so and state the limits; a vali
 
 ## Finished
 
-This skill is finished when every reported candidate names its verified copies, reliability benefit, and net code accounting, rejected candidates and covered work are named separately, evidence limits are stated, and the worktree is unchanged.
+This skill is finished when every reported candidate names its verified copies, severity, reliability benefit, and net code accounting, rejected candidates and covered work are named separately, evidence limits and any forge gap are stated, and the worktree is unchanged.

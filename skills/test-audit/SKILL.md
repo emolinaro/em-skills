@@ -1,6 +1,6 @@
 ---
 name: test-audit
-description: Use when the existing test suite must be judged for value - finding low-value, duplicate, or tautological tests and the test-only code they keep alive, with evidence cards per candidate; read-only and report-only by default, deletions happen only in batches the caller approves one by one; it never writes tests (test-driven-development), never drives the product surface for behavior evidence (qa), and never checks a specific completion claim (verify-completion).
+description: Use when the existing test suite must be judged for value - finding low-value, duplicate, or tautological tests and the test-only code they keep alive, with evidence cards per candidate; report-only, deleting tests and the test-only production code they unlock in a batch the caller approves one at a time is the only edit path, rewrite and extend are recommendations to the owning test author, and it never writes tests (test-driven-development), never drives the product surface for behavior evidence (qa), and never checks a specific completion claim (verify-completion).
 ---
 
 # Test audit
@@ -8,9 +8,9 @@ description: Use when the existing test suite must be judged for value - finding
 Judge whether existing tests earn their keep, and which test-only code they keep alive.
 The deliverable is an evidence-backed report of retirement candidates and retained tests, not a deletion and not a rewrite.
 
-Default mode is report-only.
-Deleting or rewriting anything is separate explicit authorization, granted batch by batch.
-This skill never writes tests, never commits, never pushes, never opens a pull request, and never runs the delivery gate.
+Report-only until the caller explicitly authorizes a deletion batch.
+Deleting tests and the test-only production code they unlock is the only edit path, authorized batch by batch; this skill never writes or rewrites tests.
+This skill never commits, never pushes, never opens a pull request, and never runs the delivery gate.
 
 ## Mechanisms
 
@@ -45,7 +45,7 @@ Shortlist mechanically before deep reading:
 - Duplicate invocations of the same contract.
 - Per-caller replays of a shared helper's tests.
 - Tests whose only purpose is keeping a test-only export, global, or wrapper alive.
-- Production code whose only callers are tests.
+- Production code whose only callers are tests and that no package entrypoint reaches.
 
 A shortlist line is a lead, not a verdict; a source grep may be the declared contract the retention bar keeps.
 A test carrying an explicit keep marker is never a candidate; record it as suppressed with its reason.
@@ -53,6 +53,7 @@ A test carrying an explicit keep marker is never a candidate; record it as suppr
 ## Retention bar
 
 Keep a test that independently enforces a public API, protocol, configuration, migration, storage, security, platform, default, or architecture contract.
+An export reachable from a package entrypoint - `package.json` `exports` or `main`, or an index re-export - is public API even with no in-repo caller: never retire its test on caller search alone.
 Static or slow is not a reason to delete.
 Call order counts when order is observable; source inspection counts when it is the cheapest independent guard.
 
@@ -64,6 +65,7 @@ Every retirement candidate carries a complete evidence card:
 - Test: the file and name.
 - Detects: the specific behavior or invariant it protects.
 - Non-test callers: the result of searching for production callers of any test-only code it keeps alive.
+- Entrypoint reachability: whether `package.json` `exports` or `main`, an index re-export, or another package entrypoint reaches that code, with the file and line checked.
 - Search command: the exact command run, with exclusions.
 - Stronger proof: the overlapping test that already covers the behavior, or why none is needed.
 - History: why the test exists, from repository history.
@@ -71,22 +73,24 @@ Every retirement candidate carries a complete evidence card:
 - Validation: the command that proves the suite still passes after removal.
 
 An incomplete card means the candidate is not ready; report it as such rather than guessing.
-Verdicts: retire, rewrite at the owning boundary, extend into an existing table or fixture, or retain.
+Verdicts: retire or retain.
+A rewrite at the owning boundary or an extension into an existing table or fixture is a recommendation handed to the owning test author, not a verdict this skill applies.
 
 ## Report
 
 Report, per candidate, grouped by owning boundary:
 
 - File and line of the test.
+- Severity: high, medium, or low, from the risk of leaving the test as it is - a false pass over a live contract is high, duplicated maintenance is medium, cosmetic cost is low.
 - The claim or risk as written: what the test asserts it protects versus what it actually protects.
-- The evidence card and verdict.
-- The test-only production code it keeps alive, with its callers.
-- Production and test lines each batch would remove, counted separately.
+- The evidence card and the retire-or-retain verdict, with any rewrite or extend recommendation handed to the owning test author.
+- The test-only production code it keeps alive, with its callers and entrypoint reachability.
+- Production and test lines each batch would remove and add, counted separately; a batch that would grow production lines states why before any separate authorization for that growth.
 
 Then list retained false positives and why they stay, suppressed tests with their reasons, and the validation commands to run per batch.
 Ask for approval one batch at a time; each approved batch is a separate task with its own review.
-When a batch is approved, apply only its edits, remove the obsolete test-only code it unlocks, run the detected validation, and report the exact line counts removed.
+When a batch is approved, apply only its deletions, remove the obsolete test-only code they unlock, run the detected validation, and report the exact line counts removed and added.
 
 ## Finished
 
-This skill is finished when every in-scope candidate carries a complete evidence card and verdict, retained false positives and suppressed tests are listed with reasons, every batch proposal names its line counts and validation command, and the worktree is unchanged unless a batch was explicitly approved.
+This skill is finished when every in-scope candidate carries a complete evidence card, a severity, and a retire-or-retain verdict, retained false positives and suppressed tests are listed with reasons, every batch proposal names its removed and added line counts with a reason for any production growth and its validation command, and the worktree is unchanged unless a deletion batch was explicitly approved.
