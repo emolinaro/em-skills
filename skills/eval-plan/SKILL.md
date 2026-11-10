@@ -6,14 +6,13 @@ description: Use when a paid evaluation must be designed and preregistered befor
 # Eval plan
 
 Stand between an evaluation idea and the first priced call: preregister what counts and stops the run, prove the pipeline at zero cost, then gate pilot and full run on two human approvals, each stating its cap.
-The deliverable is the record of what ran, never a completed paid evaluation.
 
 This skill plans a measurement and its budget.
 It never spends before an approval, never spends past the approved cap, and never approves its own spend.
 
 ## Mechanisms
 
-Spend awareness: `quota-axi` owns quota reads and the preflight before any spend-aware step.
+Spend awareness: `quota-axi` owns quota reads, including the pilot approval's read, and the preflight before any spend-aware step.
 Read its installed owner skill and command help before using it.
 Preflight it, read-only:
 
@@ -67,6 +66,7 @@ A failing item ends the dry run with the item named; the pilot refuses to start 
 
 ## Step 3: pilot approval
 
+Read current quota state through `quota-axi` and record it in the spend table before the ask.
 Present, in this order and nothing before it: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit plus the recorded concurrency, priced at the highest per-item cost - the stop rules, and the exact harness command the pilot would execute.
 Then ask one question: approve the pilot at that cap, reduce it, or stop here.
 
@@ -77,7 +77,7 @@ A reduced cap is the approved cap; an answer to stop spends nothing and leaves t
 
 Three items per arm, settled against actual usage, spent only through the project's harness under the approved pilot cap.
 
-Before any pilot call, read current quota state through `quota-axi` and record it in the spend table.
+Before each pilot call, refresh the quota read in the spend table.
 A pilot item whose quota read shows no runway stops the pilot: the item is reported as blocked by quota with its quota evidence, the spend so far is recorded, and nothing is retried or run further.
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
