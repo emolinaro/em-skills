@@ -66,7 +66,7 @@ A failing item ends the dry run with the item named; the pilot refuses to start 
 
 ## Step 3: pilot approval
 
-Read current quota state through `quota-axi` and record it in the spend table before the ask.
+Read current quota state through `quota-axi` and record it as its own item before the ask.
 Present, in this order and nothing before it: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit plus the recorded concurrency, priced at the highest per-item cost - the stop rules, and the exact harness command the pilot would execute.
 Then ask one question: approve the pilot at that cap, reduce it, or stop here.
 
@@ -77,7 +77,7 @@ A reduced cap is the approved cap; an answer to stop spends nothing and leaves t
 
 Three items per arm, settled against actual usage, spent only through the project's harness under the approved pilot cap.
 
-Before each pilot call, refresh the quota read in the spend table.
+Before each pilot call, refresh the recorded quota state.
 A pilot item whose quota read shows no runway stops the pilot: the item is reported as blocked by quota with its quota evidence, the spend so far is recorded, and nothing is retried or run further.
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
