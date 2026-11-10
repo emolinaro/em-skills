@@ -8,7 +8,7 @@ description: Use when documentation must be written from scratch - researching t
 Write missing documentation for a feature, a module, or a whole project, after researching the repository.
 The deliverable is documentation files in the repository's docs surface, in Diataxis shapes, with every claim traceable to code that was read.
 
-This skill writes documentation content and nothing else.
+This skill writes documentation files, including the smallest registration edit a documentation surface needs to reach a new document, and nothing else.
 It never publishes: no commit is required of it, no push, no pull request, no delivery gate, and no merge.
 Auditing existing documentation against reality is a different task; this skill does not make existing documentation true, it writes what is missing.
 
