@@ -1,15 +1,15 @@
 ---
 name: eval-plan
-description: Use when a paid evaluation must be designed and preregistered before any money is spent - bars, arms, decoys, and stop rules written down first, then a zero-cost dry run, then a three-item priced pilot whose spend table gates an explicit human approval; it never spends without that approval and never runs the full paid evaluation itself; not for judging the value of existing tests (test-audit), not for driving a product surface for behavior evidence (qa), not for recording a decided requirement (write-spec), and not for turning a decided specification into implementation slices (write-plan).
+description: Use when a paid evaluation must be designed and preregistered before any money is spent - bars, arms, decoys, and stop rules written down first, then a zero-cost dry run, then a human approval that states the pilot cap and its worst-case spend before any paid call, then a three-item priced pilot, then a second approval before the full run; it never spends before an approval and never runs the full paid evaluation itself; not for judging the value of existing tests (test-audit), not for driving a product surface for behavior evidence (qa), not for recording a decided requirement (write-spec), and not for turning a decided specification into implementation slices (write-plan).
 ---
 
 # Eval plan
 
-Stand between an evaluation idea and the first priced call: preregister what counts and what stops the run, prove the pipeline at zero cost, then run a three-item priced pilot whose spend table is the only thing an approval is asked against.
-The deliverable is a preregistration, a dry-run result, a pilot spend table, and an approval ask; never a completed paid evaluation.
+Stand between an evaluation idea and the first priced call: preregister what counts and what stops the run, prove the pipeline at zero cost, then gate the pilot and the full run on two separate human approvals, each stating the most it may cost.
+The deliverable is a preregistration, a dry-run result, a pilot spend table, and the approval asks; never a completed paid evaluation.
 
 This skill plans a measurement and its budget.
-It never spends before the approval gate and never approves its own spend.
+It never spends before an approval, never spends past the approved cap, and never approves its own spend.
 
 ## Mechanisms
 
@@ -45,10 +45,11 @@ Every section is required and guidance comments do not count as content:
 - Bars: one line per metric - name, pass bar, direction, and what a miss means for the decision.
 - Arms: one line per arm - the model or product variant under measurement, its settings, and its estimated per-item cost with the estimate's basis.
 - Decoys: inputs the scorer must reject or score low; how many, how they are made, and what a decoy pass proves.
-- Stop rules: the spend cap, a bar missed on the pilot, a scorer below its bar, and budget exhaustion.
+- Stop rules: the spend cap, the pilot cap, a bar missed on the pilot, a scorer below its bar, and budget exhaustion.
+- Concurrency: the exact number of calls the harness keeps in flight, where the harness reads that number, and why; one when it has no such setting.
 - Held-out exposure: every held-out set the plan touches, with prior exposure named.
 
-Frozen once the pilot starts: a bar, arm, decoy, or stop rule changed after a priced call is a new evaluation with a new preregistration.
+Frozen once the pilot starts: a bar, arm, decoy, or stop rule changed after a paid call is a new evaluation with a new preregistration.
 A held-out set named in the preregistration is never read, quoted, or summarized by this skill; the dry run reads development items only.
 
 ## Step 2: zero-cost dry run
@@ -59,24 +60,34 @@ The checklist, each item pass or fixed before continuing:
 - Price basis: every arm carries a per-item estimate with its basis.
 - Output budget: the declared output budget is stated and its floor named.
 - Retry behavior: the exact retry behavior is written, not assumed.
-- Reservation fit: the largest single item, priced, fits under the spend cap.
+- Concurrency: the harness reads the preregistered count from the named setting, observed at zero cost.
+- Reservation fit: the recorded concurrency times the largest single item, priced, fits under the spend cap.
 
 A checklist item that cannot pass ends the dry run with the item named; the pilot refuses to start on anything but a pass.
 
-## Step 3: priced pilot
+## Step 3: pilot approval
 
-Three items per arm, settled against actual usage, spent only through the project's own harness.
+Present, in this order and nothing before it: the preregistration, the dry-run result, the quota state as read, the pilot cap, the worst-case pilot spend - three items per arm at the written retry limit plus the recorded concurrency, priced at the highest per-item cost - the stop rules, and the exact harness command the pilot would execute.
+Then ask one question: approve the pilot at that cap, reduce it, or stop here.
+
+No paid call runs before a recorded yes, and this skill never answers for the caller, never treats silence as yes, and never records its own approval.
+A reduced cap is the approved cap; an answer to stop spends nothing and leaves the dry run as the record.
+
+## Step 4: priced pilot
+
+Three items per arm, settled against actual usage, spent only through the project's harness and only under the approved pilot cap.
 
 Before any pilot call, read current quota state through `quota-axi` and record it in the spend table.
 A pilot item whose quota read shows no runway is not run; it is reported as blocked by quota, never retried around.
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
-The spend table carries, per arm and total: spent, unknown charges, and the worst case with one in-flight call per worker.
+The spend table carries, per arm and total: spent, unknown charges, the recorded concurrency, and the worst case - the projection plus the recorded concurrency times the highest per-item cost.
 The projection states mean cost per item, the projection to the total item count, and an error band; the band is labeled an estimate.
+A pilot call whose cost and in-flight worst case would push the spend past the approved pilot cap is not made; the pilot stops there and reports that cap as the stop rule that fired.
 
-Stop and report, without asking for approval, when the pilot missed a preregistered bar, when the budget is exhausted, or when the projection exceeds the cap.
+Stop and report, without asking for the full-run approval, when the pilot missed a preregistered bar, when the budget is exhausted, or when the projection exceeds the spend cap.
 
-## Step 4: the approval ask
+## Step 5: the full-run approval ask
 
 Present, in this order and nothing before it: the projection, the spend table, the quota state as read, the pilot's per-bar results, the stop rules, and the exact harness command the full run would execute.
 Then ask one question: approve the full run at the projected cost, reduce it, or stop here and keep the pilot results as the record.
@@ -88,9 +99,10 @@ When the answer is to stop, the pilot results stand as the record and nothing fu
 
 ## Report
 
-The report states the preregistration path, the dry-run checklist result, the quota state as read, the spend table with its unknown charges and worst case, the projection with its error band, the per-bar pilot results, the stop rules, and the approval ask with its outcome recorded as the caller's answer.
+The report states the preregistration path, the dry-run checklist result, the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, the per-bar pilot results, the stop rules, and each approval ask that was reached with its outcome recorded as the caller's answer.
+On a stop path it records the stop rule that fired and the spend so far, and asks nothing for a step it never reached.
 Any gap - a quota read that failed its preflight, an unsettleable charge, a skipped checklist item - is named in the report, never smoothed over.
 
 ## Finished
 
-This skill is finished when the preregistration is complete with all five sections, the dry run passed its checklist or stopped naming the failing item, the pilot either ran three items per arm with every attempt settled or marked unknown and recorded its quota state and spend table, the stop rules fired or the approval ask was presented with the projection, spend table, quota state, per-bar results, stop rules, and exact harness command, and the caller's answer is recorded without this skill approving, spending beyond the pilot, or proceeding past a failed preflight.
+This skill is finished when the preregistration is complete with all six sections, the dry run passed its checklist or stopped naming the failing item, every paid call ran under a recorded approval at the cap it stated, the pilot either ran three items per arm with every attempt settled or marked unknown and recorded its quota state and spend table, the stop rules fired or the full-run approval ask was presented with the projection, spend table, quota state, per-bar results, stop rules, and exact harness command, and the caller's answer is recorded without this skill approving, spending past an approved cap, or proceeding past a failed preflight.

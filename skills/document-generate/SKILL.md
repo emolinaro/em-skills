@@ -1,6 +1,6 @@
 ---
 name: document-generate
-description: Use when documentation must be written from scratch - researching the feature, module, or project in the repository and then producing reader-facing documentation in Diataxis shapes (tutorial, how-to, reference, explanation) with every claim traceable to code that was read; it writes documentation files only and never publishes; not for judging whether existing documentation still matches reality (documentation-audit), not for recording a decided requirement (write-spec), and not for turning a decided specification into implementation slices (write-plan).
+description: Use when documentation must be written from scratch - researching the feature, module, or project in the repository and then producing reader-facing documentation in Diataxis shapes (tutorial, how-to, reference, explanation) with every claim traceable to code that was read; it writes documentation only and never publishes; not for judging whether existing documentation still matches reality (documentation-audit), not for recording a decided requirement (write-spec), and not for turning a decided specification into implementation slices (write-plan).
 ---
 
 # Document generate
@@ -14,13 +14,15 @@ Auditing existing documentation against reality is a different task; this skill 
 
 ## Write authority
 
-This skill may write new documentation files in the repository's documentation surface and may make the smallest edits that register a new document where that surface already indexes its documents - a table of contents, a sidebar, or an index - provided the registration names the new document and changes nothing else.
+This skill may write new documentation files in the repository's documentation surface and may make the smallest edits that register a new document where that surface already indexes its documents - a table of contents, a sidebar, an index, or a navigation manifest - provided the registration names the new document and changes nothing else.
+Documentation navigation and registration files are inside documentation scope even when the repository keeps them as configuration, such as a docs navigation manifest or a sidebar module.
 
 It must never touch:
 
 - `CHANGELOG.md`, release notes, or any file the repository marks generated.
 - The project's `AGENTS.md` or equivalent agent-instruction file that loads into every session in a project.
-- Code, tests, configuration, or anything outside documentation scope.
+- Code, tests, or product, build, CI, deployment, and application configuration.
+- Anything else outside documentation scope.
 
 It reports what it wrote, what it deliberately left unchanged, and where a registration edit was made.
 When the caller has not asked this skill to write, it stops at the documentation plan and reports it instead.
@@ -87,7 +89,7 @@ Fix what fails this review in the documents themselves, then report.
 Report the scope, the research counts, the partition plan, and then per document: its file, its shape, and one line on what it covers.
 Follow with what was deliberately left unchanged - including any file outside the write authority - and the registration edits made.
 End with any gap named as not documented, with the code location that a future pass would need.
-The worktree contains documentation edits only; nothing is committed, pushed, or published by this skill.
+The worktree contains documentation content and documentation-navigation edits only; nothing is committed, pushed, or published by this skill.
 
 ## Finished
 

@@ -165,9 +165,9 @@ intents:
   - intent: paid-evaluation-plan
     owner: eval-plan
     positive:
-      - "Preregister a paid eval before we spend anything: bars, arms, decoys, and stop rules first, then a zero-cost dry run, then a three-item priced pilot whose spend table gates my approval."
+      - "Preregister a paid eval before we spend anything: bars, arms, decoys, and stop rules first, then a zero-cost dry run, then approve a stated pilot cap before the first paid call, run three priced items per arm, and approve the full run after."
       - "Design the measurement for comparing these model setups on our task set, with the budget and its stop rules written down before the first paid call."
-      - "Plan a paid evaluation with a spend cap and a pilot: prove the pipeline for free, price three items per arm, and ask me before the full run."
+      - "Plan a paid evaluation with a spend cap and a pilot: prove the pipeline for free, ask me to approve the pilot cap before any paid call, price three items per arm, and ask me again before the full run."
     near_miss:
       - "Judge whether our existing tests earn their keep and which test-only code they keep alive."
       - "QA the new checkout flow end to end and report functional defects without fixing them."
