@@ -64,6 +64,8 @@ Test the censused surface against both lenses, at minimum:
 - OWASP Top 10: broken access control, cryptographic failures, injection, insecure design, misconfiguration, vulnerable dependencies, authentication failures, integrity failures, logging failures, server-side request forgery.
 - STRIDE: spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege.
 
+The vulnerable-dependency category is tested only through advisory evidence read through the declared `gh-axi` adapter or supplied by the caller; without either, it is recorded as not assessed with that adapter gap.
+
 For each category, either a tested area with evidence or an explicit not-assessed entry.
 A category skipped is named in the report; none is silently dropped.
 
@@ -73,16 +75,14 @@ Every candidate finding separates three judgments:
 
 - Severity: realistic attacker prerequisites and impact in this application, not a pattern name or a score alone.
 - Confidence: how strongly the evidence supports the precise claim, with counterevidence stated.
-- Evidence: static tracing through real code paths; runtime evidence supplied by the caller or produced by a separately authorized `qa` run; or an advisory matched to a reachable dependency.
+- Evidence: static tracing through real code paths; runtime evidence supplied by the caller or produced by a separately authorized `qa` run; or an advisory read through the declared `gh-axi` adapter or supplied by the caller and matched to a reachable dependency.
 
 Code tracing supports a finding; it cannot establish that a request succeeded or a service booted.
 This audit never executes target code or drives the product surface to obtain evidence.
 Record runtime evidence only when the caller supplied it or a separately authorized `qa` run produced it, and label it `runtime-supplied`.
-Label each finding's evidence state - static, runtime-supplied, or advisory-corroborated - and never present one as another.
+Label each finding's evidence state - static, runtime-supplied, or advisory-corroborated - and never present one as another; advisory evidence enters only through the declared `gh-axi` adapter or caller-supplied input.
 Do not apply blanket exclusions for development dependencies, availability attacks, or historical secrets; analyze attacker control and impact.
-Never print or retain a raw credential, key, token, or personal-data value, credential-bearing file contents, or a history dump anywhere in the session, a quoted command, or the report.
-Scope history searches by path or pickaxe, redact their output before it is shown, and report only the location with a masked indicator.
-Redact any credential-bearing evidence before it is written.
+Never print or retain a raw credential, key, token, or personal-data value, credential-bearing file contents, or a history dump anywhere in the session, a quoted command, or the report; scope history searches by path or pickaxe, redact their output before it is shown, and report sensitive evidence only as a location with a masked indicator.
 Missing hardening alone is a finding only with a concrete failure scenario.
 
 ## Phase 5: independent challenge
@@ -101,7 +101,7 @@ One finding per entry, in this order:
 - File and line, or the configuration path.
 - The risk as written: the attacker, the boundary crossed, and the impact.
 - Confidence: how strongly the evidence supports the precise claim, with counterevidence stated.
-- The evidence, with its qualified state.
+- The evidence, with its qualified state, reduced to a location and masked indicator where it contains a credential, key, token, or personal-data value, and never raw credential-bearing file contents or a history dump.
 - The repair direction, stated without implementing it; for an exposed secret, revocation or rotation first, with removal from history alone insufficient.
 
 Lead the report with the coverage verdict - complete, partial, or not assessed - followed by scope and material gaps.
@@ -110,4 +110,4 @@ Follow the findings with a did-not-check list naming every category, surface, an
 
 ## Finished
 
-This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, the report leads with a coverage verdict of complete, partial, or not assessed followed by scope and material gaps, an empty supported set is stated exactly, every finding in the required order carries severity, location, risk as written, confidence with counterevidence, qualified evidence, and repair direction stated without implementing it, with revocation or rotation named first for an exposed secret; exposed credentials appear only as a location and masked indicator; no raw secret values, credential-bearing file contents, or history dumps are printed or retained; the did-not-check list names every uncovered category, surface, and adapter gap including any skipped advisory context; the independent challenge is recorded; and the worktree is unchanged.
+This skill is finished when the application model is stated, the censused surface is enumerated, every threat category is either tested or named as not assessed, the report leads with a coverage verdict of complete, partial, or not assessed followed by scope and material gaps, an empty supported set is stated exactly, every finding in the required order carries severity, location, risk as written, confidence with counterevidence, qualified evidence, and repair direction stated without implementing it, with revocation or rotation named first for an exposed secret; sensitive evidence appears only as a location and masked indicator; no raw credential, key, token, or personal-data value, credential-bearing file contents, or history dump is printed or retained in the session, a quoted command, or the report; history-search output is redacted before display; the did-not-check list names every uncovered category, surface, and adapter gap including any skipped advisory context; the independent challenge is recorded; and the worktree is unchanged.

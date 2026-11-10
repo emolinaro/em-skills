@@ -31,7 +31,7 @@ It never allocates or administers a worktree; that lifecycle belongs to the inst
 ## Scope
 
 Determine scope first: the paths given, or the whole repository; a change-based scope limits candidates to tests touched since a named reference.
-Count the in-scope test files and state the scope and budget in the report.
+Count the in-scope test files and state the scope in the report.
 Optimize for confidence, not deletion count: a few well-evidenced candidates beat a large speculative list, and zero candidates is a valid result.
 
 ## Low-value catalog
@@ -79,7 +79,7 @@ A rewrite at the owning boundary or an extension into an existing table or fixtu
 
 ## Report
 
-Lead with the scope, the in-scope test-file count, and the budget.
+Lead with the scope and the in-scope test-file count.
 Report, per candidate, grouped by owning boundary:
 
 - File and line of the test.
@@ -97,6 +97,6 @@ Report the exact line counts removed.
 
 ## Finished
 
-This skill is finished when the report states the scope, in-scope test-file count, and budget, and every in-scope candidate is reported grouped by owning boundary as either complete with the file and line of the test, a complete evidence card, a severity, the claim or risk as written, the test-only production code it keeps alive with its callers and entrypoint reachability, a retire-or-retain verdict, and any rewrite or extend recommendation, or not ready with the missing card fields named and no verdict.
+This skill is finished when the report states the scope and in-scope test-file count, and every in-scope candidate is reported grouped by owning boundary with the file and line of the test, a severity, the claim or risk as written, and the test-only production code it keeps alive with its callers and entrypoint reachability, and is either complete with a complete evidence card, a retire-or-retain verdict, and any rewrite or extend recommendation, or not ready with the missing card fields named and no verdict.
 It is also finished when retained false positives and suppressed tests are listed with reasons, every batch proposal names its separate production and test removed line counts, hands any growth-bearing batch to the owning author or a separate authorized task as a recommendation outside this skill, and names its detected validation commands to run per batch, with each batch proposed and approved one at a time as a separate task with its own review.
 It is finished when every approved batch is either applied with validation passed and its exact removed line count reported, or restored and reported as not applied with the exact failure, and the worktree stays unchanged unless a deletion batch was explicitly approved and validated.

@@ -406,17 +406,17 @@ skills:
         license: MIT
     imported_ideas:
       - Build the application model first - actors, assets, entrypoints, tenant boundaries, and security invariants - before any finding.
-      - Attack surface census per entrypoint with recorded assessment state; counts and scanner success do not establish coverage.
+      - Attack surface census per entrypoint with recorded assessment state; counts and route totals do not establish coverage.
       - Separate severity, confidence, and evidence judgments; code tracing cannot establish runtime behavior.
       - An independent challenge pass per finding, with a labeled sequential fallback when no independent reviewer is available.
       - Supported findings require an attacker-controlled entrypoint, a boundary crossing, and demonstrated in-scope impact.
       - Report completeness as complete, partial, or not assessed, independent of finding count.
-      - Never print or retain a raw credential or a credential-bearing history dump; retain only redacted evidence, and revoke or rotate an exposed secret before removing history.
+      - Never print or retain a raw credential, key, token, or personal-data value or a credential-bearing history dump; retain only redacted evidence, and revoke or rotate an exposed secret before removing history.
     local_changes:
       - Report-only and read-only; applying a fix is a separate task under separate authorization, never performed by this audit.
       - Removed the gstack helper, launcher, Docker, scanner harness, state roots, and run lifecycle; the static audit on repository commands and files is the portable core.
       - Replaced the gstack-cso helper adapter with one optional forge adapter: dependency or advisory context read read-only through gh-axi, verified by a read-only preflight, skipped with a stated gap when it fails.
-      - Credential and personal-data evidence is redacted to a location plus a masked indicator, history searches are scoped and their output redacted before display, raw credential-bearing file contents or history dumps are never printed or retained, and an exposed secret requires revocation or rotation, with history removal alone insufficient.
+      - Raw credentials, keys, tokens, and personal-data values are never printed or retained in the session, a quoted command, or the report; sensitive evidence is redacted to a location plus a masked indicator, history searches are scoped and their output redacted before display, and an exposed secret requires revocation or rotation, with history removal alone insufficient.
       - Folded the phase scaffolding into five named phases and named the code-review and risky-changes boundaries.
     last_reviewed: 2026-11-10
   test-audit:
@@ -435,7 +435,7 @@ skills:
       - Report-only made absolute: this skill never writes or rewrites tests; deleting tests and the test-only production code they unlock in a batch the caller explicitly approves is the only edit path, and a rewrite or extension is a recommendation to the owning test author.
       - Removed the gstack state root, report sidecar, session-kind gating, and the AskUserQuestion flow; approval is the caller's explicit authorization, one batch at a time.
       - Made the evidence card portable (test, detects, non_test_callers, entrypoint_reachability, search_command, stronger_proof, history, unlocks, validation) and named the test-driven-development, qa, and verify-completion boundaries.
-      - Every candidate carries a high, medium, or low severity and, when its evidence card is complete, a retire-or-retain verdict; an incomplete card is reported as not ready with its missing fields and no verdict; every batch reports removed lines, hands any growth-bearing batch to the owning author, and is complete only after its detected validation passes, restoring the batch and reporting it as not applied on failure.
+      - Every candidate carries its file and line, a high, medium, or low severity, the claim or risk as written, and the test-only production code it keeps alive with its callers and entrypoint reachability; a complete card carries a retire-or-retain verdict, while an incomplete card is reported as not ready with its missing fields and no verdict; every batch reports removed lines, hands any growth-bearing batch to the owning author, and is complete only after its detected validation passes, restoring the batch and reporting it as not applied on failure.
     last_reviewed: 2026-11-10
   shared-code-audit:
     upstreams:
