@@ -14,15 +14,10 @@ Auditing existing documentation against reality is a different task; this skill 
 
 ## Write authority
 
-This skill may write new documentation files in the repository's documentation surface and may make the smallest edits that register a new document where that surface already indexes its documents - a table of contents, a sidebar, an index, or a navigation manifest - provided the registration names the new document and changes nothing else.
-Documentation navigation and registration files are inside documentation scope even when the repository keeps them as configuration, such as a docs navigation manifest or a sidebar module.
+This skill writes documentation files in the repository's documentation surface, and may make the smallest edit that registers a new document where that surface already indexes its documents - a table of contents, a sidebar, an index, or a navigation manifest - provided the edit names the new document and changes nothing else.
 
-It must never touch:
-
-- `CHANGELOG.md`, release notes, or any file the repository marks generated.
-- The project's `AGENTS.md` or equivalent agent-instruction file that loads into every session in a project.
-- Code, tests, or product, build, CI, deployment, and application configuration.
-- Anything else outside documentation scope.
+Documentation navigation and registration files are documentation scope even when the repository keeps them as configuration.
+Code, tests, product, build, CI, deployment, and non-documentation application configuration, `CHANGELOG.md`, generated release notes, generated files, the project's `AGENTS.md` or equivalent agent-instruction file, and anything else outside documentation scope are out of scope and never touched.
 
 It reports what it wrote, what it deliberately left unchanged, and where a registration edit was made.
 When the caller has not asked this skill to write, it stops at the documentation plan and reports it instead.

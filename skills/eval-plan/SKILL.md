@@ -1,6 +1,6 @@
 ---
 name: eval-plan
-description: Use when a paid evaluation must be designed and preregistered before any money is spent - bars, arms, decoys, and stop rules first, then a zero-cost dry run, an approval with a stated pilot cap before any paid call, a three-item priced pilot, and a second approval before the full run; it never spends before an approval and never runs the full paid evaluation; not for judging existing tests (test-audit), driving a product surface for behavior evidence (qa), recording a decided requirement (write-spec), or turning a decided specification into implementation slices (write-plan).
+description: Use when a paid evaluation must be designed and preregistered before any money is spent - bars, arms, decoys, stop rules first, then a zero-cost dry run, an approval with a stated pilot cap before any paid call, a three-item priced pilot, and a second approval before the full run; it never spends before an approval and never runs the full paid evaluation; not for judging existing tests (test-audit), driving a product surface for behavior evidence (qa), recording a decided requirement (write-spec), or turning a decided specification into implementation slices (write-plan).
 ---
 
 # Eval plan
@@ -25,7 +25,7 @@ When the preflight fails, stop, name the missing mechanism, and report the gap.
 Never substitute another quota tool, never estimate spend without it, never assume quota state.
 Do not install, upgrade, or repair the mechanism here.
 
-Provider commands that make paid calls belong to the project's own evaluation harness; this skill never embeds one vendor's command line, never calls a provider directly, and hands the caller the exact command the project already runs, named by its own manifest.
+Paid provider commands belong to the project's own evaluation harness; this skill never embeds one vendor's command line, never calls a provider directly, and hands the caller the exact command the project already runs, named by its own manifest.
 The dry run uses the project's stub or free mode, never a paid call.
 
 ## Boundaries
@@ -49,7 +49,7 @@ Every section is required; guidance comments do not count:
 - Concurrency: the exact number of calls the harness keeps in flight, where the harness reads that number, and why; one when it has no such setting.
 - Held-out exposure: every held-out set the plan touches, with prior exposure named.
 
-Frozen once the pilot starts: a bar, arm, decoy, or stop rule changed after a paid call is a new evaluation with a new preregistration.
+Frozen from the pilot approval: any change to a bar, arm, decoy, stop rule, recorded concurrency, or held-out exposure after that approval is a new evaluation with a new preregistration and a new ask.
 A held-out set named in the preregistration is never read, quoted, or summarized by this skill; the dry run reads development items only.
 
 ## Step 2: zero-cost dry run
@@ -82,8 +82,8 @@ A pilot item whose quota read shows no runway stops the pilot: the item is repor
 
 Every pilot attempt is settled with its actual cost from the provider's usage field, or marked unknown when the call was seat-metered or not usage-reported; unknown charges stay visible in every spend table.
 The spend table carries, per arm and total: spent, unknown charges, the recorded concurrency, and the worst case - the projection plus the recorded concurrency times the highest per-item cost.
-The projection states mean cost per item, the projection to the total item count, and a labeled estimate as its error band.
-A pilot call whose cost and in-flight worst case would exceed the approved pilot cap is not made; the pilot stops there and reports that cap as the stop rule that fired.
+The projection states mean cost per item, the projection to the total count, and a labeled estimate as its error band.
+A pilot call whose cost, the recorded concurrency times the highest per-item cost, and the spend so far would together exceed the approved pilot cap is not made; the pilot stops there and reports that cap as the stop rule that fired.
 
 Stop and report, without asking for the full-run approval, when the pilot missed a preregistered bar, when the budget is exhausted, or when the projection exceeds the spend cap.
 
@@ -92,12 +92,12 @@ Stop and report, without asking for the full-run approval, when the pilot missed
 Present, in this order and nothing before it: the projection, the spend table, the quota state as read, the pilot's per-bar results, the stop rules, and the exact harness command the full run would execute.
 Then ask one question: approve the full run at the projected cost, reduce it, or stop here and keep the pilot results as the record.
 
-An approval covers only the run as priced; any change to bars, arms, decoys, or stop rules after approval is a new evaluation with a new preregistration and a new ask.
+An approval covers only the run as priced; the freeze rule binds any later change.
 When the answer is to stop, the pilot results stand as the record and nothing further runs.
 
 ## Report
 
-The report names the path that ended the run - a failed quota preflight, a dry-run item that could not pass, a caller decline, a quota-blocked pilot item, a stop rule, or a completed pilot - and records that path's evidence: the missing mechanism or failing item for an early stop; the preregistration, the dry-run result, and the stop rules when they exist; the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, and the per-bar pilot results as far as recorded; the blocked item, its quota evidence, and the spend so far on a quota block; the spend so far on a stop rule; and every approval ask reached with its outcome as the caller's answer.
+The report names the path that ended the run - a failed quota preflight, a dry-run item that could not pass, a caller decline, a quota-blocked pilot item, a stop rule, or a completed pilot - and records that path's evidence: the missing mechanism or failing item for an early stop; the preregistration, the dry-run result, and the stop rules when they exist; where recorded, the quota state as read, the spend table with its recorded concurrency, unknown charges, and worst case, the projection with its error band, and the per-bar pilot results; the blocked item, its quota evidence, and the spend so far on a quota block; the spend so far on a stop rule; and every approval ask reached with its outcome as the caller's answer.
 No approval is asked for a step the run never reached, and any remaining gap is named.
 
 ## Finished
