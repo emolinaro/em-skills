@@ -433,8 +433,9 @@ async function checkProbeInputs(options, skillNames, runId) {
       },
     );
     if (result.timedOut || result.code !== 0) {
-      const detail = (result.stderr || result.stdout).trim() || `exit ${result.code}`;
-      throw new Error(`Probe inputs are not readable by uid 1001: ${detail}`);
+      const detail = (result.stderr || result.stdout).trim();
+      const cause = result.timedOut ? "timed out after 60s" : `exited ${result.code}`;
+      throw new Error(`Probe inputs are not readable by uid 1001 (preflight ${cause})${detail ? `: ${detail}` : ""}`);
     }
   } finally {
     await fsp.rm(preflightDir, { recursive: true, force: true });

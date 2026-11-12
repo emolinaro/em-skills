@@ -37,7 +37,7 @@ function walk(dir) {
   try {
     entries = fs.readdirSync(dir, { withFileTypes: true });
   } catch {
-    unreadable.push(dir);
+    unreadable.add(dir);
     return;
   }
   for (const entry of entries) {
