@@ -441,9 +441,13 @@ async function prepareProbeDir(probeDir, config) {
   await fsp.chmod(path.join(agentDir, "sessions"), 0o777);
   await fsp.chmod(path.join(probeDir, "out"), 0o777);
 
-  await fsp.writeFile(path.join(agentDir, "models.json"), `${JSON.stringify(modelsJson(config), null, 2)}\n`);
+  const modelsPath = path.join(agentDir, "models.json");
+  await fsp.writeFile(modelsPath, `${JSON.stringify(modelsJson(config), null, 2)}\n`);
+  await fsp.chmod(modelsPath, 0o644);
+
+  const settingsPath = path.join(agentDir, "settings.json");
   await fsp.writeFile(
-    path.join(agentDir, "settings.json"),
+    settingsPath,
     `${JSON.stringify(
       {
         defaultProvider: config.provider,
@@ -455,6 +459,7 @@ async function prepareProbeDir(probeDir, config) {
       2,
     )}\n`,
   );
+  await fsp.chmod(settingsPath, 0o644);
 }
 
 function walkFiles(dir) {
