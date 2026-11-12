@@ -399,6 +399,48 @@ async function checkMechanisms(options) {
   };
 }
 
+async function checkProbeInputs(options, skillNames, runId) {
+  const preflightDir = path.join(options.workDir, "preflight");
+  try {
+    await fsp.rm(preflightDir, { recursive: true, force: true });
+    await copyProbeInputs(preflightDir);
+    const name = `em-proof-inputs-${runId}`;
+    const result = await runCommand(
+      "docker",
+      [
+        "run",
+        "--rm",
+        "--init",
+        "--name",
+        name,
+        "--user",
+        "1001:1001",
+        "-v",
+        `${path.join(preflightDir, "skills")}:/skills:ro`,
+        "-v",
+        `${path.join(preflightDir, "workspace")}:/workspace:ro`,
+        options.image,
+        "/opt/proof/check-inputs.mjs",
+        "/skills",
+        "/workspace",
+        ...skillNames,
+      ],
+      {
+        timeoutMs: 60000,
+        onTimeout: async () => {
+          await runCommand("docker", ["kill", name], { timeoutMs: 15000 });
+        },
+      },
+    );
+    if (result.timedOut || result.code !== 0) {
+      const detail = (result.stderr || result.stdout).trim() || `exit ${result.code}`;
+      throw new Error(`Probe inputs are not readable by uid 1001: ${detail}`);
+    }
+  } finally {
+    await fsp.rm(preflightDir, { recursive: true, force: true });
+  }
+}
+
 function modelsJson(config) {
   const provider = {
     baseUrl: config.baseUrl,
@@ -427,6 +469,25 @@ function modelsJson(config) {
   }
 
   return { providers: { [config.provider]: provider } };
+}
+
+async function chmodReadableTree(root) {
+  await fsp.chmod(root, 0o755);
+  for (const entry of await fsp.readdir(root, { withFileTypes: true })) {
+    const full = path.join(root, entry.name);
+    if (entry.isDirectory()) await chmodReadableTree(full);
+    else await fsp.chmod(full, 0o644);
+  }
+}
+
+async function copyProbeInputs(probeDir) {
+  await fsp.mkdir(probeDir, { recursive: true });
+  const skillsDir = path.join(probeDir, "skills");
+  const workspaceDir = path.join(probeDir, "workspace");
+  await fsp.cp(path.join(REPO, "skills"), skillsDir, { recursive: true });
+  await fsp.cp(path.join(HERE, "fixture"), workspaceDir, { recursive: true });
+  await chmodReadableTree(skillsDir);
+  await chmodReadableTree(workspaceDir);
 }
 
 async function prepareProbeDir(probeDir, config) {
@@ -460,6 +521,7 @@ async function prepareProbeDir(probeDir, config) {
     )}\n`,
   );
   await fsp.chmod(settingsPath, 0o644);
+  await copyProbeInputs(probeDir);
 }
 
 function walkFiles(dir) {
@@ -579,9 +641,9 @@ async function runProbe(row, kind, prompt, options, config, runId) {
     "-v",
     `${probeDir}:/probe`,
     "-v",
-    `${path.join(REPO, "skills")}:/skills:ro`,
+    `${path.join(probeDir, "skills")}:/skills:ro`,
     "-v",
-    `${path.join(HERE, "fixture")}:/workspace:ro`,
+    `${path.join(probeDir, "workspace")}:/workspace:ro`,
     "-w",
     "/workspace",
     options.image,
@@ -905,6 +967,9 @@ async function main() {
 
   const mechanisms = await checkMechanisms(options);
   console.log(`Mechanisms: ${mechanisms.ok ? "all resolved" : "FAILED"}`);
+
+  await checkProbeInputs(options, rows.map((row) => row.skill), runId);
+  console.log("Probe inputs: readable by uid 1001");
 
   const jobs = [];
   for (const row of rows) {

@@ -126,14 +126,22 @@ Each probe is a fresh `docker run --rm` container:
 
 - a fresh throwaway HOME at `/probe/user`, with the transcript under
   `/probe/user/.pi/agent/sessions`;
-- the skill tree mounted read-only at `/skills`, loaded with
+- the skills tree and the proof fixture copied into the probe directory with
+  explicit 0755 directory and 0644 file modes, then mounted read-only at
+  `/skills` and `/workspace`; the skills are loaded with
   `--no-skills --skill /skills`;
-- a small read-only fixture at `/workspace`;
 - no context files, extensions, prompt templates, themes, or host sessions;
 - only the `read` tool, so the agent can load a skill but cannot execute the
   request;
 - a bounded container timeout, not the host shell's process limit;
 - bounded parallelism across containers (`--jobs`).
+
+The explicit modes make every input readable by the probe's uid 1001 on any
+host umask. Before any probe runs, the harness prepares the same copies and
+runs a preflight container as uid 1001 that reads every expected
+`/skills/<name>/SKILL.md` and walks `/workspace`. If any input is unreadable,
+the run stops with a harness error naming the unreadable path; an unreadable
+tree is never recorded as `LOADED: NONE` or a positive-not-loaded finding.
 
 The appended system prompt says: if the request matches one or more available
 skills, read each matching `SKILL.md` now; otherwise read none. It never names
@@ -234,6 +242,7 @@ proof/
   Dockerfile                 pinned proof image, no sudo
   versions.json              pinned base image and tool versions
   container/
+    check-inputs.mjs          container-side readability preflight for probe inputs
     check-mechanisms.mjs      version, status, and help checks for every mechanism owner
   fixture/                   read-only workspace used by every probe
   exclusions.json            exclusion prompt, source line, source phrase
