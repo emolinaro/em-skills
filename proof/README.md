@@ -232,8 +232,10 @@ committing the raw transcripts or the work directory.
   loaded on a near-miss or exclusion, even when the container later timed out
   or exited non-zero;
 - `error` - no usable transcript, or a timeout or non-zero container exit before
-  a load outcome could be judged. Treat these as harness or infrastructure
-  first, not as a skill defect.
+  a load outcome could be judged. A transcript is usable only when at least one
+  assistant turn carries text or a tool call, so a session that dies before the
+  model acts (for example an authentication error) is an `error`, never a pass.
+  Treat these as harness or infrastructure first, not as a skill defect.
 
 ## Layout
 

@@ -591,8 +591,22 @@ function finalAssistantText(entries) {
   return "";
 }
 
+// A session that dies before the model acts still writes an assistant message with
+// empty content and stopReason "error". Counting it as a turn would record a
+// dying model as an observation, so only turns that carry text or a tool call
+// count as usable evidence.
+function assistantTurnProducedOutput(message) {
+  return (message.content || []).some(
+    (block) =>
+      (block.type === "text" && typeof block.text === "string" && block.text.trim() !== "") ||
+      block.type === "toolCall",
+  );
+}
+
 function countAssistantTurns(entries) {
-  return entries.filter((entry) => entry.message?.role === "assistant").length;
+  return entries.filter(
+    (entry) => entry.message?.role === "assistant" && assistantTurnProducedOutput(entry.message),
+  ).length;
 }
 
 async function readEvidence(probeDir) {
@@ -704,7 +718,7 @@ async function runProbe(row, kind, prompt, options, config, runId) {
     }
   } else if (!usableTranscript) {
     status = "error";
-    reason = "no usable pi session transcript in the isolated HOME";
+    reason = "no usable pi session transcript in the isolated HOME (no assistant text or tool call)";
   } else if (result.timedOut) {
     status = "error";
     reason = `container timeout after ${options.timeout}s before the probe could be judged`;
