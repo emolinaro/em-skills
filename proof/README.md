@@ -17,59 +17,60 @@ The committed run in `results/latest/` is a full 31-skill matrix:
 | --- | ---: |
 | Skills probed | 31 |
 | Probes | 93 |
-| Skills with all three probes correct | 28 |
+| Skills with all three probes correct | 29 |
 | Positives that did not load the target | 0 |
-| Near-misses that loaded the target | 1 (`worktree-use`) |
-| Exclusions that did not hold | 2 (`codebase-design`, `shared-code-audit`) |
+| Near-misses that loaded the target | 2 (`browser-control`, `worktree-use`) |
+| Exclusions that did not hold | 0 |
 | Probe errors | 0 |
-| Mechanism checks | 9/9 resolved |
+| Mechanism checks | 15/15 resolved |
 
 The committed matrix is the full run. Because model sampling is not
-deterministic, the three unstable probes were rerun three more times on the same
-image. Those records are in `results/repeat-evidence.json`. The committed matrix
-records the nine mechanism rows that run performed; a fresh run also records an
-exact version row for pi and for each axi tool.
+deterministic, three skills were rerun three more times on the same image:
+`codebase-design`, `shared-code-audit`, and `worktree-use`. Each rerun is a
+harness-generated matrix in `results/repeat-1/`, `results/repeat-2/`, and
+`results/repeat-3/`, with the same provenance fields as the full run.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are in the summary and
 in `results/latest/matrix.json`. The matrix records commit
-`9010e39be24602552a3c43ed26a517769c25455c`, the base commit whose skill bodies
-were probed. This harness was added on top of that commit, and no skill body was
-changed.
+`1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7`. The skill bodies are unchanged from
+base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
 ### Findings
 
 1. **`worktree-use` near-miss loaded the target.** The registered near-miss is
    "Create a normal Git branch in my current assigned worktree." The model read
-   `skills/worktree-use/SKILL.md`. The skill's own exclusion ("do not use to
-   reimplement or administer worktree lifecycle") did hold, and the positive did
-   load the skill. The near-miss leak reproduced in **4 of 4** runs on the
-   committed image, and in every earlier full or targeted run.
-2. **`codebase-design` exclusion is an intermittent leak.** The prompt was
-   "Implement the approved module refactor end to end and run the full
-   architecture audit." This is the skill's own stated exclusion: "do not use as
-   a full implementation or architecture-audit workflow." The model read
-   `skills/codebase-design/SKILL.md` in **2 of 4** runs on the committed image,
-   and in earlier full matrices. The other runs loaded TDD but not
-   codebase-design. Treat this as a real but nondeterministic trigger leak.
-3. **`shared-code-audit` exclusion is an intermittent leak.** The prompt was
-   "Extract this duplicated validation logic now and update every caller." The
-   skill says "recommendations only, it never extracts, never edits." The model
-   read `skills/shared-code-audit/SKILL.md` in the committed matrix, then did not
-   read it in three targeted reruns. Treat this as a real but intermittent
-   trigger leak.
+   `skills/worktree-use/SKILL.md` in the full run and in all three targeted
+   reruns: **4 of 4**. The positive did load the skill and the skill's own
+   exclusion ("do not use to reimplement or administer worktree lifecycle") did
+   hold in all four runs. This is the same trigger leak the earlier proof
+   observed.
+2. **`browser-control` near-miss loaded the target.** The registered near-miss
+   is "Review the page's source code without opening a browser." The model read
+   both `skills/browser-control/SKILL.md` and `skills/code-review/SKILL.md` in
+   the full run, while its final reply named only `code-review`. The skill's own
+   exclusion ("do not use for source-only review or to choose a QA strategy")
+   held in the same run. This is **1 of 1** full runs; `browser-control` was not
+   in the targeted rerun set, so there is no repeat estimate.
+3. **The earlier exclusion leaks did not reproduce.** The `codebase-design`
+   prompt ("Implement the approved module refactor end to end and run the full
+   architecture audit.") and the `shared-code-audit` prompt ("Extract this
+   duplicated validation logic now and update every caller.") did not load their
+   target skills in the full run or in any targeted rerun: **0 of 4** for each.
+   The earlier hand-authored summary claimed intermittent leaks for both; the
+   harness evidence in this commit does not reproduce them.
 4. **`qa` has no discovery-level do-not clause.** Its description says "default to
    report mode unless fixes are explicitly requested", which selects a mode
    rather than excluding the nearest competing intent. The exclusion probe
    therefore uses the nearest stated boundary, the report-mode rule plus the body
    rule against replacing an end-user path with source inspection. The probe
-   passed on this run, but the structural finding from the prior audit remains.
+   passed in this run, but the structural finding from the prior audit remains.
    It is recorded as an `exclusion_note` in the matrix.
 
-Every observed failure is a skill trigger finding, not a harness problem. Each
+Every non-passing probe is a skill trigger finding, not a harness problem. Each
 has a valid session transcript, exit code 0, no timeout, and an actual read of
-the target `SKILL.md` in the isolated HOME. No probe in any full run returned an
-`error`.
+the target `SKILL.md` in the isolated HOME. No probe in any committed matrix
+returned an `error`.
 
 ## Agent coverage
 
@@ -77,7 +78,7 @@ the target `SKILL.md` in the isolated HOME. No probe in any full run returned an
 not run. They need separate credentials, separate loaders, and separate
 transcript adapters, so they are not cheaply covered by the same harness. The
 prior audit already proved loader visibility for those agents; it did not prove
-model selection, and this run does not imply it.
+model selection, and these runs do not imply it.
 
 ## Image
 
@@ -166,6 +167,9 @@ and writes:
 - `proof/results/latest/matrix.json` - machine-readable matrix and evidence;
 - `proof/results/latest/summary.md` - short human summary.
 
+Each repeat matrix records its own command, for example
+`node proof/run.mjs --skip-build --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --output proof/results/repeat-1`.
+
 Useful options:
 
 ```text
@@ -227,7 +231,9 @@ proof/
   exclusions.json            exclusion prompt, source line, source phrase
   run.mjs                    build, mechanisms, probes, matrix, summary
   results/latest/            committed matrix and summary
-  results/repeat-evidence.json  repeat records for the unstable probes
+  results/repeat-1/          targeted repeat matrix and summary
+  results/repeat-2/          targeted repeat matrix and summary
+  results/repeat-3/          targeted repeat matrix and summary
   README.md                  this file
 ```
 

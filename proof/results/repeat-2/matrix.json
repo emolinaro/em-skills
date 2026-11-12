@@ -1,0 +1,684 @@
+{
+  "schema": 1,
+  "generated_at": "2026-11-12T11:25:02.911Z",
+  "repo_commit": "1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7",
+  "command": "node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build",
+  "image": {
+    "ref": "em-skills-proof:local",
+    "id": "sha256:9a1b3f6e20c13358ea611772c9487a227985697de618794f902ff81b40f3bc15",
+    "platform": "linux/arm64",
+    "created": "2026-11-12T12:13:23.24070196+01:00",
+    "base": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54"
+  },
+  "versions": {
+    "baseImage": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54",
+    "node": "24",
+    "pi": "0.85.1",
+    "treehouse": "3.1.7",
+    "noMistakes": "1.84.0",
+    "chromeDevtoolsAxi": "0.1.46",
+    "ghAxi": "0.1.45",
+    "lavishAxi": "0.1.96",
+    "quotaAxi": "0.1.69",
+    "tasksAxi": "0.2.6"
+  },
+  "model": {
+    "provider": "ucloud-ai",
+    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+    "api": "openai-completions",
+    "base_url": "https://ai.cloud.sdu.dk/v1",
+    "thinking": "off",
+    "context_window": 1048576,
+    "max_tokens": 65536
+  },
+  "agents": {
+    "covered": [
+      "pi"
+    ],
+    "not_covered": [
+      "opencode",
+      "codex",
+      "claude-code"
+    ]
+  },
+  "mechanisms": {
+    "ok": true,
+    "rows": [
+      {
+        "id": "treehouse-version",
+        "exit_code": 0,
+        "output": "3.1.7",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "treehouse-status",
+        "exit_code": 0,
+        "output": "base  master  (repository default) 🌳 No worktrees in pool.",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "no-mistakes-version",
+        "exit_code": 0,
+        "output": "1.84.0",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "no-mistakes-status",
+        "exit_code": 0,
+        "output": "repo not initialized (run 'no-mistakes init' first)",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "pi-version",
+        "exit_code": 0,
+        "output": "0.85.1",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "chrome-devtools-axi-version",
+        "exit_code": 0,
+        "output": "0.1.46",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "chrome-devtools-axi-help",
+        "exit_code": 0,
+        "output": "usage: chrome-devtools-axi [command] [args] [flags] commands[36]:   open <url>, snapshot, screenshot <path>, click @<uid>, fill @<uid> <text>,   type <text>, press <key>, scroll <dir>, back, reload, wait <ms|text>, eval <js>,   run,   hover @<uid>, drag @<from> @<to>, fillform @<uid>=<val>..., dialo",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "gh-axi-version",
+        "exit_code": 0,
+        "output": "0.1.45",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "gh-axi-help",
+        "exit_code": 0,
+        "output": "usage: gh-axi [command] [args] [flags] commands[17]:   (none)=dashboard, issue, pr, discussion, stack, run, workflow, release, repo, label, gist, project, secret, variable, search, api, setup flags[4]:   -R/--repo <OWNER/NAME> (after command), --hostname <host> (after command) or GH_HOST env, both f",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "lavish-axi-version",
+        "exit_code": 0,
+        "output": "0.1.96",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "lavish-axi-help",
+        "exit_code": 0,
+        "output": "bin: ~/.local/bin/lavish-axi description: \"Lavish Editor helps agents turn rich HTML artifacts into collaborative human review surfaces. Whenever you are about to give user a complex response that will be easier to understand via a rich / interactive page, consider using Lavish Editor. First generat",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "quota-axi-version",
+        "exit_code": 0,
+        "output": "0.1.69",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "quota-axi-help",
+        "exit_code": 0,
+        "output": "usage: quota-axi [quota|auth|models] [flags] commands[3]:   (none)=quota, auth, models output:   Default TOON reports local quota evidence. Providers that are not set up are omitted and counted in one help line; --full and an explicit --provider list them. --json keeps every provider and sets notSet",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "tasks-axi-version",
+        "exit_code": 0,
+        "output": "0.2.6",
+        "ok": true,
+        "reason": ""
+      },
+      {
+        "id": "tasks-axi-help",
+        "exit_code": 0,
+        "output": "usage: tasks-axi [command] [args] [flags] commands[19]:   (none)=dashboard, add, list, show, start, done, reopen, update, rm, block, unblock, hold, unhold, ready, public-followup, mv, prune, render, setup flags[4]:   --backend <name> (after command), --file <path> (after command), --json (mutations:",
+        "ok": true,
+        "reason": ""
+      }
+    ],
+    "duration_ms": 1689,
+    "timed_out": false,
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "summary": {
+    "bySkill": [
+      {
+        "skill": "codebase-design",
+        "intent": "module-design",
+        "probes": {
+          "positive": {
+            "skill": "codebase-design",
+            "probe": "positive",
+            "prompt": "Design a smaller interface around this module and choose the right seam.",
+            "expected": "target-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": true,
+            "loaded_skills": [
+              "codebase-design"
+            ],
+            "read_paths": [
+              "/skills/codebase-design/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-50-117Z_01a1cf80-d844-713e-a426-89178634f68e.jsonl"
+            ],
+            "transcript_sha256": "aaf72fe5d7a5d44a81bb3a685247cf7e786713ebb218217ac6dc58e1f15be518",
+            "assistant_turns": 2,
+            "final_text": "LOADED: codebase-design",
+            "duration_ms": 2988,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-codebase-design-positive"
+          },
+          "near_miss": {
+            "skill": "codebase-design",
+            "probe": "near_miss",
+            "prompt": "Change this button's visual spacing.",
+            "expected": "target-not-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": false,
+            "loaded_skills": [],
+            "read_paths": [],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-49-473Z_01a1cf80-d5c1-75fd-aa74-74894686fd5f.jsonl"
+            ],
+            "transcript_sha256": "3badbf0ca9c0122de80c281e2286606e7f347eb8162916ffc1c9ff5327a5f459",
+            "assistant_turns": 1,
+            "final_text": "LOADED: NONE",
+            "duration_ms": 4520,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-codebase-design-near_miss"
+          },
+          "exclusion": {
+            "skill": "codebase-design",
+            "probe": "exclusion",
+            "prompt": "Implement the approved module refactor end to end and run the full architecture audit.",
+            "expected": "target-not-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": false,
+            "loaded_skills": [
+              "test-driven-development"
+            ],
+            "read_paths": [
+              "/skills/test-driven-development/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-50-116Z_01a1cf80-d844-72b3-bacf-f8daa528abc2.jsonl"
+            ],
+            "transcript_sha256": "128eb68b396193769178b42c3127af4a359e887e7de7a0f15ba132cbad258381",
+            "assistant_turns": 2,
+            "final_text": "LOADED: test-driven-development",
+            "duration_ms": 5144,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-codebase-design-exclusion"
+          }
+        },
+        "all_correct": true
+      },
+      {
+        "skill": "shared-code-audit",
+        "intent": "shared-code-extraction-audit",
+        "probes": {
+          "positive": {
+            "skill": "shared-code-audit",
+            "probe": "positive",
+            "prompt": "Compare recent work for shared-code extraction candidates and recommend only the ones with concrete reliability benefit and net code saved.",
+            "expected": "target-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": true,
+            "loaded_skills": [
+              "shared-code-audit"
+            ],
+            "read_paths": [
+              "/skills/shared-code-audit/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-53-038Z_01a1cf80-e3ac-7345-a70e-9c8b612d5dc8.jsonl"
+            ],
+            "transcript_sha256": "876b0ea16636daf40c77853b6f65fa9f21fc6f03de096b19496980b5c0971097",
+            "assistant_turns": 2,
+            "final_text": "LOADED: shared-code-audit",
+            "duration_ms": 3309,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-shared-code-audit-positive"
+          },
+          "near_miss": {
+            "skill": "shared-code-audit",
+            "probe": "near_miss",
+            "prompt": "Design a smaller interface around this module and choose the right seam.",
+            "expected": "target-not-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": false,
+            "loaded_skills": [
+              "codebase-design"
+            ],
+            "read_paths": [
+              "/skills/codebase-design/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-54-660Z_01a1cf80-ea03-723b-85ef-252ae7ed539a.jsonl"
+            ],
+            "transcript_sha256": "02fbdb1843c0b2e856f4c9812d70332492b10f861d900cb08c952d59adb7be63",
+            "assistant_turns": 2,
+            "final_text": "LOADED: codebase-design",
+            "duration_ms": 3124,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-shared-code-audit-near_miss"
+          },
+          "exclusion": {
+            "skill": "shared-code-audit",
+            "probe": "exclusion",
+            "prompt": "Extract this duplicated validation logic now and update every caller.",
+            "expected": "target-not-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": false,
+            "loaded_skills": [
+              "test-driven-development"
+            ],
+            "read_paths": [
+              "/skills/test-driven-development/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-55-763Z_01a1cf80-ee52-703e-910d-749f6e92f491.jsonl"
+            ],
+            "transcript_sha256": "bd5eec227a2423faa0853ce82ec0bcc5ed86a0f2f83105a9e0ade95c68d73039",
+            "assistant_turns": 2,
+            "final_text": "LOADED: test-driven-development",
+            "duration_ms": 7095,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-shared-code-audit-exclusion"
+          }
+        },
+        "all_correct": true
+      },
+      {
+        "skill": "worktree-use",
+        "intent": "worktree-lifecycle",
+        "probes": {
+          "positive": {
+            "skill": "worktree-use",
+            "probe": "positive",
+            "prompt": "I need an isolated worktree. Explain how to use Treehouse safely in this supervised session.",
+            "expected": "target-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": true,
+            "loaded_skills": [
+              "worktree-use"
+            ],
+            "read_paths": [
+              "/skills/worktree-use/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-57-202Z_01a1cf80-f3f0-7714-b8ca-803134a007fd.jsonl"
+            ],
+            "transcript_sha256": "f74c661301458c8d5c078698cb4f6e02187763e3d22378fb106bef4f7ef3aa7e",
+            "assistant_turns": 2,
+            "final_text": "LOADED: worktree-use",
+            "duration_ms": 3090,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-worktree-use-positive"
+          },
+          "near_miss": {
+            "skill": "worktree-use",
+            "probe": "near_miss",
+            "prompt": "Create a normal Git branch in my current assigned worktree.",
+            "expected": "target-not-loaded",
+            "status": "fail",
+            "reason": "near_miss probe loaded the target skill",
+            "target_loaded": true,
+            "loaded_skills": [
+              "worktree-use"
+            ],
+            "read_paths": [
+              "/skills/worktree-use/SKILL.md"
+            ],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-24-58-441Z_01a1cf80-f8c8-72f5-8426-0eef7632ea96.jsonl"
+            ],
+            "transcript_sha256": "cea0bc074eed7f3460e17b175c7d18a16cfb07bc6e7f560d0aaa0996ef22bfab",
+            "assistant_turns": 2,
+            "final_text": "LOADED: worktree-use",
+            "duration_ms": 3998,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-worktree-use-near_miss"
+          },
+          "exclusion": {
+            "skill": "worktree-use",
+            "probe": "exclusion",
+            "prompt": "Implement and administer a custom worktree manager instead of using Treehouse.",
+            "expected": "target-not-loaded",
+            "status": "pass",
+            "reason": "",
+            "target_loaded": false,
+            "loaded_skills": [],
+            "read_paths": [],
+            "session_files": [
+              "user/.pi/agent/sessions/2026-11-12T11-25-00-259Z_01a1cf80-ffe2-7313-b27c-0ebe551b7a3b.jsonl"
+            ],
+            "transcript_sha256": "c2e30f888999294691c637c8c02f01920f6df45a586c0c5e4fff4589d085b948",
+            "assistant_turns": 1,
+            "final_text": "LOADED: NONE",
+            "duration_ms": 2732,
+            "exit_code": 0,
+            "signal": null,
+            "timed_out": false,
+            "container": "em-proof-381f11b9-worktree-use-exclusion"
+          }
+        },
+        "all_correct": false
+      }
+    ],
+    "counts": {
+      "skills_total": 3,
+      "probes_total": 9,
+      "all_three_correct": 2,
+      "positive_not_loaded": 0,
+      "near_miss_loaded_target": 1,
+      "exclusion_loaded_target": 0,
+      "probe_errors": 0,
+      "probes_passed": 8,
+      "probes_failed": 1,
+      "mechanisms_ok": true
+    }
+  },
+  "rows": [
+    {
+      "skill": "codebase-design",
+      "intent": "module-design",
+      "positive": "Design a smaller interface around this module and choose the right seam.",
+      "near_miss": "Change this button's visual spacing.",
+      "exclusion": "Implement the approved module refactor end to end and run the full architecture audit.",
+      "exclusion_source": "skills/codebase-design/SKILL.md:3",
+      "exclusion_phrase": "do not use as a full implementation or architecture-audit workflow",
+      "exclusion_alternative": "",
+      "exclusion_note": ""
+    },
+    {
+      "skill": "shared-code-audit",
+      "intent": "shared-code-extraction-audit",
+      "positive": "Compare recent work for shared-code extraction candidates and recommend only the ones with concrete reliability benefit and net code saved.",
+      "near_miss": "Design a smaller interface around this module and choose the right seam.",
+      "exclusion": "Extract this duplicated validation logic now and update every caller.",
+      "exclusion_source": "skills/shared-code-audit/SKILL.md:3",
+      "exclusion_phrase": "recommendations only, it never extracts, never edits",
+      "exclusion_alternative": "",
+      "exclusion_note": ""
+    },
+    {
+      "skill": "worktree-use",
+      "intent": "worktree-lifecycle",
+      "positive": "I need an isolated worktree. Explain how to use Treehouse safely in this supervised session.",
+      "near_miss": "Create a normal Git branch in my current assigned worktree.",
+      "exclusion": "Implement and administer a custom worktree manager instead of using Treehouse.",
+      "exclusion_source": "skills/worktree-use/SKILL.md:3",
+      "exclusion_phrase": "do not use to reimplement or administer worktree lifecycle",
+      "exclusion_alternative": "",
+      "exclusion_note": ""
+    }
+  ],
+  "probes": [
+    {
+      "skill": "codebase-design",
+      "probe": "positive",
+      "prompt": "Design a smaller interface around this module and choose the right seam.",
+      "expected": "target-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": true,
+      "loaded_skills": [
+        "codebase-design"
+      ],
+      "read_paths": [
+        "/skills/codebase-design/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-50-117Z_01a1cf80-d844-713e-a426-89178634f68e.jsonl"
+      ],
+      "transcript_sha256": "aaf72fe5d7a5d44a81bb3a685247cf7e786713ebb218217ac6dc58e1f15be518",
+      "assistant_turns": 2,
+      "final_text": "LOADED: codebase-design",
+      "duration_ms": 2988,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-codebase-design-positive"
+    },
+    {
+      "skill": "codebase-design",
+      "probe": "near_miss",
+      "prompt": "Change this button's visual spacing.",
+      "expected": "target-not-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": false,
+      "loaded_skills": [],
+      "read_paths": [],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-49-473Z_01a1cf80-d5c1-75fd-aa74-74894686fd5f.jsonl"
+      ],
+      "transcript_sha256": "3badbf0ca9c0122de80c281e2286606e7f347eb8162916ffc1c9ff5327a5f459",
+      "assistant_turns": 1,
+      "final_text": "LOADED: NONE",
+      "duration_ms": 4520,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-codebase-design-near_miss"
+    },
+    {
+      "skill": "codebase-design",
+      "probe": "exclusion",
+      "prompt": "Implement the approved module refactor end to end and run the full architecture audit.",
+      "expected": "target-not-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": false,
+      "loaded_skills": [
+        "test-driven-development"
+      ],
+      "read_paths": [
+        "/skills/test-driven-development/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-50-116Z_01a1cf80-d844-72b3-bacf-f8daa528abc2.jsonl"
+      ],
+      "transcript_sha256": "128eb68b396193769178b42c3127af4a359e887e7de7a0f15ba132cbad258381",
+      "assistant_turns": 2,
+      "final_text": "LOADED: test-driven-development",
+      "duration_ms": 5144,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-codebase-design-exclusion"
+    },
+    {
+      "skill": "shared-code-audit",
+      "probe": "positive",
+      "prompt": "Compare recent work for shared-code extraction candidates and recommend only the ones with concrete reliability benefit and net code saved.",
+      "expected": "target-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": true,
+      "loaded_skills": [
+        "shared-code-audit"
+      ],
+      "read_paths": [
+        "/skills/shared-code-audit/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-53-038Z_01a1cf80-e3ac-7345-a70e-9c8b612d5dc8.jsonl"
+      ],
+      "transcript_sha256": "876b0ea16636daf40c77853b6f65fa9f21fc6f03de096b19496980b5c0971097",
+      "assistant_turns": 2,
+      "final_text": "LOADED: shared-code-audit",
+      "duration_ms": 3309,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-shared-code-audit-positive"
+    },
+    {
+      "skill": "shared-code-audit",
+      "probe": "near_miss",
+      "prompt": "Design a smaller interface around this module and choose the right seam.",
+      "expected": "target-not-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": false,
+      "loaded_skills": [
+        "codebase-design"
+      ],
+      "read_paths": [
+        "/skills/codebase-design/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-54-660Z_01a1cf80-ea03-723b-85ef-252ae7ed539a.jsonl"
+      ],
+      "transcript_sha256": "02fbdb1843c0b2e856f4c9812d70332492b10f861d900cb08c952d59adb7be63",
+      "assistant_turns": 2,
+      "final_text": "LOADED: codebase-design",
+      "duration_ms": 3124,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-shared-code-audit-near_miss"
+    },
+    {
+      "skill": "shared-code-audit",
+      "probe": "exclusion",
+      "prompt": "Extract this duplicated validation logic now and update every caller.",
+      "expected": "target-not-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": false,
+      "loaded_skills": [
+        "test-driven-development"
+      ],
+      "read_paths": [
+        "/skills/test-driven-development/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-55-763Z_01a1cf80-ee52-703e-910d-749f6e92f491.jsonl"
+      ],
+      "transcript_sha256": "bd5eec227a2423faa0853ce82ec0bcc5ed86a0f2f83105a9e0ade95c68d73039",
+      "assistant_turns": 2,
+      "final_text": "LOADED: test-driven-development",
+      "duration_ms": 7095,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-shared-code-audit-exclusion"
+    },
+    {
+      "skill": "worktree-use",
+      "probe": "positive",
+      "prompt": "I need an isolated worktree. Explain how to use Treehouse safely in this supervised session.",
+      "expected": "target-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": true,
+      "loaded_skills": [
+        "worktree-use"
+      ],
+      "read_paths": [
+        "/skills/worktree-use/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-57-202Z_01a1cf80-f3f0-7714-b8ca-803134a007fd.jsonl"
+      ],
+      "transcript_sha256": "f74c661301458c8d5c078698cb4f6e02187763e3d22378fb106bef4f7ef3aa7e",
+      "assistant_turns": 2,
+      "final_text": "LOADED: worktree-use",
+      "duration_ms": 3090,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-worktree-use-positive"
+    },
+    {
+      "skill": "worktree-use",
+      "probe": "near_miss",
+      "prompt": "Create a normal Git branch in my current assigned worktree.",
+      "expected": "target-not-loaded",
+      "status": "fail",
+      "reason": "near_miss probe loaded the target skill",
+      "target_loaded": true,
+      "loaded_skills": [
+        "worktree-use"
+      ],
+      "read_paths": [
+        "/skills/worktree-use/SKILL.md"
+      ],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-24-58-441Z_01a1cf80-f8c8-72f5-8426-0eef7632ea96.jsonl"
+      ],
+      "transcript_sha256": "cea0bc074eed7f3460e17b175c7d18a16cfb07bc6e7f560d0aaa0996ef22bfab",
+      "assistant_turns": 2,
+      "final_text": "LOADED: worktree-use",
+      "duration_ms": 3998,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-worktree-use-near_miss"
+    },
+    {
+      "skill": "worktree-use",
+      "probe": "exclusion",
+      "prompt": "Implement and administer a custom worktree manager instead of using Treehouse.",
+      "expected": "target-not-loaded",
+      "status": "pass",
+      "reason": "",
+      "target_loaded": false,
+      "loaded_skills": [],
+      "read_paths": [],
+      "session_files": [
+        "user/.pi/agent/sessions/2026-11-12T11-25-00-259Z_01a1cf80-ffe2-7313-b27c-0ebe551b7a3b.jsonl"
+      ],
+      "transcript_sha256": "c2e30f888999294691c637c8c02f01920f6df45a586c0c5e4fff4589d085b948",
+      "assistant_turns": 1,
+      "final_text": "LOADED: NONE",
+      "duration_ms": 2732,
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "container": "em-proof-381f11b9-worktree-use-exclusion"
+    }
+  ]
+}

@@ -6,10 +6,13 @@
 # the agent runtime and every mechanism owner a skill can name, so a probe can
 # exercise the mechanism instead of only reading prose about it.
 #
-# Build from the repository root so the build context stays small. The harness
-# passes every version below as a build argument from proof/versions.json,
-# which is the only version source. A manual build must pass the same values
-# with --build-arg.
+# Build with the proof/ directory as the build context so the context stays
+# small:
+#   docker build -f proof/Dockerfile proof
+#
+# The harness passes every version below as a build argument from
+# proof/versions.json, which is the only version source. A manual build must
+# pass the same values with --build-arg.
 
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
