@@ -155,6 +155,21 @@ On macOS, an OS sandbox also prevents test subprocesses from writing outside the
 Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
 Hosted CI remains frozen; these are local gates.
 
+### Containerised activation proof
+
+Loader and layout checks do not prove model selection. For a behavioural proof on pi, `proof/` builds a pinned container image that carries the agent runtime and every mechanism owner, runs a positive, near-miss, and stated-exclusion prompt per skill in a fresh container, and records the load from the session transcript inside a throwaway HOME.
+
+```sh
+npm ci
+export PROOF_PI_API_KEY=...
+export PROOF_PI_BASE_URL=...
+export PROOF_PI_MODEL=...
+export PROOF_PI_PROVIDER=...
+node proof/run.mjs
+```
+
+See [proof/README.md](proof/README.md) for the exact pinned versions, the full matrix, the committed result, and the agent coverage statement. The harness is development-only and is not part of the install path.
+
 ## Workflows
 
 ### Adding a skill

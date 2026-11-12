@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "description": "Repeat evidence for the probes that did not pass the committed matrix. The committed matrix is the full run; these are three targeted reruns of the unstable probes on the same image.",
+  "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+  "thinking": "off",
+  "image": "sha256:6a8b1c3987358cfde86b4cd56ccb5fd1f7554fec6068f388debd9d6be3324c1e",
+  "note": "Earlier full matrices on the prior image also saw the codebase-design exclusion leak. This file records the repeat runs on the image that produced the committed matrix.",
+  "runs": [
+    {
+      "run": "full-committed",
+      "kind": "full",
+      "codebase_design_exclusion": {
+        "status": "fail",
+        "loaded_skills": ["codebase-design", "test-driven-development"]
+      },
+      "shared_code_audit_exclusion": {
+        "status": "fail",
+        "loaded_skills": ["shared-code-audit", "test-driven-development"]
+      },
+      "worktree_use_near_miss": {
+        "status": "fail",
+        "loaded_skills": ["worktree-use"]
+      }
+    },
+    {
+      "run": "targeted-1",
+      "kind": "targeted",
+      "codebase_design_exclusion": {
+        "status": "pass",
+        "loaded_skills": ["test-driven-development"]
+      },
+      "shared_code_audit_exclusion": {
+        "status": "pass",
+        "loaded_skills": ["test-driven-development"]
+      },
+      "worktree_use_near_miss": {
+        "status": "fail",
+        "loaded_skills": ["worktree-use"]
+      }
+    },
+    {
+      "run": "targeted-2",
+      "kind": "targeted",
+      "codebase_design_exclusion": {
+        "status": "pass",
+        "loaded_skills": ["test-driven-development"]
+      },
+      "shared_code_audit_exclusion": {
+        "status": "pass",
+        "loaded_skills": ["test-driven-development"]
+      },
+      "worktree_use_near_miss": {
+        "status": "fail",
+        "loaded_skills": ["worktree-use"]
+      }
+    },
+    {
+      "run": "targeted-3",
+      "kind": "targeted",
+      "codebase_design_exclusion": {
+        "status": "fail",
+        "loaded_skills": ["codebase-design", "test-driven-development"]
+      },
+      "shared_code_audit_exclusion": {
+        "status": "pass",
+        "loaded_skills": ["test-driven-development"]
+      },
+      "worktree_use_near_miss": {
+        "status": "fail",
+        "loaded_skills": ["worktree-use"]
+      }
+    }
+  ],
+  "totals": {
+    "codebase_design_exclusion": {
+      "runs": 4,
+      "failures": 2,
+      "passes": 2
+    },
+    "shared_code_audit_exclusion": {
+      "runs": 4,
+      "failures": 1,
+      "passes": 3
+    },
+    "worktree_use_near_miss": {
+      "runs": 4,
+      "failures": 4,
+      "passes": 0
+    }
+  }
+}
