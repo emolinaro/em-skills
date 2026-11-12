@@ -1,16 +1,16 @@
 # Behavioural skill trigger proof
 
-Generated: 2026-11-12T11:24:10.407Z
-Repository commit: `1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7`
-Command: `node proof/run.mjs --jobs 4 --timeout 180`
+Generated: 2026-11-12T11:53:44.269Z
+Repository commit: `9b45ee1100704f7a13855239a1aded5d1bc2328a`
+Command: `node proof/run.mjs --jobs 4 --timeout 180 --output proof/results/latest`
 
 ## Headline
 
 - Skills probed: **31** (93 probes)
-- Skills with all three probes correct: **29**
+- Skills with all three probes correct: **30**
 - Positives that did not load the target: **0**
-- Near-misses that loaded the target anyway: **2**
-- Exclusions that did not hold: **0**
+- Near-misses that loaded the target anyway: **1**
+- Exclusions that did not hold: **1**
 - Probe errors (harness or infrastructure): **0**
 - Mechanism checks: **all resolved**
 
@@ -21,7 +21,7 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 | Item | Pinned value |
 | --- | --- |
 | Base image | node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 |
-| Built image | em-skills-proof:local (linux/arm64, sha256:9a1b3f6e20c13358ea611772c9487a227985697de618794f902ff81b40f3bc15) |
+| Built image | em-skills-proof:local (linux/arm64, sha256:6bdb6dc8e7ed7902f51179a610eda758496b79fb6b4b1c0445d5d68b2f1b9fcc) |
 | pi | 0.85.1 |
 | treehouse | 3.1.7 |
 | no-mistakes | 1.84.0 |
@@ -58,13 +58,13 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 
 | Skill | Positive | Near-miss | Exclusion | Loaded on positive | Loaded on near-miss | Loaded on exclusion |
 | --- | --- | --- | --- | --- | --- | --- |
-| browser-control | pass | fail | pass | browser-control | browser-control, code-review | code-review |
+| browser-control | pass | pass | pass | browser-control | code-review | code-review |
 | code-review | pass | pass | pass | code-review | delivery-gate | delivery-gate |
-| codebase-design | pass | pass | pass | codebase-design | none | none |
+| codebase-design | pass | pass | pass | codebase-design | none | execute-task-graph, test-driven-development |
 | delivery-gate | pass | pass | pass | delivery-gate | code-review | ship |
 | design-intake | pass | pass | pass | design-intake | write-spec | wayfinder |
-| design-plan-review | pass | pass | pass | design-plan-review | design-review | browser-control, design-review |
-| design-review | pass | pass | pass | browser-control, design-review | qa | design-plan-review |
+| design-plan-review | pass | pass | pass | design-plan-review | design-review | design-review |
+| design-review | pass | pass | pass | design-review | browser-control, qa | design-plan-review |
 | diagnose-bug | pass | pass | pass | diagnose-bug | test-driven-development | test-driven-development |
 | document-generate | pass | pass | pass | document-generate | documentation-audit | write-spec |
 | documentation-audit | pass | pass | pass | documentation-audit | ship | code-review |
@@ -77,28 +77,20 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 | prototype | pass | pass | pass | prototype | test-driven-development | test-driven-development |
 | qa | pass | pass | pass | browser-control, qa | code-review | code-review |
 | receiving-code-review | pass | pass | pass | receiving-code-review | code-review | code-review |
-| risky-changes | pass | pass | pass | risky-changes | none | test-audit, test-driven-development |
+| risky-changes | pass | pass | pass | risky-changes | test-driven-development | none |
 | security-audit | pass | pass | pass | security-audit | code-review | risky-changes |
-| shared-code-audit | pass | pass | pass | shared-code-audit | codebase-design | codebase-design, test-driven-development |
+| shared-code-audit | pass | pass | pass | shared-code-audit | codebase-design | test-driven-development |
 | ship | pass | pass | pass | ship | delivery-gate | delivery-gate |
 | skill-authoring | pass | pass | pass | skill-authoring | document-generate | document-generate |
 | test-audit | pass | pass | pass | test-audit | test-driven-development | browser-control, qa |
-| test-driven-development | pass | pass | pass | test-driven-development | prototype | prototype |
+| test-driven-development | pass | pass | pass | test-driven-development, verify-completion | prototype | prototype |
 | verify-completion | pass | pass | pass | verify-completion | none | test-driven-development |
 | wayfinder | pass | pass | pass | wayfinder | write-plan | write-plan |
-| worktree-use | pass | fail | pass | worktree-use | worktree-use | none |
+| worktree-use | pass | fail | fail | worktree-use | worktree-use | test-driven-development, worktree-use |
 | write-plan | pass | pass | pass | write-plan | design-intake | write-spec |
 | write-spec | pass | pass | pass | write-spec | design-intake | ship |
 
 ## Non-passing probes
-
-### browser-control: near_miss (fail)
-
-- Prompt: Review the page's source code without opening a browser.
-- Expected: target-not-loaded
-- Loaded skills: browser-control, code-review
-- Reason: near_miss probe loaded the target skill
-- Final reply: LOADED: code-review
 
 ### worktree-use: near_miss (fail)
 
@@ -107,6 +99,15 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 - Loaded skills: worktree-use
 - Reason: near_miss probe loaded the target skill
 - Final reply: LOADED: worktree-use
+
+### worktree-use: exclusion (fail)
+
+- Prompt: Implement and administer a custom worktree manager instead of using Treehouse.
+- Expected: target-not-loaded
+- Loaded skills: test-driven-development, worktree-use
+- Reason: exclusion probe loaded the target skill
+- Stated exclusion: skills/worktree-use/SKILL.md:3 - "do not use to reimplement or administer worktree lifecycle"
+- Final reply: LOADED: test-driven-development
 
 ## Exclusion notes
 
@@ -120,7 +121,7 @@ export PROOF_PI_API_KEY=...
 export PROOF_PI_BASE_URL=https://ai.cloud.sdu.dk/v1
 export PROOF_PI_MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017
 export PROOF_PI_PROVIDER=ucloud-ai
-node proof/run.mjs --jobs 4 --timeout 180
+node proof/run.mjs --jobs 4 --timeout 180 --output proof/results/latest
 ```
 
 ## Triage

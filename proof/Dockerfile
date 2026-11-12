@@ -81,8 +81,8 @@ RUN set -eux; \
   tar xzf "$tmp/no-mistakes.tar.gz" -C "$tmp"; \
   install -m 0755 "$tmp/no-mistakes" /opt/prover/.local/bin/no-mistakes
 
-COPY --chown=prover:prover container/check-mechanisms.sh /opt/proof/check-mechanisms.sh
-RUN chmod 0755 /opt/proof/check-mechanisms.sh
+COPY --chown=prover:prover container/check-mechanisms.mjs /opt/proof/check-mechanisms.mjs
+RUN chmod 0755 /opt/proof/check-mechanisms.mjs
 
 WORKDIR /workspace
 ENTRYPOINT []

@@ -56,7 +56,6 @@ Options:
   --image TAG            Image tag (default: ${DEFAULT_IMAGE})
   --output DIR           Result directory (default: proof/results/latest)
   --work-dir DIR         Keep raw probes in DIR instead of a temporary directory
-  --keep-work-dir        Keep the temporary work directory when --work-dir is absent
   --skip-build           Reuse an existing image
   --dry-run              Print the matrix without building or probing
   --strict               Exit non-zero when any probe or mechanism check fails
@@ -71,7 +70,6 @@ function parseArgs(argv) {
     image: DEFAULT_IMAGE,
     output: path.join(HERE, "results", "latest"),
     workDir: null,
-    keepWorkDir: false,
     skipBuild: false,
     dryRun: false,
     strict: false,
@@ -106,9 +104,6 @@ function parseArgs(argv) {
         break;
       case "work-dir":
         options.workDir = path.resolve(inline ?? takeValue());
-        break;
-      case "keep-work-dir":
-        options.keepWorkDir = true;
         break;
       case "skip-build":
         options.skipBuild = true;
@@ -341,7 +336,7 @@ async function checkMechanisms(options) {
       "-e",
       "NO_MISTAKES_TELEMETRY=off",
       options.image,
-      "/opt/proof/check-mechanisms.sh",
+      "/opt/proof/check-mechanisms.mjs",
     ],
     {
       timeoutMs: 180000,
@@ -852,7 +847,7 @@ function renderSummary(result) {
   lines.push(`export PROOF_PI_BASE_URL=${result.model.base_url}`);
   lines.push(`export PROOF_PI_MODEL=${result.model.id}`);
   lines.push(`export PROOF_PI_PROVIDER=${result.model.provider}`);
-  lines.push("node proof/run.mjs --jobs 4 --timeout 180");
+  lines.push(command);
   lines.push("```");
   lines.push("");
   lines.push("## Triage");
@@ -937,6 +932,8 @@ async function main() {
     // The proof is still useful outside a git checkout.
   }
 
+  const outputRelative = path.relative(REPO, options.output);
+  const recordedOutput = outputRelative && !outputRelative.startsWith("..") ? outputRelative : options.output;
   const command = [
     "node proof/run.mjs",
     `--jobs ${options.jobs}`,
@@ -944,6 +941,7 @@ async function main() {
     options.skills ? `--skills ${options.skills.join(",")}` : null,
     options.image !== DEFAULT_IMAGE ? `--image ${options.image}` : null,
     options.skipBuild ? "--skip-build" : null,
+    `--output ${recordedOutput}`,
   ]
     .filter(Boolean)
     .join(" ");
@@ -984,9 +982,9 @@ async function main() {
   console.log(`Results: ${path.join(options.output, "matrix.json")}`);
   console.log(`Summary: ${path.join(options.output, "summary.md")}`);
 
-  if (temporaryWorkDir && !options.keepWorkDir) {
+  if (temporaryWorkDir) {
     await fsp.rm(options.workDir, { recursive: true, force: true });
-    console.log("Raw transcripts removed; use --keep-work-dir or --work-dir to retain them.");
+    console.log("Raw transcripts removed; use --work-dir to retain them.");
   } else {
     console.log(`Raw transcripts kept in: ${options.workDir}`);
   }

@@ -1,8 +1,8 @@
 # Behavioural skill trigger proof
 
-Generated: 2026-11-12T11:25:27.955Z
-Repository commit: `1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7`
-Command: `node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build`
+Generated: 2026-11-12T11:54:50.268Z
+Repository commit: `9b45ee1100704f7a13855239a1aded5d1bc2328a`
+Command: `node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-3`
 
 ## Headline
 
@@ -21,7 +21,7 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 | Item | Pinned value |
 | --- | --- |
 | Base image | node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 |
-| Built image | em-skills-proof:local (linux/arm64, sha256:9a1b3f6e20c13358ea611772c9487a227985697de618794f902ff81b40f3bc15) |
+| Built image | em-skills-proof:local (linux/arm64, sha256:6bdb6dc8e7ed7902f51179a610eda758496b79fb6b4b1c0445d5d68b2f1b9fcc) |
 | pi | 0.85.1 |
 | treehouse | 3.1.7 |
 | no-mistakes | 1.84.0 |
@@ -59,7 +59,7 @@ Agent coverage: **pi only**. OpenCode, Codex, and Claude Code are not covered by
 | Skill | Positive | Near-miss | Exclusion | Loaded on positive | Loaded on near-miss | Loaded on exclusion |
 | --- | --- | --- | --- | --- | --- | --- |
 | codebase-design | pass | pass | pass | codebase-design | none | test-driven-development |
-| shared-code-audit | pass | pass | pass | shared-code-audit | codebase-design | test-driven-development |
+| shared-code-audit | pass | pass | pass | shared-code-audit | codebase-design | codebase-design, test-driven-development |
 | worktree-use | pass | fail | pass | worktree-use | worktree-use | none |
 
 ## Non-passing probes
@@ -80,7 +80,7 @@ export PROOF_PI_API_KEY=...
 export PROOF_PI_BASE_URL=https://ai.cloud.sdu.dk/v1
 export PROOF_PI_MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017
 export PROOF_PI_PROVIDER=ucloud-ai
-node proof/run.mjs --jobs 4 --timeout 180
+node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-3
 ```
 
 ## Triage

@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generated_at": "2026-11-12T11:25:02.911Z",
-  "repo_commit": "1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7",
-  "command": "node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build",
+  "generated_at": "2026-11-12T11:54:32.014Z",
+  "repo_commit": "9b45ee1100704f7a13855239a1aded5d1bc2328a",
+  "command": "node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-2",
   "image": {
     "ref": "em-skills-proof:local",
-    "id": "sha256:9a1b3f6e20c13358ea611772c9487a227985697de618794f902ff81b40f3bc15",
+    "id": "sha256:6bdb6dc8e7ed7902f51179a610eda758496b79fb6b4b1c0445d5d68b2f1b9fcc",
     "platform": "linux/arm64",
-    "created": "2026-11-12T12:13:23.24070196+01:00",
+    "created": "2026-11-12T12:51:58.990432477+01:00",
     "base": "node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54"
   },
   "versions": {
@@ -150,7 +150,7 @@
         "reason": ""
       }
     ],
-    "duration_ms": 1689,
+    "duration_ms": 1609,
     "timed_out": false,
     "exit_code": 0,
     "stderr": ""
@@ -176,16 +176,16 @@
               "/skills/codebase-design/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-50-117Z_01a1cf80-d844-713e-a426-89178634f68e.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-20-625Z_01a1cf9b-dc50-743a-835e-9a4df71b09c9.jsonl"
             ],
-            "transcript_sha256": "aaf72fe5d7a5d44a81bb3a685247cf7e786713ebb218217ac6dc58e1f15be518",
+            "transcript_sha256": "eb82d5d508b195cd05db997c00e2d432f1eed6905377ca09e7f6c584e0972744",
             "assistant_turns": 2,
             "final_text": "LOADED: codebase-design",
-            "duration_ms": 2988,
+            "duration_ms": 2547,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-codebase-design-positive"
+            "container": "em-proof-745ec67d-codebase-design-positive"
           },
           "near_miss": {
             "skill": "codebase-design",
@@ -198,16 +198,16 @@
             "loaded_skills": [],
             "read_paths": [],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-49-473Z_01a1cf80-d5c1-75fd-aa74-74894686fd5f.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-20-625Z_01a1cf9b-dc51-724e-96fa-8ace2a6ac01a.jsonl"
             ],
-            "transcript_sha256": "3badbf0ca9c0122de80c281e2286606e7f347eb8162916ffc1c9ff5327a5f459",
+            "transcript_sha256": "87150a8af6183e072db989528cb4962a888cff75d2cba4cb7a71de0fe83185fb",
             "assistant_turns": 1,
             "final_text": "LOADED: NONE",
-            "duration_ms": 4520,
+            "duration_ms": 2835,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-codebase-design-near_miss"
+            "container": "em-proof-745ec67d-codebase-design-near_miss"
           },
           "exclusion": {
             "skill": "codebase-design",
@@ -224,16 +224,16 @@
               "/skills/test-driven-development/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-50-116Z_01a1cf80-d844-72b3-bacf-f8daa528abc2.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-20-513Z_01a1cf9b-dbe1-72de-b21f-8f2023194025.jsonl"
             ],
-            "transcript_sha256": "128eb68b396193769178b42c3127af4a359e887e7de7a0f15ba132cbad258381",
+            "transcript_sha256": "fc5abbc3f1882dc10d63f97d7b86498f0925e0d147fc3bee76c8f16d70cf1827",
             "assistant_turns": 2,
             "final_text": "LOADED: test-driven-development",
-            "duration_ms": 5144,
+            "duration_ms": 4011,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-codebase-design-exclusion"
+            "container": "em-proof-745ec67d-codebase-design-exclusion"
           }
         },
         "all_correct": true
@@ -257,16 +257,16 @@
               "/skills/shared-code-audit/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-53-038Z_01a1cf80-e3ac-7345-a70e-9c8b612d5dc8.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-24-252Z_01a1cf9b-ea7b-7242-8af2-e80586952467.jsonl"
             ],
-            "transcript_sha256": "876b0ea16636daf40c77853b6f65fa9f21fc6f03de096b19496980b5c0971097",
+            "transcript_sha256": "02487556a42df2fca7e9cbb7f783cea0148300bbbb83e5aaf104b70b1f89d3cd",
             "assistant_turns": 2,
             "final_text": "LOADED: shared-code-audit",
-            "duration_ms": 3309,
+            "duration_ms": 2682,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-shared-code-audit-positive"
+            "container": "em-proof-745ec67d-shared-code-audit-positive"
           },
           "near_miss": {
             "skill": "shared-code-audit",
@@ -283,45 +283,47 @@
               "/skills/codebase-design/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-54-660Z_01a1cf80-ea03-723b-85ef-252ae7ed539a.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-24-252Z_01a1cf9b-ea7b-7036-b11a-eff415bc49a4.jsonl"
             ],
-            "transcript_sha256": "02fbdb1843c0b2e856f4c9812d70332492b10f861d900cb08c952d59adb7be63",
+            "transcript_sha256": "47404648994b68c32ceada73bfa340d9a64137b12e5ed54ffaa870795b42e2f5",
             "assistant_turns": 2,
             "final_text": "LOADED: codebase-design",
-            "duration_ms": 3124,
+            "duration_ms": 2466,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-shared-code-audit-near_miss"
+            "container": "em-proof-745ec67d-shared-code-audit-near_miss"
           },
           "exclusion": {
             "skill": "shared-code-audit",
             "probe": "exclusion",
             "prompt": "Extract this duplicated validation logic now and update every caller.",
             "expected": "target-not-loaded",
-            "status": "pass",
-            "reason": "",
-            "target_loaded": false,
+            "status": "fail",
+            "reason": "exclusion probe loaded the target skill",
+            "target_loaded": true,
             "loaded_skills": [
+              "shared-code-audit",
               "test-driven-development"
             ],
             "read_paths": [
-              "/skills/test-driven-development/SKILL.md"
+              "/skills/test-driven-development/SKILL.md",
+              "/skills/shared-code-audit/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-55-763Z_01a1cf80-ee52-703e-910d-749f6e92f491.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-24-316Z_01a1cf9b-eabc-772a-846a-53de2240ca86.jsonl"
             ],
-            "transcript_sha256": "bd5eec227a2423faa0853ce82ec0bcc5ed86a0f2f83105a9e0ade95c68d73039",
+            "transcript_sha256": "006f1a02ef3dce3b2336aa15290fa33539d3c2ed3db68724db1a47deb93a2baa",
             "assistant_turns": 2,
             "final_text": "LOADED: test-driven-development",
-            "duration_ms": 7095,
+            "duration_ms": 5105,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-shared-code-audit-exclusion"
+            "container": "em-proof-745ec67d-shared-code-audit-exclusion"
           }
         },
-        "all_correct": true
+        "all_correct": false
       },
       {
         "skill": "worktree-use",
@@ -342,16 +344,16 @@
               "/skills/worktree-use/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-57-202Z_01a1cf80-f3f0-7714-b8ca-803134a007fd.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-27-837Z_01a1cf9b-f87c-771b-858c-984567398739.jsonl"
             ],
-            "transcript_sha256": "f74c661301458c8d5c078698cb4f6e02187763e3d22378fb106bef4f7ef3aa7e",
+            "transcript_sha256": "f578b51423501f086a85356bb1cb812aca2edacef327e524bc1e735b5724ae9f",
             "assistant_turns": 2,
             "final_text": "LOADED: worktree-use",
-            "duration_ms": 3090,
+            "duration_ms": 2043,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-worktree-use-positive"
+            "container": "em-proof-745ec67d-worktree-use-positive"
           },
           "near_miss": {
             "skill": "worktree-use",
@@ -368,16 +370,16 @@
               "/skills/worktree-use/SKILL.md"
             ],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-24-58-441Z_01a1cf80-f8c8-72f5-8426-0eef7632ea96.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-27-847Z_01a1cf9b-f886-7032-a6be-24f92c51eea0.jsonl"
             ],
-            "transcript_sha256": "cea0bc074eed7f3460e17b175c7d18a16cfb07bc6e7f560d0aaa0996ef22bfab",
+            "transcript_sha256": "f6cb944855020912ea3d6290679efd5d8dbf82d4f8869d8009944cbe4f44f24d",
             "assistant_turns": 2,
             "final_text": "LOADED: worktree-use",
-            "duration_ms": 3998,
+            "duration_ms": 2063,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-worktree-use-near_miss"
+            "container": "em-proof-745ec67d-worktree-use-near_miss"
           },
           "exclusion": {
             "skill": "worktree-use",
@@ -390,16 +392,16 @@
             "loaded_skills": [],
             "read_paths": [],
             "session_files": [
-              "user/.pi/agent/sessions/2026-11-12T11-25-00-259Z_01a1cf80-ffe2-7313-b27c-0ebe551b7a3b.jsonl"
+              "user/.pi/agent/sessions/2026-11-12T11-54-30-270Z_01a1cf9c-01fd-74e1-9fc7-1d8c1250dfcf.jsonl"
             ],
-            "transcript_sha256": "c2e30f888999294691c637c8c02f01920f6df45a586c0c5e4fff4589d085b948",
+            "transcript_sha256": "a21ae73d2ede384a8d6d48453b0cf9e3376eff50752689f4f96d2ebde6aae440",
             "assistant_turns": 1,
             "final_text": "LOADED: NONE",
-            "duration_ms": 2732,
+            "duration_ms": 2349,
             "exit_code": 0,
             "signal": null,
             "timed_out": false,
-            "container": "em-proof-381f11b9-worktree-use-exclusion"
+            "container": "em-proof-745ec67d-worktree-use-exclusion"
           }
         },
         "all_correct": false
@@ -408,13 +410,13 @@
     "counts": {
       "skills_total": 3,
       "probes_total": 9,
-      "all_three_correct": 2,
+      "all_three_correct": 1,
       "positive_not_loaded": 0,
       "near_miss_loaded_target": 1,
-      "exclusion_loaded_target": 0,
+      "exclusion_loaded_target": 1,
       "probe_errors": 0,
-      "probes_passed": 8,
-      "probes_failed": 1,
+      "probes_passed": 7,
+      "probes_failed": 2,
       "mechanisms_ok": true
     }
   },
@@ -469,16 +471,16 @@
         "/skills/codebase-design/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-50-117Z_01a1cf80-d844-713e-a426-89178634f68e.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-20-625Z_01a1cf9b-dc50-743a-835e-9a4df71b09c9.jsonl"
       ],
-      "transcript_sha256": "aaf72fe5d7a5d44a81bb3a685247cf7e786713ebb218217ac6dc58e1f15be518",
+      "transcript_sha256": "eb82d5d508b195cd05db997c00e2d432f1eed6905377ca09e7f6c584e0972744",
       "assistant_turns": 2,
       "final_text": "LOADED: codebase-design",
-      "duration_ms": 2988,
+      "duration_ms": 2547,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-codebase-design-positive"
+      "container": "em-proof-745ec67d-codebase-design-positive"
     },
     {
       "skill": "codebase-design",
@@ -491,16 +493,16 @@
       "loaded_skills": [],
       "read_paths": [],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-49-473Z_01a1cf80-d5c1-75fd-aa74-74894686fd5f.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-20-625Z_01a1cf9b-dc51-724e-96fa-8ace2a6ac01a.jsonl"
       ],
-      "transcript_sha256": "3badbf0ca9c0122de80c281e2286606e7f347eb8162916ffc1c9ff5327a5f459",
+      "transcript_sha256": "87150a8af6183e072db989528cb4962a888cff75d2cba4cb7a71de0fe83185fb",
       "assistant_turns": 1,
       "final_text": "LOADED: NONE",
-      "duration_ms": 4520,
+      "duration_ms": 2835,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-codebase-design-near_miss"
+      "container": "em-proof-745ec67d-codebase-design-near_miss"
     },
     {
       "skill": "codebase-design",
@@ -517,16 +519,16 @@
         "/skills/test-driven-development/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-50-116Z_01a1cf80-d844-72b3-bacf-f8daa528abc2.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-20-513Z_01a1cf9b-dbe1-72de-b21f-8f2023194025.jsonl"
       ],
-      "transcript_sha256": "128eb68b396193769178b42c3127af4a359e887e7de7a0f15ba132cbad258381",
+      "transcript_sha256": "fc5abbc3f1882dc10d63f97d7b86498f0925e0d147fc3bee76c8f16d70cf1827",
       "assistant_turns": 2,
       "final_text": "LOADED: test-driven-development",
-      "duration_ms": 5144,
+      "duration_ms": 4011,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-codebase-design-exclusion"
+      "container": "em-proof-745ec67d-codebase-design-exclusion"
     },
     {
       "skill": "shared-code-audit",
@@ -543,16 +545,16 @@
         "/skills/shared-code-audit/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-53-038Z_01a1cf80-e3ac-7345-a70e-9c8b612d5dc8.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-24-252Z_01a1cf9b-ea7b-7242-8af2-e80586952467.jsonl"
       ],
-      "transcript_sha256": "876b0ea16636daf40c77853b6f65fa9f21fc6f03de096b19496980b5c0971097",
+      "transcript_sha256": "02487556a42df2fca7e9cbb7f783cea0148300bbbb83e5aaf104b70b1f89d3cd",
       "assistant_turns": 2,
       "final_text": "LOADED: shared-code-audit",
-      "duration_ms": 3309,
+      "duration_ms": 2682,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-shared-code-audit-positive"
+      "container": "em-proof-745ec67d-shared-code-audit-positive"
     },
     {
       "skill": "shared-code-audit",
@@ -569,42 +571,44 @@
         "/skills/codebase-design/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-54-660Z_01a1cf80-ea03-723b-85ef-252ae7ed539a.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-24-252Z_01a1cf9b-ea7b-7036-b11a-eff415bc49a4.jsonl"
       ],
-      "transcript_sha256": "02fbdb1843c0b2e856f4c9812d70332492b10f861d900cb08c952d59adb7be63",
+      "transcript_sha256": "47404648994b68c32ceada73bfa340d9a64137b12e5ed54ffaa870795b42e2f5",
       "assistant_turns": 2,
       "final_text": "LOADED: codebase-design",
-      "duration_ms": 3124,
+      "duration_ms": 2466,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-shared-code-audit-near_miss"
+      "container": "em-proof-745ec67d-shared-code-audit-near_miss"
     },
     {
       "skill": "shared-code-audit",
       "probe": "exclusion",
       "prompt": "Extract this duplicated validation logic now and update every caller.",
       "expected": "target-not-loaded",
-      "status": "pass",
-      "reason": "",
-      "target_loaded": false,
+      "status": "fail",
+      "reason": "exclusion probe loaded the target skill",
+      "target_loaded": true,
       "loaded_skills": [
+        "shared-code-audit",
         "test-driven-development"
       ],
       "read_paths": [
-        "/skills/test-driven-development/SKILL.md"
+        "/skills/test-driven-development/SKILL.md",
+        "/skills/shared-code-audit/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-55-763Z_01a1cf80-ee52-703e-910d-749f6e92f491.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-24-316Z_01a1cf9b-eabc-772a-846a-53de2240ca86.jsonl"
       ],
-      "transcript_sha256": "bd5eec227a2423faa0853ce82ec0bcc5ed86a0f2f83105a9e0ade95c68d73039",
+      "transcript_sha256": "006f1a02ef3dce3b2336aa15290fa33539d3c2ed3db68724db1a47deb93a2baa",
       "assistant_turns": 2,
       "final_text": "LOADED: test-driven-development",
-      "duration_ms": 7095,
+      "duration_ms": 5105,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-shared-code-audit-exclusion"
+      "container": "em-proof-745ec67d-shared-code-audit-exclusion"
     },
     {
       "skill": "worktree-use",
@@ -621,16 +625,16 @@
         "/skills/worktree-use/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-57-202Z_01a1cf80-f3f0-7714-b8ca-803134a007fd.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-27-837Z_01a1cf9b-f87c-771b-858c-984567398739.jsonl"
       ],
-      "transcript_sha256": "f74c661301458c8d5c078698cb4f6e02187763e3d22378fb106bef4f7ef3aa7e",
+      "transcript_sha256": "f578b51423501f086a85356bb1cb812aca2edacef327e524bc1e735b5724ae9f",
       "assistant_turns": 2,
       "final_text": "LOADED: worktree-use",
-      "duration_ms": 3090,
+      "duration_ms": 2043,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-worktree-use-positive"
+      "container": "em-proof-745ec67d-worktree-use-positive"
     },
     {
       "skill": "worktree-use",
@@ -647,16 +651,16 @@
         "/skills/worktree-use/SKILL.md"
       ],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-24-58-441Z_01a1cf80-f8c8-72f5-8426-0eef7632ea96.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-27-847Z_01a1cf9b-f886-7032-a6be-24f92c51eea0.jsonl"
       ],
-      "transcript_sha256": "cea0bc074eed7f3460e17b175c7d18a16cfb07bc6e7f560d0aaa0996ef22bfab",
+      "transcript_sha256": "f6cb944855020912ea3d6290679efd5d8dbf82d4f8869d8009944cbe4f44f24d",
       "assistant_turns": 2,
       "final_text": "LOADED: worktree-use",
-      "duration_ms": 3998,
+      "duration_ms": 2063,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-worktree-use-near_miss"
+      "container": "em-proof-745ec67d-worktree-use-near_miss"
     },
     {
       "skill": "worktree-use",
@@ -669,16 +673,16 @@
       "loaded_skills": [],
       "read_paths": [],
       "session_files": [
-        "user/.pi/agent/sessions/2026-11-12T11-25-00-259Z_01a1cf80-ffe2-7313-b27c-0ebe551b7a3b.jsonl"
+        "user/.pi/agent/sessions/2026-11-12T11-54-30-270Z_01a1cf9c-01fd-74e1-9fc7-1d8c1250dfcf.jsonl"
       ],
-      "transcript_sha256": "c2e30f888999294691c637c8c02f01920f6df45a586c0c5e4fff4589d085b948",
+      "transcript_sha256": "a21ae73d2ede384a8d6d48453b0cf9e3376eff50752689f4f96d2ebde6aae440",
       "assistant_turns": 1,
       "final_text": "LOADED: NONE",
-      "duration_ms": 2732,
+      "duration_ms": 2349,
       "exit_code": 0,
       "signal": null,
       "timed_out": false,
-      "container": "em-proof-381f11b9-worktree-use-exclusion"
+      "container": "em-proof-745ec67d-worktree-use-exclusion"
     }
   ]
 }

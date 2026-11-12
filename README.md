@@ -38,6 +38,7 @@ The `delivery-gate` skill teaches the invocation boundary and calls the installe
 It installs `chrome-devtools-axi`, `gh-axi`, `lavish-axi`, `quota-axi`, and `tasks-axi` together with those shims.
 The `lavish-axi` CLI's shim directory is named `lavish`, not `lavish-axi`.
 em-skills depends on that installation and only verifies it. It never installs, upgrades, pins, or vendors these mechanisms.
+The development-only proof fixture under `proof/` is the exception: it provisions the agents and mechanism owners inside a disposable test image so the behavioural proof is reproducible, and it is not part of the shipped skill set or its install path.
 The existing shims are the discoverable owners; this set references them instead of copying their bodies.
 These are agent-agnostic CLIs usable from pi, OpenCode, Codex, and Claude Code, with no native tool adapter or startup hook required by this set.
 

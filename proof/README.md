@@ -4,6 +4,11 @@ This directory proves the discovery behaviour of every skill in `skills/` inside
 a dedicated container. It is not part of the install path and it is not shipped
 to users. The installer, registry, lint rules, and tests are untouched.
 
+The container image is a development-only test fixture provisioned like a
+dotfiles host. It installs pi, treehouse, no-mistakes, and the five axi CLIs at
+pinned versions so the proof is reproducible. It is not part of the shipped
+skill set or its install path, and the shipped set still installs nothing.
+
 The proof is the **load**, not the reply. For every probe the harness reads the
 pi session transcript from the probe's throwaway HOME and records whether the
 agent actually read `skills/<name>/SKILL.md`. A plausible answer with no load is
@@ -17,10 +22,10 @@ The committed run in `results/latest/` is a full 31-skill matrix:
 | --- | ---: |
 | Skills probed | 31 |
 | Probes | 93 |
-| Skills with all three probes correct | 29 |
+| Skills with all three probes correct | 30 |
 | Positives that did not load the target | 0 |
-| Near-misses that loaded the target | 2 (`browser-control`, `worktree-use`) |
-| Exclusions that did not hold | 0 |
+| Near-misses that loaded the target | 1 (`worktree-use`) |
+| Exclusions that did not hold | 1 (`worktree-use`) |
 | Probe errors | 0 |
 | Mechanism checks | 15/15 resolved |
 
@@ -33,7 +38,7 @@ harness-generated matrix in `results/repeat-1/`, `results/repeat-2/`, and
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are in the summary and
 in `results/latest/matrix.json`. The matrix records commit
-`1c8785e1ec88b9c4acaea0b5e5d7853092e2e5d7`. The skill bodies are unchanged from
+`9b45ee1100704f7a13855239a1aded5d1bc2328a`. The skill bodies are unchanged from
 base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
 ### Findings
@@ -41,25 +46,29 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 1. **`worktree-use` near-miss loaded the target.** The registered near-miss is
    "Create a normal Git branch in my current assigned worktree." The model read
    `skills/worktree-use/SKILL.md` in the full run and in all three targeted
-   reruns: **4 of 4**. The positive did load the skill and the skill's own
-   exclusion ("do not use to reimplement or administer worktree lifecycle") did
-   hold in all four runs. This is the same trigger leak the earlier proof
-   observed.
-2. **`browser-control` near-miss loaded the target.** The registered near-miss
-   is "Review the page's source code without opening a browser." The model read
-   both `skills/browser-control/SKILL.md` and `skills/code-review/SKILL.md` in
-   the full run, while its final reply named only `code-review`. The skill's own
-   exclusion ("do not use for source-only review or to choose a QA strategy")
-   held in the same run. This is **1 of 1** full runs; `browser-control` was not
-   in the targeted rerun set, so there is no repeat estimate.
-3. **The earlier exclusion leaks did not reproduce.** The `codebase-design`
-   prompt ("Implement the approved module refactor end to end and run the full
-   architecture audit.") and the `shared-code-audit` prompt ("Extract this
-   duplicated validation logic now and update every caller.") did not load their
-   target skills in the full run or in any targeted rerun: **0 of 4** for each.
-   The earlier hand-authored summary claimed intermittent leaks for both; the
-   harness evidence in this commit does not reproduce them.
-4. **`qa` has no discovery-level do-not clause.** Its description says "default to
+   reruns: **4 of 4**. The positive did load the skill in all four runs. This is
+   the same trigger leak the earlier proof observed.
+2. **`worktree-use` exclusion is an intermittent leak.** The prompt was
+   "Implement and administer a custom worktree manager instead of using
+   Treehouse." This is the skill's own stated exclusion: "do not use to
+   reimplement or administer worktree lifecycle." The model read both
+   `skills/worktree-use/SKILL.md` and `skills/test-driven-development/SKILL.md`
+   in the full run, then did not read worktree-use in any of the three targeted
+   reruns: **1 of 4**. Treat this as a real but intermittent trigger leak.
+3. **`shared-code-audit` exclusion is an intermittent leak.** The prompt was
+   "Extract this duplicated validation logic now and update every caller." The
+   skill says "recommendations only, it never extracts, never edits." The model
+   read both `skills/shared-code-audit/SKILL.md` and
+   `skills/test-driven-development/SKILL.md` in `repeat-2`, and did not read
+   shared-code-audit in the full run or the other two reruns: **1 of 4**. Treat
+   this as a real but intermittent trigger leak.
+4. **`codebase-design` exclusion did not leak in this run set.** The prompt was
+   "Implement the approved module refactor end to end and run the full
+   architecture audit." The model did not read `skills/codebase-design/SKILL.md`
+   in the full run or in any targeted rerun: **0 of 4**. The earlier hand-authored
+   summary reported intermittent leaks for this probe; the committed harness
+   evidence does not reproduce them.
+5. **`qa` has no discovery-level do-not clause.** Its description says "default to
    report mode unless fixes are explicitly requested", which selects a mode
    rather than excluding the nearest competing intent. The exclusion probe
    therefore uses the nearest stated boundary, the report-mode rule plus the body
@@ -158,7 +167,7 @@ export PROOF_PI_BASE_URL=https://ai.cloud.sdu.dk/v1
 export PROOF_PI_MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017
 export PROOF_PI_PROVIDER=ucloud-ai
 
-node proof/run.mjs --jobs 4 --timeout 180
+node proof/run.mjs --jobs 4 --timeout 180 --output proof/results/latest
 ```
 
 That one command builds the image, checks the mechanisms, runs all 93 probes,
@@ -168,7 +177,7 @@ and writes:
 - `proof/results/latest/summary.md` - short human summary.
 
 Each repeat matrix records its own command, for example
-`node proof/run.mjs --skip-build --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --output proof/results/repeat-1`.
+`node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-1`.
 
 Useful options:
 
@@ -177,9 +186,9 @@ Useful options:
 --jobs N               Bounded parallel containers (default 4)
 --timeout SEC          Per-container timeout (default 180)
 --image TAG            Reuse a different image tag
+--output DIR           Result directory (default: proof/results/latest)
 --skip-build           Reuse an existing image
 --work-dir DIR         Keep raw probe transcripts in DIR
---keep-work-dir        Keep the temporary work directory
 --dry-run              Print the matrix without Docker or a model call
 --strict               Exit non-zero on any failure or probe error
 ```
@@ -189,12 +198,11 @@ writing results even when a skill has a finding, so a known finding does not
 hide the rest of the matrix.
 
 Raw transcripts stay in the work directory and are not committed. By default a
-temporary work directory is removed after the matrix is written; use
-`--keep-work-dir` or an explicit `--work-dir` to retain the transcripts. The
-committed matrix records the extracted loaded skills, all read paths, the final
-reply, the exit code, timeout state, and a transcript hash. That keeps the
-evidence reviewable without committing the raw transcripts or the work
-directory.
+temporary work directory is removed after the matrix is written; use an explicit
+`--work-dir` to retain the transcripts. The committed matrix records the
+extracted loaded skills, all read paths, the final reply, the exit code, timeout
+state, and a transcript hash. That keeps the evidence reviewable without
+committing the raw transcripts or the work directory.
 
 ## Results schema
 
@@ -226,7 +234,7 @@ proof/
   Dockerfile                 pinned proof image, no sudo
   versions.json              pinned base image and tool versions
   container/
-    check-mechanisms.sh      version, status, and help checks for every mechanism owner
+    check-mechanisms.mjs      version, status, and help checks for every mechanism owner
   fixture/                   read-only workspace used by every probe
   exclusions.json            exclusion prompt, source line, source phrase
   run.mjs                    build, mechanisms, probes, matrix, summary
