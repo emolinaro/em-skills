@@ -65,9 +65,10 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 4. **`codebase-design` exclusion did not leak in this run set.** The prompt was
    "Implement the approved module refactor end to end and run the full
    architecture audit." The model did not read `skills/codebase-design/SKILL.md`
-   in the full run or in any targeted rerun: **0 of 4**. The earlier hand-authored
-   summary reported intermittent leaks for this probe; the committed harness
-   evidence does not reproduce them.
+   in the full run or in any targeted rerun: **0 of 4**. An earlier hand-authored
+   repeat summary, since replaced by these committed matrices, reported
+   intermittent leaks for this probe; the harness evidence does not reproduce
+   them.
 5. **`qa` has no discovery-level do-not clause.** Its description says "default to
    report mode unless fixes are explicitly requested", which selects a mode
    rather than excluding the nearest competing intent. The exclusion probe

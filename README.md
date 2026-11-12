@@ -153,12 +153,12 @@ The tooling suite isolates HOME and XDG directories for every installer command,
 It requires the real dotfiles tools and shims, links the existing shim files into temporary HOME fixtures, and verifies both standalone and installer checks with the real CLIs.
 Missing tools are simulated with PATHs that omit all mechanisms or a single selected executable; missing shims and failed help commands are also tested. No test makes package-manager calls or downloads, and no test writes into real user config directories.
 On macOS, an OS sandbox also prevents test subprocesses from writing outside their temporary tree or using the network.
-Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
+Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent, or the containerised proof below for pi, before making that claim.
 Hosted CI remains frozen; these are local gates.
 
 ### Containerised activation proof
 
-Loader and layout checks do not prove model selection. For a behavioural proof on pi, `proof/` builds a pinned container image that carries the agent runtime and every mechanism owner, runs a positive, near-miss, and stated-exclusion prompt per skill in a fresh container, and records the load from the session transcript inside a throwaway HOME.
+For a behavioural proof on pi, `proof/` builds a pinned container image that carries the agent runtime and every mechanism owner, runs a positive, near-miss, and stated-exclusion prompt per skill in a fresh container, and records the load from the session transcript inside a throwaway HOME.
 
 ```sh
 npm ci
