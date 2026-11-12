@@ -23,6 +23,7 @@ When the runner is used to validate a batch, run it only after that batch is exp
 
 This skill never writes behavior through red-green; that is `test-driven-development`, which creates tests while this skill judges existing ones.
 It never drives the product surface for behavior evidence; that is `qa`.
+It never designs or preregisters a paid evaluation; that is `eval-plan`.
 It never checks a specific completion claim; that is `verify-completion`.
 It never reviews a diff for correctness and production risk; that is `code-review`.
 It never runs the delivery gate, pushes, or publishes; that belongs to the delivery owner.

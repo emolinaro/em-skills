@@ -21,7 +21,7 @@ Every finding names the side that appears right and the evidence for that verdic
 
 This skill never runs a repository's delivery preflight or its documentation-update gate; that gate belongs to `ship`.
 It never reviews a diff for correctness or production risk; that belongs to `code-review`.
-It never invents or backfills missing documentation; that belongs to an authoring task.
+It never invents or backfills missing documentation; that is `document-generate`, which researches the code and writes it.
 
 ## Inventory
 
