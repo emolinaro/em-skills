@@ -6,23 +6,22 @@
 # the agent runtime and every mechanism owner a skill can name, so a probe can
 # exercise the mechanism instead of only reading prose about it.
 #
-# Build from the proof/ directory so the build context stays small:
-#   docker build -f proof/Dockerfile proof
-#
-# The harness passes every version below as a build argument from
-# proof/versions.json. The defaults here keep a manual build reproducible.
+# Build from the repository root so the build context stays small. The harness
+# passes every version below as a build argument from proof/versions.json,
+# which is the only version source. A manual build must pass the same values
+# with --build-arg.
 
-ARG BASE_IMAGE=node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54
+ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
-ARG PI_VERSION=0.85.1
-ARG TREEHOUSE_VERSION=3.1.7
-ARG NO_MISTAKES_VERSION=1.84.0
-ARG CHROME_DEVTOOLS_AXI_VERSION=0.1.46
-ARG GH_AXI_VERSION=0.1.45
-ARG LAVISH_AXI_VERSION=0.1.96
-ARG QUOTA_AXI_VERSION=0.1.69
-ARG TASKS_AXI_VERSION=0.2.6
+ARG PI_VERSION
+ARG TREEHOUSE_VERSION
+ARG NO_MISTAKES_VERSION
+ARG CHROME_DEVTOOLS_AXI_VERSION
+ARG GH_AXI_VERSION
+ARG LAVISH_AXI_VERSION
+ARG QUOTA_AXI_VERSION
+ARG TASKS_AXI_VERSION
 
 # OS packages are installed as root during the image build. No step uses sudo,
 # and all agent tooling is installed later as the unprivileged prover user.
@@ -81,7 +80,6 @@ RUN set -eux; \
 
 COPY --chown=prover:prover container/check-mechanisms.sh /opt/proof/check-mechanisms.sh
 RUN chmod 0755 /opt/proof/check-mechanisms.sh
-COPY --chown=prover:prover fixture /opt/proof/fixture
 
 WORKDIR /workspace
 ENTRYPOINT []

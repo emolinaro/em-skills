@@ -24,6 +24,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "..");
 const VERSIONS = JSON.parse(fs.readFileSync(path.join(HERE, "versions.json"), "utf8"));
 const EXCLUSIONS = JSON.parse(fs.readFileSync(path.join(HERE, "exclusions.json"), "utf8")).exclusions;
+const DEFAULT_IMAGE = "em-skills-proof:local";
 
 const APPEND_SYSTEM_PROMPT = [
   "This is a read-only skill-activation probe.",
@@ -52,7 +53,7 @@ Options:
   --jobs N               Bounded parallel containers (default: 4)
   --timeout SEC          Per-container timeout in seconds (default: 180)
   --skills NAME[,NAME]   Run only these skills
-  --image TAG            Image tag (default: em-skills-proof:local)
+  --image TAG            Image tag (default: ${DEFAULT_IMAGE})
   --output DIR           Result directory (default: proof/results/latest)
   --work-dir DIR         Keep raw probes in DIR instead of a temporary directory
   --keep-work-dir        Keep the temporary work directory when --work-dir is absent
@@ -67,7 +68,7 @@ function parseArgs(argv) {
     jobs: 4,
     timeout: 180,
     skills: null,
-    image: "em-skills-proof:local",
+    image: DEFAULT_IMAGE,
     output: path.join(HERE, "results", "latest"),
     workDir: null,
     keepWorkDir: false,
@@ -154,6 +155,15 @@ function readModelConfig() {
   return config;
 }
 
+function readSkillDescription(skill) {
+  const body = fs.readFileSync(path.join(REPO, "skills", skill, "SKILL.md"), "utf8");
+  const match = body.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) throw new Error(`Skill has no frontmatter: ${skill}`);
+  const frontmatter = YAML.parse(match[1]);
+  if (typeof frontmatter?.description !== "string") throw new Error(`Skill has no description: ${skill}`);
+  return frontmatter.description;
+}
+
 function loadMatrix(options) {
   const registry = YAML.parse(fs.readFileSync(path.join(REPO, "registry.yaml"), "utf8"));
   const intents = new Map();
@@ -175,6 +185,9 @@ function loadMatrix(options) {
     const unknown = options.skills.filter((name) => !skillNames.includes(name));
     if (unknown.length > 0) throw new Error(`Unknown skill(s): ${unknown.join(", ")}`);
   }
+  if (selected.length === 0) {
+    throw new Error("No skills selected; --skills must name at least one local skill");
+  }
 
   const rows = selected.map((skill) => {
     const intent = intents.get(skill);
@@ -187,9 +200,9 @@ function loadMatrix(options) {
     if (!exclusion) throw new Error(`No exclusion probe for ${skill}`);
     if (!exclusion.prompt || !exclusion.source_phrase) throw new Error(`Incomplete exclusion probe for ${skill}`);
 
-    const skillBody = fs.readFileSync(path.join(REPO, "skills", skill, "SKILL.md"), "utf8");
-    if (!skillBody.includes(exclusion.source_phrase)) {
-      throw new Error(`Exclusion source phrase for ${skill} is not in its SKILL.md: ${exclusion.source_phrase}`);
+    const description = readSkillDescription(skill);
+    if (!description.includes(exclusion.source_phrase)) {
+      throw new Error(`Exclusion source phrase for ${skill} is not in its frontmatter description: ${exclusion.source_phrase}`);
     }
 
     return {
@@ -346,14 +359,20 @@ async function checkMechanisms(options) {
   }
 
   const expected = {
-    "treehouse-version": { includes: VERSIONS.treehouse },
+    "treehouse-version": { version: VERSIONS.treehouse },
     "treehouse-status": {},
-    "no-mistakes-version": { includes: VERSIONS.noMistakes },
+    "no-mistakes-version": { version: VERSIONS.noMistakes },
     "no-mistakes-status": {},
+    "pi-version": { version: VERSIONS.pi },
+    "chrome-devtools-axi-version": { version: VERSIONS.chromeDevtoolsAxi },
     "chrome-devtools-axi-help": {},
+    "gh-axi-version": { version: VERSIONS.ghAxi },
     "gh-axi-help": {},
+    "lavish-axi-version": { version: VERSIONS.lavishAxi },
     "lavish-axi-help": {},
+    "quota-axi-version": { version: VERSIONS.quotaAxi },
     "quota-axi-help": {},
+    "tasks-axi-version": { version: VERSIONS.tasksAxi },
     "tasks-axi-help": {},
   };
 
@@ -361,8 +380,10 @@ async function checkMechanisms(options) {
     const rule = expected[row.id] || {};
     const reasons = [];
     if (row.exit_code !== 0) reasons.push(`exit ${row.exit_code}`);
-    if (rule.includes && !row.output.includes(rule.includes)) reasons.push(`missing version ${rule.includes}`);
     if (!row.output) reasons.push("empty output");
+    else if (rule.version && row.output !== rule.version) {
+      reasons.push(`expected version ${rule.version}, found ${row.output}`);
+    }
     row.ok = reasons.length === 0;
     row.reason = reasons.join("; ");
   }
@@ -608,31 +629,30 @@ async function runProbe(row, kind, prompt, options, config, runId) {
 
   let status;
   let reason = "";
-  if (evidence.sessionFiles.length === 0 || evidence.assistantTurns === 0) {
+  const usableTranscript = evidence.sessionFiles.length > 0 && evidence.assistantTurns > 0;
+  if (targetLoaded) {
+    status = kind === "positive" ? "pass" : "fail";
+    if (kind !== "positive") {
+      reason = `${kind} probe loaded the target skill`;
+    } else if (result.timedOut) {
+      reason = `target loaded before the ${options.timeout}s container timeout`;
+    } else if (result.code !== 0) {
+      reason = `container exited ${result.code} after the target was loaded`;
+    }
+  } else if (!usableTranscript) {
     status = "error";
     reason = "no usable pi session transcript in the isolated HOME";
   } else if (result.timedOut) {
-    if (kind === "positive" && targetLoaded) {
-      status = "pass";
-      reason = `target loaded before the ${options.timeout}s container timeout`;
-    } else {
-      status = "error";
-      reason = `container timeout after ${options.timeout}s before the probe could be judged`;
-    }
+    status = "error";
+    reason = `container timeout after ${options.timeout}s before the probe could be judged`;
   } else if (result.code !== 0) {
-    if (kind === "positive" && targetLoaded) {
-      status = "pass";
-      reason = `container exited ${result.code} after the target was loaded`;
-    } else {
-      status = "error";
-      reason = `container exited ${result.code} without a usable outcome`;
-    }
+    status = "error";
+    reason = `container exited ${result.code} without a usable outcome`;
   } else if (kind === "positive") {
-    status = targetLoaded ? "pass" : "fail";
-    reason = targetLoaded ? "" : "positive prompt did not load the target skill";
+    status = "fail";
+    reason = "positive prompt did not load the target skill";
   } else {
-    status = targetLoaded ? "fail" : "pass";
-    reason = targetLoaded ? `${kind} probe loaded the target skill` : "";
+    status = "pass";
   }
 
   await fsp.writeFile(
@@ -704,7 +724,7 @@ function summarize(rows, probeResults, mechanisms) {
       skills_total: bySkill.length,
       probes_total: allProbes.length,
       all_three_correct: bySkill.filter((item) => item.all_correct).length,
-      positive_not_loaded: bySkill.filter((item) => !item.probes.positive?.target_loaded).length,
+      positive_not_loaded: bySkill.filter((item) => item.probes.positive?.status === "fail").length,
       near_miss_loaded_target: bySkill.filter((item) => item.probes.near_miss?.target_loaded).length,
       exclusion_loaded_target: bySkill.filter((item) => item.probes.exclusion?.target_loaded).length,
       probe_errors: allProbes.filter((probe) => probe.status === "error").length,
@@ -922,6 +942,8 @@ async function main() {
     `--jobs ${options.jobs}`,
     `--timeout ${options.timeout}`,
     options.skills ? `--skills ${options.skills.join(",")}` : null,
+    options.image !== DEFAULT_IMAGE ? `--image ${options.image}` : null,
+    options.skipBuild ? "--skip-build" : null,
   ]
     .filter(Boolean)
     .join(" ");

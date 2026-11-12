@@ -41,7 +41,7 @@
     "design-review": {
       "prompt": "Score our proposed settings-page redesign plan before we build it and tell me what a 10 looks like for each gap.",
       "source": "skills/design-review/SKILL.md:3",
-      "source_phrase": "do not use for functional QA of whether a feature works (qa)",
+      "source_phrase": "for scoring a proposed interface plan before it is built (design-plan-review)",
       "alternative": "design-plan-review"
     },
     "diagnose-bug": {

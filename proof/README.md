@@ -26,7 +26,9 @@ The committed run in `results/latest/` is a full 31-skill matrix:
 
 The committed matrix is the full run. Because model sampling is not
 deterministic, the three unstable probes were rerun three more times on the same
-image. Those records are in `results/repeat-evidence.json`.
+image. Those records are in `results/repeat-evidence.json`. The committed matrix
+records the nine mechanism rows that run performed; a fresh run also records an
+exact version row for pi and for each axi tool.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are in the summary and
@@ -104,8 +106,9 @@ installs everything under that user's home:
   `curl | sh` installers download, pinned to the release tag instead of latest.
 
 The base image is pinned by digest in `versions.json` and passed as a build
-argument. `Dockerfile` keeps the same values as defaults so a manual build is
-reproducible.
+argument. Every tool version is passed the same way, and the `Dockerfile`
+declares each one as a required build argument, so `versions.json` is the only
+version source and a manual build must use those values.
 
 ## How a probe runs
 
@@ -135,7 +138,7 @@ exclusion prompt.
 - **Exclusion** comes from `exclusions.json`. Each entry records the exact
   `SKILL.md` line, the phrase from that skill's own description, and the nearest
   competing owner when the description names one. The harness checks that the
-  phrase actually appears in the skill body before running anything.
+  phrase appears in the skill's frontmatter description before running anything.
 
 A positive passes when the target `SKILL.md` is read. A near-miss or exclusion
 passes when the target `SKILL.md` is not read. Loading a different skill on a
@@ -186,7 +189,8 @@ temporary work directory is removed after the matrix is written; use
 `--keep-work-dir` or an explicit `--work-dir` to retain the transcripts. The
 committed matrix records the extracted loaded skills, all read paths, the final
 reply, the exit code, timeout state, and a transcript hash. That keeps the
-evidence reviewable without committing model output or local paths.
+evidence reviewable without committing the raw transcripts or the work
+directory.
 
 ## Results schema
 
@@ -204,9 +208,12 @@ evidence reviewable without committing model output or local paths.
 `status` is:
 
 - `pass` - the expected load outcome was observed;
-- `fail` - the model produced a usable answer with the wrong load outcome;
-- `error` - no usable transcript, a timeout, or a non-zero container exit. Treat
-  these as harness or infrastructure first, not as a skill defect.
+- `fail` - the target load was the wrong outcome: not loaded on a positive, or
+  loaded on a near-miss or exclusion, even when the container later timed out
+  or exited non-zero;
+- `error` - no usable transcript, or a timeout or non-zero container exit before
+  a load outcome could be judged. Treat these as harness or infrastructure
+  first, not as a skill defect.
 
 ## Layout
 
@@ -215,7 +222,7 @@ proof/
   Dockerfile                 pinned proof image, no sudo
   versions.json              pinned base image and tool versions
   container/
-    check-mechanisms.sh      treehouse, no-mistakes, and axi help/status checks
+    check-mechanisms.sh      version, status, and help checks for every mechanism owner
   fixture/                   read-only workspace used by every probe
   exclusions.json            exclusion prompt, source line, source phrase
   run.mjs                    build, mechanisms, probes, matrix, summary
