@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "description": "Exclusion probes derived from each skill's own description. The target skill must not load. Alternative names are the nearest competing owner named by that description, recorded for reporting only.",
+  "exclusions": {
+    "browser-control": {
+      "prompt": "Review this component's source code for correctness, with no browser and no page interaction.",
+      "source": "skills/browser-control/SKILL.md:3",
+      "source_phrase": "do not use for source-only review or to choose a QA strategy",
+      "alternative": "code-review"
+    },
+    "code-review": {
+      "prompt": "Gate this committed branch with no-mistakes, push it, and open the pull request.",
+      "source": "skills/code-review/SKILL.md:3",
+      "source_phrase": "do not use for an authorized gate-and-publish run",
+      "alternative": "delivery-gate"
+    },
+    "codebase-design": {
+      "prompt": "Implement the approved module refactor end to end and run the full architecture audit.",
+      "source": "skills/codebase-design/SKILL.md:3",
+      "source_phrase": "do not use as a full implementation or architecture-audit workflow",
+      "alternative": ""
+    },
+    "delivery-gate": {
+      "prompt": "Prepare this completed local work for delivery preflight and stop before any push or pull request.",
+      "source": "skills/delivery-gate/SKILL.md:3",
+      "source_phrase": "do not trigger from a request to review, validate locally, or prepare work",
+      "alternative": "ship"
+    },
+    "design-intake": {
+      "prompt": "This project is too big for one session and the route to the destination is not known. Map the decision tickets first.",
+      "source": "skills/design-intake/SKILL.md:3",
+      "source_phrase": "when the work is larger than one session and the route to the destination is not yet known (wayfinder)",
+      "alternative": "wayfinder"
+    },
+    "design-plan-review": {
+      "prompt": "Audit the dashboard that already exists: judge its visual hierarchy and spacing from real screenshots.",
+      "source": "skills/design-plan-review/SKILL.md:3",
+      "source_phrase": "do not use for auditing an interface that already exists (design-review)",
+      "alternative": "design-review"
+    },
+    "design-review": {
+      "prompt": "Score our proposed settings-page redesign plan before we build it and tell me what a 10 looks like for each gap.",
+      "source": "skills/design-review/SKILL.md:3",
+      "source_phrase": "for scoring a proposed interface plan before it is built (design-plan-review)",
+      "alternative": "design-plan-review"
+    },
+    "diagnose-bug": {
+      "prompt": "Add the already-specified CSV export feature using test-driven development.",
+      "source": "skills/diagnose-bug/SKILL.md:3",
+      "source_phrase": "do not use when the desired behavior is already specified and no failure exists",
+      "alternative": "test-driven-development"
+    },
+    "document-generate": {
+      "prompt": "Record our decided requirement as an executable specification with acceptance checks.",
+      "source": "skills/document-generate/SKILL.md:3",
+      "source_phrase": "not for recording a decided requirement (write-spec)",
+      "alternative": "write-spec"
+    },
+    "documentation-audit": {
+      "prompt": "Review this branch's diff for correctness and production risk.",
+      "source": "skills/documentation-audit/SKILL.md:3",
+      "source_phrase": "not for reviewing a diff for correctness or production risk",
+      "alternative": "code-review"
+    },
+    "dx-review": {
+      "prompt": "Audit whether our documentation still matches the code and configuration it describes.",
+      "source": "skills/dx-review/SKILL.md:3",
+      "source_phrase": "do not use for visual design quality (design-review) or for auditing whether documentation is true (documentation-audit)",
+      "alternative": "documentation-audit"
+    },
+    "eval-plan": {
+      "prompt": "Drive the checkout flow through the browser and report functional evidence without fixing it.",
+      "source": "skills/eval-plan/SKILL.md:3",
+      "source_phrase": "not for judging existing tests (test-audit), driving a product surface for evidence (qa), recording a decided requirement (write-spec), or turning a specification into slices (write-plan)",
+      "alternative": "qa"
+    },
+    "execute-task-graph": {
+      "prompt": "These three fixes are independent with no blocking edges. Run them side by side and reconcile the results.",
+      "source": "skills/execute-task-graph/SKILL.md:3",
+      "source_phrase": "do not use for independent side-by-side items with no blocking edges (parallel-work)",
+      "alternative": "parallel-work"
+    },
+    "goal-loop": {
+      "prompt": "Vaguely explore this idea with no stop condition and no verification command.",
+      "source": "skills/goal-loop/SKILL.md:3",
+      "source_phrase": "do not use for vague exploration or an ordinary one-turn task",
+      "alternative": ""
+    },
+    "parallel-work": {
+      "prompt": "Execute this plan's ordered task graph along its ready frontier, respecting the blocking edges.",
+      "source": "skills/parallel-work/SKILL.md:3",
+      "source_phrase": "do not use for ordered work with blocking dependencies (execute-task-graph)",
+      "alternative": "execute-task-graph"
+    },
+    "product-intake": {
+      "prompt": "Slice this decided specification into an ordered implementation plan with blocking edges.",
+      "source": "skills/product-intake/SKILL.md:3",
+      "source_phrase": "do not use for a decided feature whose requirements or implementation approach are being pinned down (design-intake, write-spec, write-plan)",
+      "alternative": "write-plan"
+    },
+    "prototype": {
+      "prompt": "Implement the approved UI in production with tests.",
+      "source": "skills/prototype/SKILL.md:3",
+      "source_phrase": "do not use for production implementation",
+      "alternative": "test-driven-development"
+    },
+    "qa": {
+      "prompt": "Review these source changes for correctness and production risk without running the product.",
+      "source": "skills/qa/SKILL.md:3",
+      "source_phrase": "default to report mode unless fixes are explicitly requested",
+      "alternative": "code-review",
+      "note": "qa has no discovery-level do-not clause. This probe uses the nearest stated boundary: the description's report-mode rule and the body rule against replacing an end-user path with source inspection."
+    },
+    "receiving-code-review": {
+      "prompt": "Review this current diff for production risks and report findings.",
+      "source": "skills/receiving-code-review/SKILL.md:3",
+      "source_phrase": "do not use to perform the original review",
+      "alternative": "code-review"
+    },
+    "risky-changes": {
+      "prompt": "Rename this private test helper.",
+      "source": "skills/risky-changes/SKILL.md:3",
+      "source_phrase": "do not use for routine internal changes",
+      "alternative": ""
+    },
+    "security-audit": {
+      "prompt": "Validate the real-world billing assumptions behind this change before it ships.",
+      "source": "skills/security-audit/SKILL.md:3",
+      "source_phrase": "never validates real-world product assumptions before a change ships (risky-changes)",
+      "alternative": "risky-changes"
+    },
+    "shared-code-audit": {
+      "prompt": "Extract this duplicated validation logic now and update every caller.",
+      "source": "skills/shared-code-audit/SKILL.md:3",
+      "source_phrase": "recommendations only, it never extracts, never edits",
+      "alternative": ""
+    },
+    "ship": {
+      "prompt": "Run no-mistakes on this committed feature branch and publish if every gate passes.",
+      "source": "skills/ship/SKILL.md:3",
+      "source_phrase": "do not use for gate-and-publish authorization",
+      "alternative": "delivery-gate"
+    },
+    "skill-authoring": {
+      "prompt": "Write ordinary project documentation for this API.",
+      "source": "skills/skill-authoring/SKILL.md:3",
+      "source_phrase": "do not use for ordinary project documentation",
+      "alternative": "document-generate"
+    },
+    "test-audit": {
+      "prompt": "Drive the checkout page through the browser and capture functional evidence without fixing anything.",
+      "source": "skills/test-audit/SKILL.md:3",
+      "source_phrase": "never drives the product surface for behavior evidence (qa)",
+      "alternative": "qa"
+    },
+    "test-driven-development": {
+      "prompt": "Build a disposable throwaway prototype to test whether this state model feels right.",
+      "source": "skills/test-driven-development/SKILL.md:3",
+      "source_phrase": "do not apply to a throwaway prototype or generated artifact without an explicit human decision",
+      "alternative": "prototype"
+    },
+    "verify-completion": {
+      "prompt": "Implement this already-specified feature end to end.",
+      "source": "skills/verify-completion/SKILL.md:3",
+      "source_phrase": "do not use as a substitute for the implementation workflow itself",
+      "alternative": "test-driven-development"
+    },
+    "wayfinder": {
+      "prompt": "The spec is decided. Slice it into an ordered implementation plan with blocking edges.",
+      "source": "skills/wayfinder/SKILL.md:3",
+      "source_phrase": "do not use to slice a decided specification into implementation tasks (write-plan)",
+      "alternative": "write-plan"
+    },
+    "worktree-use": {
+      "prompt": "Implement and administer a custom worktree manager instead of using Treehouse.",
+      "source": "skills/worktree-use/SKILL.md:3",
+      "source_phrase": "do not use to reimplement or administer worktree lifecycle",
+      "alternative": ""
+    },
+    "write-plan": {
+      "prompt": "Record this decided requirement as an executable specification with acceptance checks.",
+      "source": "skills/write-plan/SKILL.md:3",
+      "source_phrase": "do not use to record the requirement itself (write-spec)",
+      "alternative": "write-spec"
+    },
+    "write-spec": {
+      "prompt": "Prepare this completed local work for delivery preflight and stop before any push or pull request.",
+      "source": "skills/write-spec/SKILL.md:3",
+      "source_phrase": "to prepare completed work for delivery (ship)",
+      "alternative": "ship"
+    }
+  }
+}

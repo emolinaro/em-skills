@@ -12,6 +12,7 @@ mechanism_installation:
   skill_root: ~/.agents/skills
   delegation: dotfiles installs the five CLIs together with their owner skill shims; em-skills references those shims without duplicating them.
   excluded: em-skills never installs, upgrades, pins, or vendors these mechanisms; its checks and tests make no package-manager calls or downloads.
+  proof_fixture: The development-only proof fixture under proof/ is not part of the shipped set; it provisions agents and mechanisms only for behavioural tests.
   evidence: reviewed revisions record provenance only, never an installation pin.
 skills:
   verify-completion:

@@ -38,6 +38,7 @@ The `delivery-gate` skill teaches the invocation boundary and calls the installe
 It installs `chrome-devtools-axi`, `gh-axi`, `lavish-axi`, `quota-axi`, and `tasks-axi` together with those shims.
 The `lavish-axi` CLI's shim directory is named `lavish`, not `lavish-axi`.
 em-skills depends on that installation and only verifies it. It never installs, upgrades, pins, or vendors these mechanisms.
+The development-only proof fixture under `proof/` is the exception: it provisions the agents and mechanism owners inside a disposable test image so the behavioural proof is reproducible, and it is not part of the shipped skill set or its install path.
 The existing shims are the discoverable owners; this set references them instead of copying their bodies.
 These are agent-agnostic CLIs usable from pi, OpenCode, Codex, and Claude Code, with no native tool adapter or startup hook required by this set.
 
@@ -152,8 +153,23 @@ The tooling suite isolates HOME and XDG directories for every installer command,
 It requires the real dotfiles tools and shims, links the existing shim files into temporary HOME fixtures, and verifies both standalone and installer checks with the real CLIs.
 Missing tools are simulated with PATHs that omit all mechanisms or a single selected executable; missing shims and failed help commands are also tested. No test makes package-manager calls or downloads, and no test writes into real user config directories.
 On macOS, an OS sandbox also prevents test subprocesses from writing outside their temporary tree or using the network.
-Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent before making that claim.
+Loader and layout evidence do not prove model activation: run the generated checklist in fresh sessions for each supported agent, or the containerised proof below for pi, before making that claim.
 Hosted CI remains frozen; these are local gates.
+
+### Containerised activation proof
+
+For a behavioural proof on pi, `proof/` builds a pinned container image that carries the agent runtime and every mechanism owner, runs a positive, near-miss, and stated-exclusion prompt per skill in a fresh container, and records the load from the session transcript inside a throwaway HOME.
+
+```sh
+npm ci
+export PROOF_PI_API_KEY=...
+export PROOF_PI_BASE_URL=...
+export PROOF_PI_MODEL=...
+export PROOF_PI_PROVIDER=...
+node proof/run.mjs
+```
+
+See [proof/README.md](proof/README.md) for the exact pinned versions, the full matrix, the committed result, and the agent coverage statement. The harness is development-only and is not part of the install path.
 
 ## Workflows
 
