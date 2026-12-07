@@ -8,7 +8,8 @@ Documentation release recording measured behaviour of the set; no skill, registr
 - With a test-driven-development instruction in the prompt all three collections scored the ceiling, and with it removed all three collapsed to 40 of 100; the page records the plain consequence that the prompt, not the skill set, carries the process.
 - Documentation shape was the one measured difference traced to a skill: `document-generate` supplied the tutorial, how-to, reference, and explanation shape when no prompt prescribed it, with documentation at 73.4 of 100 against 58.2 and 59.6 for the other collections.
 - The gstack collection's 63 skills were never read in any session across the two runs, a finding replicated in both runs; this set's skills were read in two of nine sessions in the first run and four of nine in the second, and both counts are recorded on the page.
-- No functional change to any skill, no behaviour change, and no claim of quality improvement; the release number carries the added documentation only.
+- Removes the committed proof result matrices under `proof/results/` from tracking: the harness writes local result artifacts that are never tracked, `proof/README.md` presents the output directory as a suggestion, and the recorded result and its provenance stay described there.
+- No functional change to any skill, no behaviour change, and no claim of quality improvement; the release number carries the added documentation and the untracking only.
 
 ## 0.1.0
 

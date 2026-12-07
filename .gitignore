@@ -4,3 +4,6 @@
 
 # Node toolchain
 node_modules/
+
+# Proof harness local result artifacts, never tracked
+proof/results/

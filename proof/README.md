@@ -14,9 +14,10 @@ pi session transcript from the probe's throwaway HOME and records whether the
 agent actually read `skills/<name>/SKILL.md`. A plausible answer with no load is
 a failure.
 
-## Committed result
+## Recorded result
 
-The committed run in `results/latest/` is a full 31-skill matrix:
+Result files are local artifacts the harness writes when you run it, and they are not tracked in this repository.
+The recorded proof run produced a full 31-skill matrix:
 
 | Measure | Result |
 | --- | ---: |
@@ -29,15 +30,14 @@ The committed run in `results/latest/` is a full 31-skill matrix:
 | Probe errors | 0 |
 | Mechanism checks | 15/15 resolved |
 
-The committed matrix is the full run. Because model sampling is not
+The recorded matrix is the full run. Because model sampling is not
 deterministic, three skills were rerun three more times on the same image:
 `codebase-design`, `shared-code-audit`, and `worktree-use`. Each rerun is a
-harness-generated matrix in `results/repeat-1/`, `results/repeat-2/`, and
-`results/repeat-3/`, with the same provenance fields as the full run.
+harness-generated matrix with the same provenance fields as the full run.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
-level `off`. The image and every pinned mechanism version are in the summary and
-in `results/latest/matrix.json`. The matrix records commit
+level `off`. The image and every pinned mechanism version are recorded in the
+generated summary and matrix. The matrix records commit
 `9b45ee1100704f7a13855239a1aded5d1bc2328a`. The skill bodies are unchanged from
 base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
@@ -66,7 +66,7 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
    "Implement the approved module refactor end to end and run the full
    architecture audit." The model did not read `skills/codebase-design/SKILL.md`
    in the full run or in any targeted rerun: **0 of 4**. An earlier hand-authored
-   repeat summary, since replaced by these committed matrices, reported
+   repeat summary, since replaced by these generated matrices, reported
    intermittent leaks for this probe; the harness evidence does not reproduce
    them.
 5. **`qa` has no discovery-level do-not clause.** Its description says "default to
@@ -79,7 +79,7 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
 Every non-passing probe is a skill trigger finding, not a harness problem. Each
 has a valid session transcript, exit code 0, no timeout, and an actual read of
-the target `SKILL.md` in the isolated HOME. No probe in any committed matrix
+the target `SKILL.md` in the isolated HOME. No probe in any recorded matrix
 returned an `error`.
 
 ## Agent coverage
@@ -172,7 +172,7 @@ endpoint that pi can drive with tool calls.
 npm ci
 
 export PROOF_PI_API_KEY=...
-export PROOF_PI_BASE_URL=https://ai.cloud.sdu.dk/v1
+export PROOF_PI_BASE_URL=https://your-provider.example/v1
 export PROOF_PI_MODEL=deepseek-ai/DeepSeek-V4.1-Flash-1017
 export PROOF_PI_PROVIDER=ucloud-ai
 
@@ -180,10 +180,14 @@ node proof/run.mjs --jobs 4 --timeout 180 --output proof/results/latest
 ```
 
 That one command builds the image, checks the mechanisms, runs all 93 probes,
-and writes:
+and writes its local result artifacts to the output directory, for example
+`proof/results/latest/`:
 
-- `proof/results/latest/matrix.json` - machine-readable matrix and evidence;
-- `proof/results/latest/summary.md` - short human summary.
+- `matrix.json` - machine-readable matrix and evidence;
+- `summary.md` - short human summary.
+
+The output directory is a suggestion; `proof/results/` is ignored by Git, so
+the artifacts stay local.
 
 Each repeat matrix records its own command, for example
 `node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-1`.
@@ -195,7 +199,7 @@ Useful options:
 --jobs N               Bounded parallel containers (default 4)
 --timeout SEC          Per-container timeout (default 180)
 --image TAG            Reuse a different image tag
---output DIR           Result directory (default: proof/results/latest)
+--output DIR           Result directory for the local artifacts
 --skip-build           Reuse an existing image
 --work-dir DIR         Keep raw probe transcripts in DIR
 --dry-run              Print the matrix without Docker or a model call
@@ -208,7 +212,7 @@ hide the rest of the matrix.
 
 Raw transcripts stay in the work directory and are not committed. By default a
 temporary work directory is removed after the matrix is written; use an explicit
-`--work-dir` to retain the transcripts. The committed matrix records the
+`--work-dir` to retain the transcripts. The matrix records the
 extracted loaded skills, all read paths, the final reply, the exit code, timeout
 state, and a transcript hash. That keeps the evidence reviewable without
 committing the raw transcripts or the work directory.
@@ -250,10 +254,7 @@ proof/
   fixture/                   read-only workspace used by every probe
   exclusions.json            exclusion prompt, source line, source phrase
   run.mjs                    build, mechanisms, probes, matrix, summary
-  results/latest/            committed matrix and summary
-  results/repeat-1/          targeted repeat matrix and summary
-  results/repeat-2/          targeted repeat matrix and summary
-  results/repeat-3/          targeted repeat matrix and summary
+  results/                   local result artifacts, never tracked
   README.md                  this file
 ```
 
