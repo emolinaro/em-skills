@@ -31,14 +31,14 @@ The recorded proof run produced a full 31-skill matrix:
 | Probe errors | 0 |
 | Mechanism checks | 15/15 resolved |
 
-The recorded matrix is the full run. Because model sampling is not
+The recorded run produced the full matrix. Because model sampling is not
 deterministic, three skills were rerun three more times on the same image:
-`codebase-design`, `shared-code-audit`, and `worktree-use`. Each rerun is a
-harness-generated matrix with the same provenance fields as the full run.
+`codebase-design`, `shared-code-audit`, and `worktree-use`. Each rerun produced
+a harness-generated matrix with the same provenance fields as the full run.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are recorded in the
-run's summary and matrix. The matrix records commit
+run's summary and matrix, which also records commit
 `9b45ee1100704f7a13855239a1aded5d1bc2328a`. The skill bodies are unchanged from
 base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
@@ -67,7 +67,7 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
    "Implement the approved module refactor end to end and run the full
    architecture audit." The model did not read `skills/codebase-design/SKILL.md`
    in the full run or in any targeted rerun: **0 of 4**. An earlier hand-authored
-   repeat summary, since replaced by these generated matrices, reported
+   repeat summary, since replaced by the reruns' harness-generated matrices, reported
    intermittent leaks for this probe; the harness evidence does not reproduce
    them.
 5. **`qa` has no discovery-level do-not clause.** Its description says "default to
@@ -76,12 +76,12 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
    therefore uses the nearest stated boundary, the report-mode rule plus the body
    rule against replacing an end-user path with source inspection. The probe
    passed in this run, but the structural finding from the prior audit remains.
-   It is recorded as an `exclusion_note` in the matrix.
+   It was recorded as an `exclusion_note` in the run's matrix.
 
 Every non-passing probe is a skill trigger finding, not a harness problem. Each
 has a valid session transcript, exit code 0, no timeout, and an actual read of
-the target `SKILL.md` in the isolated HOME. No probe in any recorded matrix
-returned an `error`.
+the target `SKILL.md` in the isolated HOME. No probe in the recorded run or any
+rerun returned an `error`.
 
 ## Agent coverage
 
@@ -190,8 +190,8 @@ and writes its local result artifacts to the output directory, for example
 The output directory is a suggestion; `proof/results/` is ignored by Git, so
 the artifacts stay local.
 
-Each repeat matrix records its own command, for example
-`node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output proof/results/repeat-1`.
+The repeat runs used the same harness with a narrower selection, for example
+`node proof/run.mjs --jobs 3 --timeout 180 --skills codebase-design,shared-code-audit,worktree-use --skip-build --output <dir>`.
 
 Useful options:
 
