@@ -80,7 +80,7 @@ Hosted CI remains frozen; these are local gates. Options, loader details, toolin
 ### Containerised activation proof
 
 For a behavioural proof on pi, `proof/` builds a pinned container image that carries the agent runtime and every mechanism owner, runs a positive, near-miss, and stated-exclusion prompt per skill in a fresh container, and records the load from the session transcript inside a throwaway HOME.
-Run it with `node proof/run.mjs` after setting the `PROOF_PI_*` provider variables; the exact commands, pinned versions, full matrix, committed result, and agent coverage statement: [proof/README.md](proof/README.md). The harness is development-only and is not part of the install path.
+Run `npm ci`, set the `PROOF_PI_*` provider variables, then `node proof/run.mjs`; the exact commands, pinned versions, full matrix, committed result, and agent coverage statement: [proof/README.md](proof/README.md). The harness is development-only and is not part of the install path.
 
 ## Add a skill
 
