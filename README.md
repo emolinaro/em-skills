@@ -45,7 +45,7 @@ Dated discovery evidence, read-time commands, scope limits, and loader-versus-la
 
 ## Install
 
-Requires git and Bash 3.2 or newer, including stock macOS Bash, on a filesystem supporting symlinks; keep this checkout at a stable path while installed, and note the installer requires no additional language runtime while mechanism executables come from the separate dotfiles installation above.
+Requires git and Bash 3.2 or newer, including stock macOS Bash, on a filesystem supporting symlinks; keep this checkout at a stable path while installed. Installing or removing skill links needs only Bash, while mechanism executables come from the separate dotfiles installation above.
 No arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`, and an unknown or empty selection prints usage and fails before writing.
 
 ```sh

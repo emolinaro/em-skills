@@ -13,7 +13,7 @@ Selection examples (no arguments selects all four agents; `--agent` accepts repe
 ./install/skills --help
 ```
 
-Default installation uses the user roots in the supported-agents matrix, honoring the named environment overrides.
+Default installation uses the user roots in the [supported-agents matrix](../README.md#supported-agents), honoring the named environment overrides.
 `OPENCODE_CONFIG_DIR` is an additional OpenCode config search path, not this installer's global destination; use `XDG_CONFIG_HOME` to relocate that destination.
 
 Reinstallation leaves correct links untouched. Install preflights every selected destination and refuses existing foreign files, directories, or symlinks, including broken links.
