@@ -16,7 +16,8 @@ a failure.
 
 ## Recorded result
 
-Result files are local artifacts the harness writes when you run it, and they are not tracked in this repository.
+Result files are local artifacts the harness writes when you run it, and they
+are not tracked in this repository.
 The recorded proof run produced a full 31-skill matrix:
 
 | Measure | Result |
@@ -37,7 +38,7 @@ harness-generated matrix with the same provenance fields as the full run.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are recorded in the
-generated summary and matrix. The matrix records commit
+run's summary and matrix. The matrix records commit
 `9b45ee1100704f7a13855239a1aded5d1bc2328a`. The skill bodies are unchanged from
 base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
@@ -59,9 +60,9 @@ base commit `9010e39be24602552a3c43ed26a517769c25455c`.
    "Extract this duplicated validation logic now and update every caller." The
    skill says "recommendations only, it never extracts, never edits." The model
    read both `skills/shared-code-audit/SKILL.md` and
-   `skills/test-driven-development/SKILL.md` in `repeat-2`, and did not read
-   shared-code-audit in the full run or the other two reruns: **1 of 4**. Treat
-   this as a real but intermittent trigger leak.
+   `skills/test-driven-development/SKILL.md` in the second targeted rerun, and
+   did not read shared-code-audit in the full run or the other two reruns:
+   **1 of 4**. Treat this as a real but intermittent trigger leak.
 4. **`codebase-design` exclusion did not leak in this run set.** The prompt was
    "Implement the approved module refactor end to end and run the full
    architecture audit." The model did not read `skills/codebase-design/SKILL.md`
@@ -199,7 +200,7 @@ Useful options:
 --jobs N               Bounded parallel containers (default 4)
 --timeout SEC          Per-container timeout (default 180)
 --image TAG            Reuse a different image tag
---output DIR           Result directory for the local artifacts
+--output DIR           Result directory (default: proof/results/latest)
 --skip-build           Reuse an existing image
 --work-dir DIR         Keep raw probe transcripts in DIR
 --dry-run              Print the matrix without Docker or a model call
