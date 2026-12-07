@@ -1,9 +1,9 @@
 # em-skills
 
 `em-skills` is a small personal skill set for pi, OpenCode, Codex, and Claude Code.
-It keeps one discoverable owner for each common intent and composes with independently installed tools instead of copying their state machines.
-
-This draft implements the Phase 0 safeguards, the Phase 1 engineering core, the Phase 2 planning and execution owners - `design-intake`, `write-spec`, `product-intake`, `write-plan`, `wayfinder`, `parallel-work`, and `execute-task-graph` - the Phase 3 wave-1 experience-review owners - `design-review`, `design-plan-review`, and `dx-review` - the Phase 3 wave-2 evidence-audit owners - `security-audit`, `test-audit`, and `shared-code-audit` - and the Phase 3 wave-3 documentation and evaluation owners - `document-generate` and `eval-plan` - recommended by the skills landscape review; the remaining Phase 2 retirement of the vendored collections stays in the roadmap below.
+It gives each common intent one discoverable owner across five capability areas: the engineering core, planning and execution, experience review, evidence audits, and documentation and evaluation.
+Mechanism work is handed to the independently installed owners below rather than vendored copies.
+The checkout tracks `main`, so installed skills follow it.
 
 ## Design rules
 
@@ -246,7 +246,7 @@ flowchart LR
 This set replaces the vendored Superpowers and gstack collections only after each replacement has proven itself on real work.
 Both collections stay installed until that evidence exists, and their always-on routers are retired only after the later planning and execution replacements pass discovery and behavior tests.
 
-## Roadmap
+## Not in this set
 
 The following owners and follow-ups remain outside this set:
 
