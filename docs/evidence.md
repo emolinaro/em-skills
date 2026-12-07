@@ -24,7 +24,7 @@ A skill set is not a substitute for the prompt carrying the process instruction.
 
 ## Review: at the ceiling, with calibration carried by the prompt
 
-In the second run, with no adversarial framing, defect hints, or severity taxonomy in the prompt, recall stayed at ceiling for every set: 0.9 of the ten seeded defects in every session, precision 0.91 or better, and all nine sessions found 11 of the 12 registered defects.
+In the second run, with no adversarial framing, defect hints, or severity taxonomy in the prompt, recall stayed at ceiling for every set: every session found 9 of the 10 seeded defects, a per-session recall of 0.9, with precision 0.91 or better. Two further defects occurred accidentally in the seeded change sets; counting those as well, every session found 11 of the 12 registered defects.
 The one defect every session missed was the same in both runs: a cached job resolving with its stale cached value so the task never runs.
 Severity calibration moved with the prompt rather than with the set: with the critical, major, and minor taxonomy in the prompt, severity accuracy measured 0.38 to 0.64, and with the taxonomy removed the agents invented their own ladders and accuracy fell to 0.00 to 0.18.
 No review advantage is claimed for this set; the review dimension ties at ceiling, and what the prompt carried is what the reports lost.
@@ -32,7 +32,7 @@ No review advantage is claimed for this set; the review dimension ties at ceilin
 ## Documentation: the one place a skill took over from the prompt
 
 With the tutorial, how-to, reference, and explanation shape removed from the prompt, only this set produced it, in all three repeats.
-The mechanism is legible: `document-generate` prescribes exactly that four-file shape and was read in every documentation session of this set, and no other arm invoked a skill prescribing the shape.
+The mechanism is legible: `document-generate` prescribes the four Diataxis shapes (tutorial, how-to, reference, and explanation), and em-skills, the only arm to invoke it, read it in every documentation session and produced those shapes with file names it chose. No other arm invoked a skill prescribing those shapes.
 Documentation scored 73.4 of 100 for this set against 58.2 and 59.6 for the other two, and the blind judges scored this set's documentation 28 to 29 of 30 against 22 to 26.
 The general reading, and the reason this set keeps skills like `document-generate`: a skill matters where it carries knowledge the model does not already have.
 Where the model already produces sound work on its own, as it did on review, no measured difference appeared.
@@ -50,8 +50,8 @@ Three repeats per arm is the smallest defensible sample, and both runs are descr
 One model and one task family were measured.
 One changed variable across two separate experiments is not a controlled trial; the second run is a new randomized experiment mirroring the first's design, not a paired comparison.
 Both judges came from one model family, so their agreement, 54 of 54 judged sub-scores within tolerance in each run, is weaker evidence of independence than different-family judging would provide.
-The documentation gap is partly a rubric that reads the specific file name `docs/reference.md`, which this set's skill prescribes; a reference directory of equal quality scores zero on that rule, and the blind judges, who read every produced file, narrow but do not erase that part of the gap.
+The documentation gap is partly a rubric that reads the specific file name `docs/reference.md`; a reference directory of equal quality scores zero on that rule, and the blind judges, who read every produced file, narrow but do not erase that part of the gap.
 
 ## Provenance
 
-The two source reports are `data/skill-set-comparison/report.md` and `data/skill-set-comparison/run2/report.md`, both dated 2026-12-07 and held in the firstmate home that ran the experiments.
+The two source reports are `data/skill-set-comparison/report.md` and `data/skill-set-comparison/run2/report.md`, both dated 2026-12-07 and held in the home that ran the experiments.
