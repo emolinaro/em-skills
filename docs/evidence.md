@@ -24,7 +24,7 @@ A skill set is not a substitute for the prompt carrying the process instruction.
 
 ## Review: at the ceiling, with calibration carried by the prompt
 
-In the second run, with no adversarial framing, defect hints, or severity taxonomy in the prompt, recall stayed at ceiling for every set: every session found 9 of the 10 seeded defects, a per-session recall of 0.9, with precision 0.91 or better. Two further defects occurred accidentally in the seeded change sets; counting those as well, every session found 11 of the 12 registered defects.
+In the second run, with no adversarial framing, defect hints, or severity taxonomy in the prompt, recall stayed at ceiling for every set: every one of the nine sessions found nine of the ten seeded defects, and eleven of the twelve once the two accidentally registered defects are counted; precision was 1.0 in seven sessions and 0.909 in the other two.
 The one defect every session missed was the same in both runs: a cached job resolving with its stale cached value so the task never runs.
 Severity calibration moved with the prompt rather than with the set: with the critical, major, and minor taxonomy in the prompt, severity accuracy measured 0.38 to 0.64, and with the taxonomy removed the agents invented their own ladders and accuracy fell to 0.00 to 0.18.
 No review advantage is claimed for this set; the review dimension ties at ceiling, and what the prompt carried is what the reports lost.
@@ -32,7 +32,7 @@ No review advantage is claimed for this set; the review dimension ties at ceilin
 ## Documentation: the one place a skill took over from the prompt
 
 With the tutorial, how-to, reference, and explanation shape removed from the prompt, only this set produced it, in all three repeats.
-The mechanism is legible: `document-generate` prescribes the four Diataxis shapes (tutorial, how-to, reference, and explanation), and em-skills, the only arm to invoke it, read it in every documentation session and produced those shapes with file names it chose. No other arm invoked a skill prescribing those shapes.
+The mechanism is legible: `document-generate` prescribes the four Diataxis shapes (tutorial, how-to, reference, and explanation) without naming files, and it was read in all three of this set's documentation sessions in the second run; no other arm invoked a skill prescribing those shapes.
 Documentation scored 73.4 of 100 for this set against 58.2 and 59.6 for the other two, and the blind judges scored this set's documentation 28 to 29 of 30 against 22 to 26.
 The general reading, and the reason this set keeps skills like `document-generate`: a skill matters where it carries knowledge the model does not already have.
 Where the model already produces sound work on its own, as it did on review, no measured difference appeared.
@@ -42,7 +42,7 @@ Where the model already produces sound work on its own, as it did on review, no 
 The gstack collection's 63 skills were never read in any session, in either run: zero reads across the nine sessions it ran each time, eighteen in total.
 Superpowers was read in four of nine sessions when the prompt carried the process instructions and in two of nine when it did not.
 This set was read in two of nine sessions in the first run and four of nine in the second, rising because the prompt no longer pre-empted the work the skills own.
-Reading a skill did not by itself transfer process: the test-driven-development skills that were read still produced single-commit work, while `document-generate`, read in every documentation session, produced the shape it prescribes.
+Reading a skill did not by itself transfer process: the test-driven-development skills that were read still produced single-commit work, while `document-generate`, read in all three of this set's documentation sessions in the second run, produced the shapes it prescribes.
 
 ## Limitations
 
