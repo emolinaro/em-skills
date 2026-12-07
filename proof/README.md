@@ -31,14 +31,14 @@ The recorded proof run produced a full 31-skill matrix:
 | Probe errors | 0 |
 | Mechanism checks | 15/15 resolved |
 
-The recorded run produced the full matrix. Because model sampling is not
-deterministic, three skills were rerun three more times on the same image:
-`codebase-design`, `shared-code-audit`, and `worktree-use`. Each rerun produced
-a harness-generated matrix with the same provenance fields as the full run.
+Because model sampling is not deterministic, three skills were rerun three more
+times on the same image: `codebase-design`, `shared-code-audit`, and
+`worktree-use`. Each rerun produced a harness-generated matrix with the same
+provenance fields as the full run.
 
 The run used pi 0.85.1 with `deepseek-ai/DeepSeek-V4.1-Flash-1017` at thinking
 level `off`. The image and every pinned mechanism version are recorded in the
-run's summary and matrix, which also records commit
+run's summary and matrix. The matrix records commit
 `9b45ee1100704f7a13855239a1aded5d1bc2328a`. The skill bodies are unchanged from
 base commit `9010e39be24602552a3c43ed26a517769c25455c`.
 
