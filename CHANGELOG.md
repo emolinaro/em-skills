@@ -9,7 +9,8 @@ Documentation release recording measured behaviour of the set; no skill, registr
 - Documentation shape was the one measured difference traced to a skill: `document-generate` supplied the tutorial, how-to, reference, and explanation shape when no prompt prescribed it, with documentation at 73.4 of 100 against 58.2 and 59.6 for the other collections.
 - The gstack collection's 63 skills were never read in any session across the two runs, a finding replicated in both runs; this set's skills were read in two of nine sessions in the first run and four of nine in the second, and both counts are recorded on the page.
 - Removes the committed proof result matrices under `proof/results/` from tracking: the harness writes local result artifacts that are never tracked, `proof/README.md` presents the output directory as a suggestion, and the recorded result and its provenance stay described there.
-- No functional change to any skill, no behaviour change, and no claim of quality improvement; the release number carries the added documentation and the untracking only.
+- Corrects the Treehouse copyright holder in `THIRD_PARTY_NOTICES.md`.
+- No functional change to any skill, no behaviour change, and no claim of quality improvement; the release number carries the added documentation, the untracking, and the attribution correction only.
 
 ## 0.1.0
 

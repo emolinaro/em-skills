@@ -16,8 +16,8 @@ That result, not a quality ranking, is why the second run exists.
 
 ## Test-driven development: the prompt carried the discipline, not the skill set
 
-With the test-driven-development instruction in the prompt, all three sets scored the ceiling: 100 of 100 in every run, with a test-only commit before the first implementation commit and real, non-tautological tests throughout.
-With the instruction removed, every set collapsed to 40 of 100: tests and implementation landed in a single commit in all nine runs, including the runs that had read a test-driven-development skill before committing.
+With the test-driven-development instruction in the prompt, all three sets scored the ceiling: 100 of 100 in every session, with a test-only commit before the first implementation commit and real, non-tautological tests throughout.
+With the instruction removed, every set collapsed to 40 of 100: tests and implementation landed in a single commit in all nine sessions, including the sessions that had read a test-driven-development skill before committing.
 No skill supplied that commit discipline: the test-driven-development skills that were read mandate writing tests before code but not committing them separately before the implementation, and that commit ordering is exactly what the measure requires.
 The plain consequence for using this set: keep saying the process in the prompt.
 A skill set is not a substitute for the prompt carrying the process instruction.
