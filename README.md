@@ -59,6 +59,13 @@ No arguments selects all four agents; `--agent` accepts repeated selections, com
 `--check` writes nothing, reports every missing or foreign skill with its agent name, fails on drift, and also runs `scripts/verify-mechanisms`, which checks Node.js 20 or newer, the five CLI `--help` commands, and the shipped shims under `~/.agents/skills`; neither check writes, installs, repairs, or makes network calls.
 `--uninstall` removes only symlinks resolving inside this checkout's `skills/`, including stale links, and leaves unrelated entries and config files intact; environment overrides must be absolute paths, with reinstall, refusal, and override details in [docs/install.md](docs/install.md).
 
+## Using the skills
+
+- "Fix this bug with a failing regression test before production code" fires `test-driven-development`, which owns test-first implementation.
+- "Review this branch and report findings without changing anything" fires `code-review`, which owns read-only review; once the feedback arrives, `receiving-code-review` owns evaluating it.
+- "Users see duplicate charges. Reproduce and diagnose the root cause before fixing it" fires `diagnose-bug`; the completion claim that follows belongs to `verify-completion`.
+Five worked scenarios, including `document-generate` with `documentation-audit` and `write-spec` into the delivery gate: [docs/usage.md](docs/usage.md).
+
 ## Portability and developer validation
 
 The portable frontmatter profile allows only `name` and `description`, both required strings from the [Agent Skills specification](https://agentskills.io/specification) - the discovery core used by all four agents - and lint scans installed content under `skills/` for harness names, agent config paths, native tool identifiers, and router/bootstrap dependencies, requiring operational browser, forge, visual review, backlog, and quota-read instructions to name the corresponding axi owner.
