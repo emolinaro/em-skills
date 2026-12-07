@@ -64,6 +64,7 @@ No arguments selects all four agents; `--agent` accepts repeated selections, com
 - "Fix this bug with a failing regression test before production code" fires `test-driven-development`, which owns test-first implementation.
 - "Review this branch and report findings without changing anything" fires `code-review`, which owns read-only review; once the feedback arrives, `receiving-code-review` owns evaluating it.
 - "Users see duplicate charges. Reproduce and diagnose the root cause before fixing it" fires `diagnose-bug`; the completion claim that follows belongs to `verify-completion`.
+
 Five worked scenarios, including `document-generate` with `documentation-audit` and `write-spec` into the delivery gate: [docs/usage.md](docs/usage.md).
 
 ## Portability and developer validation
