@@ -113,6 +113,7 @@ Flow diagrams for adding a skill, resolving an intent in a session, and changing
 ## Adoption boundary
 
 This set replaces the vendored Superpowers and gstack collections only after each replacement has proven itself on real work.
+What two measured comparison runs established across this set and both collections, with their limitations stated as limitations: [docs/evidence.md](docs/evidence.md).
 Both collections stay installed until that evidence exists, and their always-on routers are retired only after the planning and execution replacements pass discovery and behavior tests.
 
 ## Not in this set

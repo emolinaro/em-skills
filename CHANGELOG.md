@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+Documentation release recording measured behaviour of the set; no skill, registry, installer, or tooling changed.
+
+- Adds `docs/evidence.md`, a page for users of the set recording what two measured comparison runs established for it against the vendored superpowers and gstack collections on the same model, tasks, and blind judges.
+- With a test-driven-development instruction in the prompt all three collections scored the ceiling, and with it removed all three collapsed to 40 of 100; the page records the plain consequence that the prompt, not the skill set, carries the process.
+- Documentation shape was the one measured difference traced to a skill: `document-generate` supplied the tutorial, how-to, reference, and explanation shape when no prompt prescribed it, with documentation at 73.4 of 100 against 58.2 and 59.6 for the other collections.
+- The gstack collection's 63 skills were never read in any session across the two runs, and this set's skills were read in two of nine sessions and then four of nine, both replicated findings recorded on the page.
+- No functional change to any skill, no behaviour change, and no claim of quality improvement; the release number carries the added documentation only.
+
 ## 0.1.0
 
 First release of the em-skills skill set.
