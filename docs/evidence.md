@@ -37,7 +37,7 @@ Documentation scored 73.4 of 100 for this set against 58.2 and 59.6 for the othe
 The general reading, and the reason this set keeps skills like `document-generate`: a skill matters where it carries knowledge the model does not already have.
 Where the model already produces sound work on its own, as it did on review, no measured difference appeared.
 
-## Invocation, replicated across both runs
+## Invocation: a replicated zero and counts that moved
 
 The gstack collection's 63 skills were never read in any session, in either run: zero reads across the nine sessions it ran each time, eighteen in total.
 Superpowers was read in four of nine sessions when the prompt carried the process instructions and in two of nine when it did not.
