@@ -244,7 +244,7 @@ flowchart LR
 ## Adoption boundary
 
 This set replaces the vendored Superpowers and gstack collections only after each replacement has proven itself on real work.
-Both collections stay installed until that evidence exists, and their always-on routers are retired only after the later planning and execution replacements pass discovery and behavior tests.
+Both collections stay installed until that evidence exists, and their always-on routers are retired only after the planning and execution replacements pass discovery and behavior tests.
 
 ## Not in this set
 
