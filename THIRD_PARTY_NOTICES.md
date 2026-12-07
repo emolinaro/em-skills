@@ -7,7 +7,7 @@ Portions of this repository are adapted from the following MIT-licensed projects
 - davidondrej/skills, copyright 2026 David Ondrej.
 - mattpocock/skills, copyright 2026 Matt Pocock.
 - no-mistakes, copyright 2026 Kun Chen.
-- Treehouse, copyright 2026 kunchenguid.
+- Treehouse, copyright 2026 Kun Chen.
 
 The committed `dist/` tool bundles include code from the `yaml` npm package (https://github.com/eemeli/yaml), used under the following license:
 
