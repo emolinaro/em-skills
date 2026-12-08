@@ -64,6 +64,29 @@ interface RunResult {
   output: string;
 }
 
+interface InventorySkillRow {
+  name: string;
+  description: string | null;
+  agents: string[];
+  target: string;
+  status: string;
+}
+
+interface InventoryExternalTool {
+  name: string;
+  path: string;
+  resolved: string;
+  source: string;
+}
+
+interface InventoryDocument {
+  source_root: string;
+  agents: string[];
+  skills: InventorySkillRow[];
+  external_tools: InventoryExternalTool[];
+  summary: { shipped: number; installed: number; missing: number; stale: number };
+}
+
 function expectContains(output: string, needle: string, message: string): void {
   assert.ok(output.includes(needle), `${message}\nmissing: ${needle}\n--- output ---\n${output}`);
 }
@@ -1093,6 +1116,169 @@ test("end-to-end tooling", async (t) => {
     run(INSTALL, [], { home: redirectedHome, path: fastPath(), success: false });
     run(INSTALL, ["--uninstall"], { home: redirectedHome, path: fastPath(), success: false });
     assert.deepEqual(snapshot(scratch), redirectedBefore, "installer followed a config symlink");
+  });
+
+  await t.test("inventory listing", () => {
+    const inventoryHome = path.join(scratch, "inventory");
+    linkShippedSkills(inventoryHome);
+    const fast = fastPath();
+    const rows = SKILLS.length * AGENTS.length;
+
+    // Nothing installed in the four roots yet: every row is shipped, the shared
+    // root still contributes its five external mechanism shims.
+    let result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: ${rows} shipped, 0 installed, 0 missing, 0 stale; 5 external entries.`,
+      "fresh listing summary is wrong",
+    );
+    run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+
+    run(INSTALL, [], { home: inventoryHome, path: fast });
+    const installedState = snapshot(inventoryHome);
+
+    result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(snapshot(inventoryHome), installedState, "list changed HOME");
+    for (const skill of SKILLS) expectContains(result.output, skill, `listing omitted ${skill}`);
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${rows} installed, 0 missing, 0 stale; 5 external entries.`,
+      "clean listing summary is wrong",
+    );
+    expectContains(result.output, `em-skills: agents: ${AGENTS.join(", ")}`, "listing omitted the agent selection");
+    const positional = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const aliasFlag = run(INSTALL, ["--list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.equal(aliasFlag.output, positional.output, "--list differs from list");
+    run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+
+    const jsonResult = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const document = JSON.parse(jsonResult.output) as InventoryDocument;
+    assert.equal(document.source_root, fs.realpathSync(path.join(ROOT, "skills")));
+    assert.deepEqual(document.agents, [...AGENTS]);
+    assert.equal(document.skills.length, rows);
+    assert.equal(document.skills[0]?.name, SKILLS[0]);
+    assert.equal(document.skills[0]?.agents[0], "pi");
+    for (const agent of AGENTS) {
+      for (const skill of SKILLS) {
+        const row = document.skills.find((entry) => entry.name === skill && entry.agents[0] === agent);
+        assert.ok(row, `missing inventory row for ${agent}/${skill}`);
+        assert.equal(row.status, "installed", `${agent}/${skill} is not installed`);
+        assert.ok(row.description !== null && row.description.length > 0, `${agent}/${skill} lost its description`);
+        assert.equal(row.target, path.join(inventoryHome, ROOT_PATHS[agent], skill));
+      }
+    }
+    assert.deepEqual(document.summary, { shipped: 0, installed: rows, missing: 0, stale: 0 });
+    assert.equal(document.external_tools.length, MECHANISMS.length);
+    for (const [, shim] of MECHANISMS) {
+      const tool = document.external_tools.find((entry) => entry.name === shim);
+      assert.ok(tool, `external tools omitted ${shim}`);
+      assert.equal(tool.source, "directory");
+      assert.ok(tool.resolved.startsWith(`${inventoryHome}${path.sep}`));
+    }
+
+    // A removed link in an active install is missing, and --strict reports it.
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, SKILLS[0]));
+    result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(result.output, "missing", "removed link did not report missing");
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${rows - 1} installed, 1 missing, 0 stale; 5 external entries.`,
+      "missing listing summary is wrong",
+    );
+    run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
+    run(INSTALL, [], { home: inventoryHome, path: fast });
+    assert.ok(fs.lstatSync(path.join(inventoryHome, ROOT_PATHS.pi, SKILLS[0])).isSymbolicLink(), "reinstall did not restore the link");
+
+    // Stale shapes: a foreign link under a release name, an extra foreign link,
+    // a dangling extra link, and a foreign directory occupying a target.
+    const foreign = path.join(scratch, "foreign-skill");
+    fs.mkdirSync(foreign, { recursive: true });
+    fs.writeFileSync(
+      path.join(foreign, "SKILL.md"),
+      "---\nname: foreign\ndescription: Use when simulating a foreign checkout.\n---\n\nForeign body.\n",
+    );
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.codex, SKILLS[1]));
+    fs.symlinkSync(foreign, path.join(inventoryHome, ROOT_PATHS.codex, SKILLS[1]));
+    fs.symlinkSync(foreign, path.join(inventoryHome, ROOT_PATHS.pi, "retired-test-skill"));
+    fs.symlinkSync(path.join(scratch, "absent-skill"), path.join(inventoryHome, ROOT_PATHS.pi, "dangling-test-skill"));
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.opencode, SKILLS[2]));
+    fs.mkdirSync(path.join(inventoryHome, ROOT_PATHS.opencode, SKILLS[2]));
+    result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(result.output, "stale", "planted stale entries were not reported");
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${rows - 2} installed, 0 missing, 4 stale; 5 external entries.`,
+      "stale listing summary is wrong",
+    );
+    expectContains(result.output, "(unavailable)", "dangling link description was invented");
+    expectContains(result.output, "Use when simulating a foreign checkout.", "served description was not read");
+    run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
+
+    const staleJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const staleDocument = JSON.parse(staleJson.output) as InventoryDocument;
+    assert.equal(staleDocument.summary.stale, 4);
+    const foreignRow = staleDocument.skills.find((entry) => entry.name === SKILLS[1] && entry.agents[0] === "codex");
+    assert.equal(foreignRow?.status, "stale", "foreign link under a release name is not stale");
+    assert.equal(foreignRow?.description, "Use when simulating a foreign checkout.");
+    const retiredRow = staleDocument.skills.find((entry) => entry.name === "retired-test-skill");
+    assert.equal(retiredRow?.status, "stale", "extra foreign link is not stale");
+    const danglingRow = staleDocument.skills.find((entry) => entry.name === "dangling-test-skill");
+    assert.equal(danglingRow?.status, "stale", "dangling link is not stale");
+    assert.equal(danglingRow?.description, null, "dangling description is not a gap");
+    const occupiedRow = staleDocument.skills.find((entry) => entry.name === SKILLS[2] && entry.agents[0] === "opencode");
+    assert.equal(occupiedRow?.status, "stale", "foreign directory occupying a target is not stale");
+    assert.equal(occupiedRow?.description, null, "occupied target invented a description");
+
+    // Non-link entries the installer does not own are external, and the shared
+    // root is dropped from the scan when only claude-code is selected.
+    fs.mkdirSync(path.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill"));
+    fs.writeFileSync(
+      path.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill", "SKILL.md"),
+      "---\nname: personal-claude-skill\ndescription: Use when keeping out.\n---\n\nBody.\n",
+    );
+    result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(result.output, "personal-claude-skill", "external section omitted an unowned directory");
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${rows - 2} installed, 0 missing, 4 stale; 6 external entries.`,
+      "external listing summary is wrong",
+    );
+    result = run(INSTALL, ["list", "--agent", "claude-code"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(result.output, "em-skills: agents: claude-code", "narrow listing omitted the agent header");
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length} installed, 0 missing, 0 stale; 1 external entries.`,
+      "claude-only listing summary is wrong",
+    );
+    expectContains(result.output, "directory", "external source label missing");
+
+    // The installed skill is a symlink: the wrapper must resolve the checkout
+    // and delegate every flag to the installer's listing verb.
+    const wrapper = path.join(inventoryHome, ROOT_PATHS.pi, "skills-inventory", "scripts", "inventory.sh");
+    const directJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const wrapperJson = run(wrapper, ["--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.equal(wrapperJson.output, directJson.output, "wrapper output differs from the listing verb");
+    const wrapperText = run(wrapper, [], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(wrapperText.output, "em-skills: inventory from", "wrapper did not run the listing verb");
+
+    for (const args of [
+      ["--bogus"],
+      ["--json"],
+      ["--strict"],
+      ["list", "--bogus"],
+      ["list", "extra"],
+      ["--list", "--check"],
+      ["--check", "--list"],
+      ["--json", "--check"],
+    ]) {
+      const before = snapshot(inventoryHome);
+      const bad = run(INSTALL, args, { home: inventoryHome, path: fast, exitCode: 2 });
+      expectContains(bad.output, "Usage:", `bad arguments did not print usage: ${args.join(" ")}`);
+      assert.deepEqual(snapshot(inventoryHome), before, `invalid listing arguments wrote files: ${args.join(" ")}`);
+    }
+    const help = run(INSTALL, ["--help"], { home: inventoryHome, path: fast, exitCode: 0 });
+    expectContains(help.output, "--list", "usage omits the listing verb");
+    expectContains(help.output, "stale", "usage omits the stale status");
   });
 
   await t.test("discovery report", () => {

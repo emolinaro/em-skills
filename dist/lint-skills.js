@@ -7398,7 +7398,8 @@ var SELF_EXEMPT = /* @__PURE__ */ new Set([
 var SHELL_ALLOWLIST = /* @__PURE__ */ new Set([
   "install/skills",
   "install/pi",
-  "scripts/verify-mechanisms"
+  "scripts/verify-mechanisms",
+  "skills/skills-inventory/scripts/inventory.sh"
 ]);
 var RUBY_SHEBANG = /^#!.*\b(?:ruby|jruby|macruby|rbx|irb)\b/i;
 var SHELL_SHEBANG = /^#!.*\b(?:sh|bash|dash|zsh|ksh)\b/i;

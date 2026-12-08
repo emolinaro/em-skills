@@ -221,6 +221,13 @@ skills:
       - Rewritten for this registry, portable discovery across supported agents, and deterministic lint.
       - Required explicit axi mechanism ownership and references to the dotfiles-shipped owner skills.
     last_reviewed: 2026-10-31 # Re-reviewed for the agent-neutral discovery checklist.
+  skills-inventory:
+    upstreams: []
+    authorship: Original local skill; a thin wrapper over the installer's own listing verb.
+    imported_ideas: []
+    local_changes:
+      - Resolve the checkout from the installed symlink and delegate every flag to the installer's listing verb.
+    last_reviewed: 2026-12-08
   design-intake:
     upstreams:
       - repository: https://github.com/obra/superpowers

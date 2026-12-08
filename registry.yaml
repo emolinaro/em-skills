@@ -189,6 +189,16 @@ intents:
     near_miss:
       - "Write ordinary project documentation for this API."
     project_overrides: []
+  - intent: skill-inventory
+    owner: skills-inventory
+    positive:
+      - "Which skills does this checkout serve, and where is each one installed?"
+      - "List the skill inventory and show anything stale or missing."
+    near_miss:
+      - "Verify the five mechanism CLIs answer their help commands and their skill shims are readable."
+      - "Audit whether the README still describes what the installer actually does."
+      - "Could a malicious skill discovered from these roots exfiltrate data?"
+    project_overrides: []
   - intent: initial-clarification
     owner: design-intake
     positive:
