@@ -211,6 +211,17 @@ json_escape() {
   printf '%s' "$value"
 }
 
+# Render a description cell capped at a fixed width, ending in "..." when
+# truncated; the full description stays in the JSON document.
+description_cell() {
+  local value=$1 width=$2
+  if (( ${#value} > width )); then
+    printf '%s...' "${value:0:$((width - 3))}"
+  else
+    printf '%s' "$value"
+  fi
+}
+
 # Append one external entry row with its resolved path and a provable source.
 external_row() {
   local entry=$1
@@ -475,21 +486,21 @@ list_inventory() {
     done
     printf 'em-skills: inventory from %s\n' "$source_root"
     printf 'em-skills: agents: %s\n\n' "$agents_text"
-    local w_name=5 w_description=11 w_agent=5 w_target=6 w_status=6
+    local description_width=66
+    local w_name=5 w_agent=5 w_target=6 w_status=6
     for ((r = 0; r < ${#row_skill[@]}; r++)); do
       (( ${#row_skill[$r]} > w_name )) && w_name=${#row_skill[$r]}
-      (( ${#row_description[$r]} > w_description )) && w_description=${#row_description[$r]}
       (( ${#row_agent[$r]} > w_agent )) && w_agent=${#row_agent[$r]}
       (( ${#row_target[$r]} > w_target )) && w_target=${#row_target[$r]}
       (( ${#row_status[$r]} > w_status )) && w_status=${#row_status[$r]}
     done
     printf '%-*s  %-*s  %-*s  %-*s  %-*s\n' \
-      "$w_name" SKILL "$w_description" DESCRIPTION "$w_agent" AGENT \
+      "$w_name" SKILL "$description_width" DESCRIPTION "$w_agent" AGENT \
       "$w_target" TARGET "$w_status" STATUS
     for ((r = 0; r < ${#row_skill[@]}; r++)); do
       printf '%-*s  %-*s  %-*s  %-*s  %-*s\n' \
         "$w_name" "${row_skill[$r]}" \
-        "$w_description" "${row_description[$r]}" \
+        "$description_width" "$(description_cell "${row_description[$r]}" "$description_width")" \
         "$w_agent" "${row_agent[$r]}" \
         "$w_target" "${row_target[$r]}" \
         "$w_status" "${row_status[$r]}"

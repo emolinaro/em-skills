@@ -1195,7 +1195,7 @@ test("end-to-end tooling", async (t) => {
     fs.mkdirSync(foreign, { recursive: true });
     fs.writeFileSync(
       path.join(foreign, "SKILL.md"),
-      "---\nname: foreign\ndescription: Use when simulating a foreign checkout.\n---\n\nForeign body.\n",
+      "---\nname: foreign\ndescription: Use when simulating a foreign checkout with a deliberately long description that exceeds the fixed table width.\n---\n\nForeign body.\n",
     );
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.codex, SKILLS[1]));
     fs.symlinkSync(foreign, path.join(inventoryHome, ROOT_PATHS.codex, SKILLS[1]));
@@ -1211,7 +1211,24 @@ test("end-to-end tooling", async (t) => {
       "stale listing summary is wrong",
     );
     expectContains(result.output, "(unavailable)", "dangling link description was invented");
-    expectContains(result.output, "Use when simulating a foreign checkout.", "served description was not read");
+    expectContains(
+      result.output,
+      "Use when simulating a foreign checkout with a deliberately long...",
+      "long served description was not capped",
+    );
+    expectNotContains(
+      result.output,
+      "description that exceeds the fixed table width",
+      "truncated description leaked past the cap",
+    );
+    const tableLines = result.output.split("\n");
+    const headerLine = tableLines.findIndex((line) => line.startsWith("SKILL ") && line.includes("DESCRIPTION"));
+    assert.ok(headerLine > 0, "listing table header not found");
+    const rowWidths = new Set<number>();
+    for (let i = headerLine; i < tableLines.length && tableLines[i] !== ""; i += 1) {
+      rowWidths.add(tableLines[i].length);
+    }
+    assert.equal(rowWidths.size, 1, `table rows do not line up: ${[...rowWidths].join(", ")}`);
     run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
 
     const staleJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
@@ -1219,7 +1236,11 @@ test("end-to-end tooling", async (t) => {
     assert.equal(staleDocument.summary.stale, 4);
     const foreignRow = staleDocument.skills.find((entry) => entry.name === SKILLS[1] && entry.agents[0] === "codex");
     assert.equal(foreignRow?.status, "stale", "foreign link under a release name is not stale");
-    assert.equal(foreignRow?.description, "Use when simulating a foreign checkout.");
+    assert.equal(
+      foreignRow?.description,
+      "Use when simulating a foreign checkout with a deliberately long description that exceeds the fixed table width.",
+      "the full description did not stay in the JSON document",
+    );
     const retiredRow = staleDocument.skills.find((entry) => entry.name === "retired-test-skill");
     assert.equal(retiredRow?.status, "stale", "extra foreign link is not stale");
     const danglingRow = staleDocument.skills.find((entry) => entry.name === "dangling-test-skill");

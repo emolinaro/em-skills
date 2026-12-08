@@ -37,6 +37,7 @@ Environment overrides must be absolute paths (a leading `~/` is expanded); no co
 `--json` replaces the table with one stable machine-readable document carrying the same content and no table art, and `--strict` changes the exit code (below).
 
 The table has one row per skill per selected agent root: the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path (from this release's copy when nothing is installed there yet), the agent, the target path, and the status.
+The text table caps the description cell at a fixed readable width ending in `...` when truncated, so columns line up; `--json` carries the full description unchanged.
 Release skills are sorted by name and agents follow the installer's fixed order (pi, opencode, codex, claude-code); extra links found in served roots are reported after them as their own stale rows.
 A broken link or an unreadable SKILL.md leaves the description as a stated gap rather than invented text.
 
