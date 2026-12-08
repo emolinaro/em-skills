@@ -57,6 +57,7 @@ interface RunOptions {
   exitCode?: number;
   readOnly?: boolean;
   sandbox?: boolean;
+  locale?: string;
 }
 
 interface RunResult {
@@ -95,6 +96,24 @@ function expectNotContains(output: string, needle: string, message: string): voi
   assert.ok(!output.includes(needle), `${message}\nunexpected: ${needle}\n--- output ---\n${output}`);
 }
 
+function assertTableAligned(output: string, label: string): void {
+  const lines = output.split("\n");
+  const header = lines.findIndex((line) => line.startsWith("SKILL ") && line.includes("DESCRIPTION"));
+  assert.ok(header > 0, `${label}: listing table header not found`);
+  const widths = new Set<number>();
+  for (let i = header; i < lines.length && lines[i] !== ""; i += 1) widths.add(lines[i].length);
+  assert.equal(widths.size, 1, `${label}: table rows do not line up: ${[...widths].join(", ")}`);
+}
+
+function utf8Locale(): string | undefined {
+  const probe = "value=$'\\xc3\\xa9'; printf '%s' \"${#value}\"";
+  for (const candidate of ["en_US.UTF-8", "C.UTF-8", "C.utf8"]) {
+    const result = spawnSync("/bin/bash", ["-c", probe], { env: { LC_ALL: candidate }, encoding: "utf8" });
+    if (result.status === 0 && result.stdout === "1") return candidate;
+  }
+  return undefined;
+}
+
 function run(command: string, args: string[], options: RunOptions = {}): RunResult {
   const home = options.home ?? path.join(scratch, "home");
   const env: NodeJS.ProcessEnv = {
@@ -115,6 +134,7 @@ function run(command: string, args: string[], options: RunOptions = {}): RunResu
       throw new Error(`${key} escaped temporary tree: ${value}`);
     }
   }
+  if (options.locale !== undefined) env.LC_ALL = options.locale;
 
   let argv = [command, ...args];
   if (SANDBOX && options.sandbox !== false) {
@@ -1221,14 +1241,7 @@ test("end-to-end tooling", async (t) => {
       "description that exceeds the fixed table width",
       "truncated description leaked past the cap",
     );
-    const tableLines = result.output.split("\n");
-    const headerLine = tableLines.findIndex((line) => line.startsWith("SKILL ") && line.includes("DESCRIPTION"));
-    assert.ok(headerLine > 0, "listing table header not found");
-    const rowWidths = new Set<number>();
-    for (let i = headerLine; i < tableLines.length && tableLines[i] !== ""; i += 1) {
-      rowWidths.add(tableLines[i].length);
-    }
-    assert.equal(rowWidths.size, 1, `table rows do not line up: ${[...rowWidths].join(", ")}`);
+    assertTableAligned(result.output, "stale listing");
     run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
 
     const staleJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
@@ -1293,6 +1306,41 @@ test("end-to-end tooling", async (t) => {
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
+
+    // A cut inside a multi-byte character stays valid UTF-8, and padding uses
+    // the same width unit as truncation in both byte and character locales.
+    const unicodePrefix = `Use when ${"x".repeat(53)}`;
+    const unicodeDescription = `${unicodePrefix}\u00e9\u00e9!`;
+    const unicodeSkill = path.join(scratch, "unicode-skill");
+    fs.mkdirSync(unicodeSkill, { recursive: true });
+    fs.writeFileSync(
+      path.join(unicodeSkill, "SKILL.md"),
+      `---\nname: unicode-skill\ndescription: ${unicodeDescription}\n---\n\nBody.\n`,
+    );
+    fs.symlinkSync(unicodeSkill, path.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
+    const unicodeBytes = run(INSTALL, ["list"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      locale: "C",
+    });
+    expectContains(unicodeBytes.output, `${unicodePrefix}...`, "byte cut kept an incomplete character");
+    expectNotContains(unicodeBytes.output, "\uFFFD", "byte cut emitted invalid UTF-8");
+    assertTableAligned(unicodeBytes.output, "byte locale");
+    const utf8 = utf8Locale();
+    if (utf8) {
+      const unicodeText = run(INSTALL, ["list"], {
+        home: inventoryHome,
+        path: fast,
+        readOnly: true,
+        exitCode: 0,
+        locale: utf8,
+      });
+      expectContains(unicodeText.output, unicodeDescription, "character locale lost the full description");
+      assertTableAligned(unicodeText.output, "UTF-8 locale");
+    }
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
 
     // Non-link entries the installer does not own are external, and the shared
     // root is dropped from the scan when only claude-code is selected.

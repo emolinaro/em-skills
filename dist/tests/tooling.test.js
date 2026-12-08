@@ -89,6 +89,22 @@ unexpected: ${needle}
 --- output ---
 ${output}`);
 }
+function assertTableAligned(output, label) {
+  const lines = output.split("\n");
+  const header = lines.findIndex((line) => line.startsWith("SKILL ") && line.includes("DESCRIPTION"));
+  assert.ok(header > 0, `${label}: listing table header not found`);
+  const widths = /* @__PURE__ */ new Set();
+  for (let i = header; i < lines.length && lines[i] !== ""; i += 1) widths.add(lines[i].length);
+  assert.equal(widths.size, 1, `${label}: table rows do not line up: ${[...widths].join(", ")}`);
+}
+function utf8Locale() {
+  const probe = `value=$'\\xc3\\xa9'; printf '%s' "\${#value}"`;
+  for (const candidate of ["en_US.UTF-8", "C.UTF-8", "C.utf8"]) {
+    const result = spawnSync("/bin/bash", ["-c", probe], { env: { LC_ALL: candidate }, encoding: "utf8" });
+    if (result.status === 0 && result.stdout === "1") return candidate;
+  }
+  return void 0;
+}
 function run(command, args, options = {}) {
   const home = options.home ?? path2.join(scratch, "home");
   const env = {
@@ -109,6 +125,7 @@ function run(command, args, options = {}) {
       throw new Error(`${key} escaped temporary tree: ${value}`);
     }
   }
+  if (options.locale !== void 0) env.LC_ALL = options.locale;
   let argv = [command, ...args];
   if (SANDBOX && options.sandbox !== false) {
     let profile = "(version 1)(allow default)(deny network*)(deny file-write*)";
@@ -1200,14 +1217,7 @@ intents:
       "description that exceeds the fixed table width",
       "truncated description leaked past the cap"
     );
-    const tableLines = result.output.split("\n");
-    const headerLine = tableLines.findIndex((line) => line.startsWith("SKILL ") && line.includes("DESCRIPTION"));
-    assert.ok(headerLine > 0, "listing table header not found");
-    const rowWidths = /* @__PURE__ */ new Set();
-    for (let i = headerLine; i < tableLines.length && tableLines[i] !== ""; i += 1) {
-      rowWidths.add(tableLines[i].length);
-    }
-    assert.equal(rowWidths.size, 1, `table rows do not line up: ${[...rowWidths].join(", ")}`);
+    assertTableAligned(result.output, "stale listing");
     run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
     const staleJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
     const staleDocument = JSON.parse(staleJson.output);
@@ -1268,6 +1278,44 @@ intents:
     fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
     fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
     fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
+    const unicodePrefix = `Use when ${"x".repeat(53)}`;
+    const unicodeDescription = `${unicodePrefix}\xE9\xE9!`;
+    const unicodeSkill = path2.join(scratch, "unicode-skill");
+    fs2.mkdirSync(unicodeSkill, { recursive: true });
+    fs2.writeFileSync(
+      path2.join(unicodeSkill, "SKILL.md"),
+      `---
+name: unicode-skill
+description: ${unicodeDescription}
+---
+
+Body.
+`
+    );
+    fs2.symlinkSync(unicodeSkill, path2.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
+    const unicodeBytes = run(INSTALL, ["list"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      locale: "C"
+    });
+    expectContains(unicodeBytes.output, `${unicodePrefix}...`, "byte cut kept an incomplete character");
+    expectNotContains(unicodeBytes.output, "\uFFFD", "byte cut emitted invalid UTF-8");
+    assertTableAligned(unicodeBytes.output, "byte locale");
+    const utf8 = utf8Locale();
+    if (utf8) {
+      const unicodeText = run(INSTALL, ["list"], {
+        home: inventoryHome,
+        path: fast,
+        readOnly: true,
+        exitCode: 0,
+        locale: utf8
+      });
+      expectContains(unicodeText.output, unicodeDescription, "character locale lost the full description");
+      assertTableAligned(unicodeText.output, "UTF-8 locale");
+    }
+    fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
     fs2.mkdirSync(path2.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill"));
     fs2.writeFileSync(
       path2.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill", "SKILL.md"),

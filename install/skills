@@ -211,15 +211,46 @@ json_escape() {
   printf '%s' "$value"
 }
 
+# A two-byte UTF-8 character has length one only when the locale decodes it.
+utf8_probe=$'\xc3\xa9'
+
+# Pad a rendered cell to width using the same unit as ${#}.
+pad_cell() {
+  local value=$1 width=$2
+  printf '%s' "$value"
+  if (( ${#value} < width )); then
+    printf '%*s' "$((width - ${#value}))" ''
+  fi
+}
+
 # Render a description cell capped at a fixed width, ending in "..." when
 # truncated; the full description stays in the JSON document.
 description_cell() {
-  local value=$1 width=$2
-  if (( ${#value} > width )); then
-    printf '%s...' "${value:0:$((width - 3))}"
-  else
+  local value=$1 width=$2 prefix length last byte required=0
+  if (( ${#value} <= width )); then
     printf '%s' "$value"
+    return 0
   fi
+  prefix=${value:0:$((width - 3))}
+  if (( ${#utf8_probe} > 1 )); then
+    length=${#prefix}
+    last=$((length - 1))
+    while (( last >= 0 && last >= length - 4 )); do
+      byte=$(printf '%d' "'${prefix:last:1}")
+      if (( byte < 0 )); then byte=$((byte + 256)); fi
+      if (( byte < 128 )); then required=1; break; fi
+      if (( byte < 192 )); then last=$((last - 1)); continue; fi
+      if (( byte < 224 )); then required=2; break; fi
+      if (( byte < 240 )); then required=3; break; fi
+      if (( byte < 248 )); then required=4; break; fi
+      required=1
+      break
+    done
+    if (( last >= 0 && length - last < required )); then
+      prefix=${prefix:0:last}
+    fi
+  fi
+  printf '%s...' "$prefix"
 }
 
 # Append one external entry row with its resolved path and a provable source.
@@ -494,16 +525,19 @@ list_inventory() {
       (( ${#row_target[$r]} > w_target )) && w_target=${#row_target[$r]}
       (( ${#row_status[$r]} > w_status )) && w_status=${#row_status[$r]}
     done
-    printf '%-*s  %-*s  %-*s  %-*s  %-*s\n' \
-      "$w_name" SKILL "$description_width" DESCRIPTION "$w_agent" AGENT \
-      "$w_target" TARGET "$w_status" STATUS
+    printf '%s  %s  %s  %s  %s\n' \
+      "$(pad_cell SKILL "$w_name")" \
+      "$(pad_cell DESCRIPTION "$description_width")" \
+      "$(pad_cell AGENT "$w_agent")" \
+      "$(pad_cell TARGET "$w_target")" \
+      "$(pad_cell STATUS "$w_status")"
     for ((r = 0; r < ${#row_skill[@]}; r++)); do
-      printf '%-*s  %-*s  %-*s  %-*s  %-*s\n' \
-        "$w_name" "${row_skill[$r]}" \
-        "$description_width" "$(description_cell "${row_description[$r]}" "$description_width")" \
-        "$w_agent" "${row_agent[$r]}" \
-        "$w_target" "${row_target[$r]}" \
-        "$w_status" "${row_status[$r]}"
+      printf '%s  %s  %s  %s  %s\n' \
+        "$(pad_cell "${row_skill[$r]}" "$w_name")" \
+        "$(pad_cell "$(description_cell "${row_description[$r]}" "$description_width")" "$description_width")" \
+        "$(pad_cell "${row_agent[$r]}" "$w_agent")" \
+        "$(pad_cell "${row_target[$r]}" "$w_target")" \
+        "$(pad_cell "${row_status[$r]}" "$w_status")"
     done
     printf '\nExternal tools and other entries sharing the scanned roots (not owned by this installer):\n\n'
     if [[ ${#external_name[@]} -eq 0 ]]; then
@@ -516,15 +550,17 @@ list_inventory() {
         (( ${#external_resolved[$r]} > w_e_resolved )) && w_e_resolved=${#external_resolved[$r]}
         (( ${#external_source[$r]} > w_e_source )) && w_e_source=${#external_source[$r]}
       done
-      printf '%-*s  %-*s  %-*s  %-*s\n' \
-        "$w_e_name" NAME "$w_e_path" PATH \
-        "$w_e_resolved" RESOLVED "$w_e_source" SOURCE
+      printf '%s  %s  %s  %s\n' \
+        "$(pad_cell NAME "$w_e_name")" \
+        "$(pad_cell PATH "$w_e_path")" \
+        "$(pad_cell RESOLVED "$w_e_resolved")" \
+        "$(pad_cell SOURCE "$w_e_source")"
       for ((r = 0; r < ${#external_name[@]}; r++)); do
-        printf '%-*s  %-*s  %-*s  %-*s\n' \
-          "$w_e_name" "${external_name[$r]}" \
-          "$w_e_path" "${external_path[$r]}" \
-          "$w_e_resolved" "${external_resolved[$r]}" \
-          "$w_e_source" "${external_source[$r]}"
+        printf '%s  %s  %s  %s\n' \
+          "$(pad_cell "${external_name[$r]}" "$w_e_name")" \
+          "$(pad_cell "${external_path[$r]}" "$w_e_path")" \
+          "$(pad_cell "${external_resolved[$r]}" "$w_e_resolved")" \
+          "$(pad_cell "${external_source[$r]}" "$w_e_source")"
       done
     fi
     printf '\nSummary: %s shipped, %s installed, %s missing, %s stale; %s external entries.\n' \
