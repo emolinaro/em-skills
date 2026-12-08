@@ -139,7 +139,7 @@ owned_link() {
 
 # Print the first frontmatter description of a SKILL.md as one line, or nothing.
 read_description() {
-  local file=$1 line value= quote= block=0 in_frontmatter=0
+  local file=$1 line value='' quote='' block=0 in_frontmatter=0
   local -a frontmatter=() parts=()
   [[ -f "$file" && -r "$file" ]] || return 0
   while IFS= read -r line || [[ -n "$line" ]]; do
@@ -313,13 +313,13 @@ list_inventory() {
   # there; only then are absent skills missing rather than shipped.
   local in_use=()
   for ((i = 0; i < ${#list_roots[@]}; i++)); do
-    in_use[$i]=0
+    in_use[i]=0
     root=${list_roots[$i]}
     [[ -d "$root" ]] || continue
     for ((j = 0; j < ${#source_names[@]}; j++)); do
       target=$root/${source_names[$j]}
       if [[ -e "$target" || -L "$target" ]]; then
-        in_use[$i]=1
+        in_use[i]=1
         break
       fi
     done
@@ -419,7 +419,7 @@ list_inventory() {
   fi
 
   if [[ "$json" == 1 ]]; then
-    local agents_json= sep=
+    local agents_json='' sep=''
     for agent in "${list_agents[@]}"; do
       agents_json="${agents_json}${sep}\"$(json_escape "$agent")\""
       sep=', '
@@ -468,7 +468,7 @@ list_inventory() {
       "$shipped_count" "$installed_count" "$missing_count" "$stale_count"
     printf '}\n'
   else
-    local agents_text= sep=
+    local agents_text='' sep=''
     for agent in "${list_agents[@]}"; do
       agents_text="${agents_text}${sep}${agent}"
       sep=', '

@@ -2,7 +2,7 @@
 
 Depth for `./install/skills`; the README carries the commands and the essentials.
 
-Selection examples (no arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`):
+Command examples (no arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`):
 
 ```sh
 ./install/skills --agent pi
@@ -53,5 +53,5 @@ Non-link entries under a selected root that this installer does not own also app
 
 Exit codes: the listing exits zero whenever it was produced, even with missing or stale rows, which are reported facts rather than failures; it exits non-zero only when the listing cannot be produced - an unreadable root, an unparseable agent selection, or an unknown flag (exit 2 with usage).
 `--strict` exits non-zero after printing everything when any row is missing or stale.
-`--json` prints one document with `skills` entries (`name`, `description` - null for a stated gap - `agents`, `target`, `status`), `external_tools` entries (`name`, `path`, `resolved`, `source`), and a `summary` count per status.
+`--json` prints one document with the `source_root`, the selected `agents`, `skills` entries (`name`, `description` - null for a stated gap - `agents`, `target`, `status`), `external_tools` entries (`name`, `path`, `resolved`, `source`), and a `summary` count per status.
 The `skills-inventory` skill wraps this verb for use inside an agent session.
