@@ -4,12 +4,12 @@ set -eo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: skills [--agent NAME[,NAME] ...] [--list|--check|--uninstall]
+Usage: skills [--agent NAME[,NAME] ...] [list|--check|--uninstall]
 Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
     --agent NAMES   Repeatable or comma-separated agent selection
-    --list          Print the read-only inventory for the selected roots
-    --json          With --list, print one machine-readable JSON document
-    --strict        With --list, exit non-zero when any row is missing or stale
+    list, --list    Print the read-only inventory for the selected roots
+    --json          With the list verb, print one machine-readable JSON document
+    --strict        With the list verb, exit non-zero when any row is missing or stale
     --check         Check selected skills and external mechanisms without writing
     --uninstall     Remove only links into this repository's skills
     -h, --help      Show usage

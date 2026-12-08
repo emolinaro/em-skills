@@ -37,6 +37,6 @@ The inventory is read-only: it never writes, installs, uninstalls, repairs, or m
 
 ## Act on a row
 
-For a `missing` or `stale` row, either reinstall through the installer from this checkout, or investigate before changing anything: a stale row can be a leftover from a retired skill, a link left by another checkout, or a foreign path someone placed in the root.
+For a `missing` or `stale` row, report it and name the repair to the human rather than performing it: reinstalling from this checkout resolves a missing row, while a stale row may be a leftover from a retired skill, a link left by another checkout, or a foreign path someone placed in the root, so it is investigated before anything changes.
 Reinstalling refuses to replace unrelated paths, so an occupied target needs a human decision first.
-This skill never performs the repair itself.
+This skill never runs an install, check, repair, or uninstall verb, never writes to a served root, and never performs the repair itself.
