@@ -180,7 +180,7 @@ export PROOF_PI_PROVIDER=ucloud-ai
 node proof/run.mjs --jobs 4 --timeout 180 --output proof/results/latest
 ```
 
-That one command builds the image, checks the mechanisms, runs all 93 probes,
+That one command builds the image, checks the mechanisms, runs all 96 probes,
 and writes its local result artifacts to the output directory, for example
 `proof/results/latest/`:
 

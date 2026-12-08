@@ -24,6 +24,7 @@ const SHELL_ALLOWLIST = new Set([
   "install/skills",
   "install/pi",
   "scripts/verify-mechanisms",
+  "skills/skills-inventory/scripts/inventory.sh",
 ]);
 
 const RUBY_SHEBANG = /^#!.*\b(?:ruby|jruby|macruby|rbx|irb)\b/i;

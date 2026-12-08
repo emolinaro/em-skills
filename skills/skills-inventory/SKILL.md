@@ -1,0 +1,42 @@
+---
+name: skills-inventory
+description: Use when asked which skills are available, what is installed where, or what is stale or missing in the served skill roots; runs the installer's read-only listing verb and never repairs, installs, or uninstalls anything; do not use for install, check, repair, or uninstall requests.
+---
+
+# Skills inventory
+
+Answer questions about the skill set itself - which skills exist, where each is installed, and what is stale or missing - by running the installer's own listing verb, never a second implementation.
+
+## Run the inventory
+
+Run the helper script one hop from this skill body:
+
+```sh
+scripts/inventory.sh
+```
+
+The script resolves this checkout from its own location - the installed skill is a symlink, so it resolves the real path first - and then runs the installer's listing verb with every flag passed through.
+The default output is the human table; `--json` prints one machine-readable document, `--strict` exits non-zero after printing when any row is missing or stale, and `--agent` narrows the listing to the selected agents exactly as the installer does.
+
+## Read the table
+
+Each row is one skill in one selected agent root, with the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path, the agent, the target path, and the status.
+
+- `installed`: a link is present and resolves to this release's SKILL.md.
+- `shipped`: the skill is in this release but not installed in that root, and that root holds no entry at all for another release skill.
+- `missing`: that root holds at least one entry for another release skill, this skill is expected there, and no link is present - drift such as a removed link or a skill added since the last install.
+- `stale`: an entry sits in a served root that is not a current install of this release - a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target.
+
+A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source such as a directory or a symlink.
+This installer does not own them, does not manage them, and does not claim to.
+
+## Reports are facts
+
+The inventory is read-only: it never writes, installs, uninstalls, repairs, or makes network calls.
+`missing` and `stale` rows are reported facts, not failures; the listing exits zero whenever it was produced, and only `--strict` turns missing or stale rows into a non-zero exit after everything is printed.
+
+## Act on a row
+
+For a `missing` or `stale` row, report it and name the repair to the human rather than performing it: reinstalling from this checkout resolves a missing row, while a stale row may be a leftover from a retired skill, a link left by another checkout, or a foreign path someone placed in the root, so it is investigated before anything changes.
+Reinstalling refuses to replace unrelated paths, so an occupied target needs a human decision first.
+This skill never runs an install, check, repair, or uninstall verb, never writes to a served root, and never performs the repair itself.

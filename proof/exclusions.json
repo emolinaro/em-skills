@@ -147,6 +147,12 @@
       "source_phrase": "do not use for ordinary project documentation",
       "alternative": "document-generate"
     },
+    "skills-inventory": {
+      "prompt": "Install every skill into this fresh home and repair anything that is missing.",
+      "source": "skills/skills-inventory/SKILL.md:3",
+      "source_phrase": "do not use for install, check, repair, or uninstall requests",
+      "alternative": ""
+    },
     "test-audit": {
       "prompt": "Drive the checkout page through the browser and capture functional evidence without fixing anything.",
       "source": "skills/test-audit/SKILL.md:3",

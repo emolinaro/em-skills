@@ -4,12 +4,31 @@ set -eo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: skills [--agent NAME[,NAME] ...] [--check|--uninstall]
+Usage: skills [--agent NAME[,NAME] ...] [list|--check|--uninstall]
 Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
     --agent NAMES   Repeatable or comma-separated agent selection
+    list, --list    Print the read-only inventory for the selected roots
+    --json          With the list verb, print one machine-readable JSON document
+    --strict        With the list verb, exit non-zero when any row is missing or stale
     --check         Check selected skills and external mechanisms without writing
     --uninstall     Remove only links into this repository's skills
     -h, --help      Show usage
+
+Inventory statuses, one row per skill per selected agent root:
+    shipped     in this release, not installed in that root, and that root
+                holds no entry at all for another release skill
+    installed   a link is present and resolves to this release's SKILL.md
+    missing     that root holds at least one entry for another release skill,
+                this skill is expected there, and no link is present
+    stale       an entry in a served root that is not a current install of
+                this release: a link this release does not contain, a link
+                resolving outside the release tree, or a foreign path
+                occupying a skill's target
+The listing also reports, in a second section, the external tools and other
+entries that share the scanned roots, each with its resolved path and source;
+this installer does not own them. The listing is read-only: it never writes,
+installs, uninstalls, or makes network calls, and it exits zero whenever it
+was produced; only --strict turns missing or stale rows into a non-zero exit.
 USAGE
 }
 
@@ -118,6 +137,444 @@ owned_link() {
   [[ "$resolved" == "$source_root/"* ]]
 }
 
+# Print the first frontmatter description of a SKILL.md as one line, or nothing.
+read_description() {
+  local file=$1 line value='' quote='' block=0 in_frontmatter=0
+  local -a frontmatter=() parts=()
+  [[ -f "$file" && -r "$file" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line=${line%$'\r'}
+    if [[ "$in_frontmatter" == 0 ]]; then
+      [[ "$line" == '---' ]] || return 0
+      in_frontmatter=1
+      continue
+    fi
+    [[ "$line" != '---' ]] || break
+    frontmatter+=("$line")
+  done < "$file"
+
+  local i=0 count=${#frontmatter[@]}
+  while [[ $i -lt $count ]]; do
+    line=${frontmatter[$i]}
+    i=$((i + 1))
+    case "$line" in
+      description:*) ;;
+      *) continue ;;
+    esac
+    value=${line#description:}
+    value=${value#"${value%%[![:space:]]*}"}
+    value=${value%"${value##*[![:space:]]}"}
+    case "$value" in
+      '|'* | '>'*)
+        block=1
+        value=
+        ;;
+      \"*) quote='"' ;;
+      \'*) quote="'" ;;
+    esac
+    if [[ -z "$value" && "$block" == 0 && -z "$quote" ]]; then
+      return 0
+    fi
+    while [[ $i -lt $count ]]; do
+      line=${frontmatter[$i]}
+      case "$line" in
+        [[:space:]]*) ;;
+        '') [[ "$block" == 1 ]] || break ;;
+        *) break ;;
+      esac
+      i=$((i + 1))
+      line=${line#"${line%%[![:space:]]*}"}
+      line=${line%"${line##*[![:space:]]}"}
+      [[ -z "$line" ]] || parts+=("$line")
+    done
+    for line in "${parts[@]}"; do
+      value="${value:+$value }$line"
+    done
+    if [[ -n "$quote" ]]; then
+      value=${value#"$quote"}
+      value=${value%"$quote"}
+    fi
+    printf '%s\n' "$value"
+    return 0
+  done
+  return 0
+}
+
+# Escape a value for use inside a JSON string.
+json_escape() {
+  local value=$1
+  value=${value//\\/\\\\}
+  value=${value//\"/\\\"}
+  value=${value//$'\n'/\\n}
+  value=${value//$'\r'/\\r}
+  value=${value//$'\t'/\\t}
+  printf '%s' "$value"
+}
+
+# A two-byte UTF-8 character has length one only when the locale decodes it.
+utf8_probe=$'\xc3\xa9'
+
+# Pad a rendered cell to width using the same unit as ${#}.
+pad_cell() {
+  local value=$1 width=$2
+  printf '%s' "$value"
+  if (( ${#value} < width )); then
+    printf '%*s' "$((width - ${#value}))" ''
+  fi
+}
+
+# Render a description cell capped at a fixed width, ending in "..." when
+# truncated; the full description stays in the JSON document.
+description_cell() {
+  local value=$1 width=$2 prefix length last byte required=0
+  if (( ${#value} <= width )); then
+    printf '%s' "$value"
+    return 0
+  fi
+  prefix=${value:0:$((width - 3))}
+  if (( ${#utf8_probe} > 1 )); then
+    length=${#prefix}
+    last=$((length - 1))
+    while (( last >= 0 && last >= length - 4 )); do
+      byte=$(printf '%d' "'${prefix:last:1}")
+      if (( byte < 0 )); then byte=$((byte + 256)); fi
+      if (( byte < 128 )); then required=1; break; fi
+      if (( byte < 192 )); then last=$((last - 1)); continue; fi
+      if (( byte < 224 )); then required=2; break; fi
+      if (( byte < 240 )); then required=3; break; fi
+      if (( byte < 248 )); then required=4; break; fi
+      required=1
+      break
+    done
+    if (( last >= 0 && length - last < required )); then
+      prefix=${prefix:0:last}
+    fi
+  fi
+  printf '%s...' "$prefix"
+}
+
+# Append one external entry row with its resolved path and a provable source.
+external_row() {
+  local entry=$1
+  external_name+=("${entry##*/}")
+  external_path+=("$entry")
+  if [[ -L "$entry" ]]; then
+    if [[ -e "$entry" ]]; then
+      external_source+=(symlink)
+    else
+      external_source+=('broken symlink')
+    fi
+    if resolve_path "$entry" true 2>/dev/null; then
+      external_resolved+=("$resolved")
+    else
+      external_resolved+=("$entry")
+    fi
+  elif [[ -d "$entry" ]]; then
+    external_source+=(directory)
+    if resolve_path "$entry" 2>/dev/null; then
+      external_resolved+=("$resolved")
+    else
+      external_resolved+=("$entry")
+    fi
+  elif [[ -f "$entry" ]]; then
+    external_source+=(file)
+    external_resolved+=("$entry")
+  else
+    external_source+=(other)
+    external_resolved+=("$entry")
+  fi
+}
+
+# Print the read-only inventory for the selected roots (list mode).
+list_inventory() {
+  local agent root source target name entry status description comma
+  local i j r shared_root include_shared is_release canonical seen_root found
+  local list_agents=() list_roots=() source_names=()
+  local scan_roots=() scan_agents=()
+  local row_skill=() row_description=() row_gap=() row_agent=() row_target=() row_status=()
+  local external_name=() external_path=() external_resolved=() external_source=()
+  local shipped_count=0 installed_count=0 missing_count=0 stale_count=0
+
+  # Fixed agent order regardless of how the selection was written.
+  for agent in "${all_agents[@]}"; do
+    for ((i = 0; i < ${#selected[@]}; i++)); do
+      if [[ "${selected[$i]}" == "$agent" ]]; then
+        list_agents+=("$agent")
+        list_roots+=("${roots[$i]}")
+        break
+      fi
+    done
+  done
+  for source in "${sources[@]}"; do
+    source_names+=("${source##*/}")
+  done
+
+  # Every served root is scanned once, even when two different selections
+  # resolve to the same directory; the first agent keeps the stale-row label.
+  for ((i = 0; i < ${#list_roots[@]}; i++)); do
+    root=${list_roots[$i]}
+    canonical=$root
+    if resolve_path "$root" true 2>/dev/null; then canonical=$resolved; fi
+    found=0
+    for seen_root in "${scan_roots[@]}"; do
+      if [[ "$canonical" == "$seen_root" ]]; then
+        found=1
+        break
+      fi
+    done
+    if [[ "$found" == 0 ]]; then
+      scan_roots+=("$canonical")
+      scan_agents+=("${list_agents[$i]}")
+    fi
+  done
+
+  # Roots that exist must be readable; the listing never works around them.
+  for root in "${list_roots[@]}"; do
+    if [[ -d "$root" ]] && { [[ ! -r "$root" ]] || [[ ! -x "$root" ]]; }; then
+      fail "cannot read root $root"
+    fi
+  done
+
+  # The mechanism-owner shims live in a shared user root that pi, OpenCode, and
+  # Codex also read; scan it when one of those agents is selected.
+  shared_root=$user_home/.agents/skills
+  include_shared=0
+  for agent in "${list_agents[@]}"; do
+    case "$agent" in
+      pi | opencode | codex) include_shared=1 ;;
+    esac
+  done
+  if [[ "$include_shared" == 1 ]]; then
+    if [[ -e "$shared_root" || -L "$shared_root" ]] &&
+      { [[ ! -d "$shared_root" ]] || [[ ! -r "$shared_root" ]] || [[ ! -x "$shared_root" ]]; }; then
+      fail "cannot read external root $shared_root"
+    fi
+  fi
+
+  # A root is an active install of this set when any release skill has an entry
+  # there; only then are absent skills missing rather than shipped.
+  local in_use=()
+  for ((i = 0; i < ${#list_roots[@]}; i++)); do
+    in_use[i]=0
+    root=${list_roots[$i]}
+    [[ -d "$root" ]] || continue
+    for ((j = 0; j < ${#source_names[@]}; j++)); do
+      target=$root/${source_names[$j]}
+      if [[ -e "$target" || -L "$target" ]]; then
+        in_use[i]=1
+        break
+      fi
+    done
+  done
+
+  # One row per release skill per selected agent root.
+  for ((j = 0; j < ${#sources[@]}; j++)); do
+    name=${source_names[$j]}
+    source=${sources[$j]}
+    for ((i = 0; i < ${#list_roots[@]}; i++)); do
+      root=${list_roots[$i]}
+      target=$root/$name
+      description=
+      if [[ ! -e "$target" && ! -L "$target" ]]; then
+        if [[ "${in_use[$i]}" == 1 ]]; then
+          status=missing
+          missing_count=$((missing_count + 1))
+        else
+          status=shipped
+          shipped_count=$((shipped_count + 1))
+        fi
+        description=$(read_description "$source/SKILL.md") || description=
+      elif correct_link "$target" "$source"; then
+        status=installed
+        installed_count=$((installed_count + 1))
+        description=$(read_description "$target/SKILL.md") || description=
+      else
+        status=stale
+        stale_count=$((stale_count + 1))
+        description=$(read_description "$target/SKILL.md") || description=
+      fi
+      row_skill+=("$name")
+      row_agent+=("${list_agents[$i]}")
+      row_target+=("$target")
+      row_status+=("$status")
+      if [[ -n "$description" ]]; then
+        row_description+=("$description")
+        row_gap+=(0)
+      else
+        row_description+=('(unavailable)')
+        row_gap+=(1)
+      fi
+    done
+  done
+
+  # Extra links in served roots are stale rows of their own; other entries
+  # the installer does not own are external rows.
+  for ((i = 0; i < ${#scan_roots[@]}; i++)); do
+    root=${scan_roots[$i]}
+    [[ -d "$root" ]] || continue
+    for entry in "$root"/*; do
+      [[ -e "$entry" || -L "$entry" ]] || continue
+      name=${entry##*/}
+      is_release=0
+      for ((j = 0; j < ${#source_names[@]}; j++)); do
+        if [[ "$name" == "${source_names[$j]}" ]]; then
+          is_release=1
+          break
+        fi
+      done
+      [[ "$is_release" == 1 ]] && continue
+      if [[ -L "$entry" ]]; then
+        description=$(read_description "$entry/SKILL.md") || description=
+        row_skill+=("$name")
+        row_agent+=("${scan_agents[$i]}")
+        row_target+=("$entry")
+        row_status+=(stale)
+        stale_count=$((stale_count + 1))
+        if [[ -n "$description" ]]; then
+          row_description+=("$description")
+          row_gap+=(0)
+        else
+          row_description+=('(unavailable)')
+          row_gap+=(1)
+        fi
+      else
+        external_row "$entry"
+      fi
+    done
+  done
+  if [[ "$include_shared" == 1 && -d "$shared_root" ]]; then
+    canonical=$shared_root
+    if resolve_path "$shared_root" true 2>/dev/null; then canonical=$resolved; fi
+    found=0
+    for seen_root in "${scan_roots[@]}"; do
+      if [[ "$canonical" == "$seen_root" ]]; then
+        found=1
+        break
+      fi
+    done
+    if [[ "$found" == 0 ]]; then
+      for entry in "$shared_root"/*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        external_row "$entry"
+      done
+    fi
+  fi
+
+  if [[ "$json" == 1 ]]; then
+    local agents_json='' sep=''
+    for agent in "${list_agents[@]}"; do
+      agents_json="${agents_json}${sep}\"$(json_escape "$agent")\""
+      sep=', '
+    done
+    printf '{\n'
+    printf '  "source_root": "%s",\n' "$(json_escape "$source_root")"
+    printf '  "agents": [%s],\n' "$agents_json"
+    if [[ ${#row_skill[@]} -eq 0 ]]; then
+      printf '  "skills": [],\n'
+    else
+      printf '  "skills": [\n'
+      local description_json=
+      for ((r = 0; r < ${#row_skill[@]}; r++)); do
+        if [[ $r -eq $((${#row_skill[@]} - 1)) ]]; then comma=; else comma=,; fi
+        if [[ "${row_gap[$r]}" == 1 ]]; then
+          description_json=null
+        else
+          description_json="\"$(json_escape "${row_description[$r]}")\""
+        fi
+        printf '    {"name": "%s", "description": %s, "agents": ["%s"], "target": "%s", "status": "%s"}%s\n' \
+          "$(json_escape "${row_skill[$r]}")" \
+          "$description_json" \
+          "$(json_escape "${row_agent[$r]}")" \
+          "$(json_escape "${row_target[$r]}")" \
+          "$(json_escape "${row_status[$r]}")" \
+          "$comma"
+      done
+      printf '  ],\n'
+    fi
+    if [[ ${#external_name[@]} -eq 0 ]]; then
+      printf '  "external_tools": [],\n'
+    else
+      printf '  "external_tools": [\n'
+      for ((r = 0; r < ${#external_name[@]}; r++)); do
+        if [[ $r -eq $((${#external_name[@]} - 1)) ]]; then comma=; else comma=,; fi
+        printf '    {"name": "%s", "path": "%s", "resolved": "%s", "source": "%s"}%s\n' \
+          "$(json_escape "${external_name[$r]}")" \
+          "$(json_escape "${external_path[$r]}")" \
+          "$(json_escape "${external_resolved[$r]}")" \
+          "$(json_escape "${external_source[$r]}")" \
+          "$comma"
+      done
+      printf '  ],\n'
+    fi
+    printf '  "summary": {"shipped": %s, "installed": %s, "missing": %s, "stale": %s}\n' \
+      "$shipped_count" "$installed_count" "$missing_count" "$stale_count"
+    printf '}\n'
+  else
+    local agents_text='' sep=''
+    for agent in "${list_agents[@]}"; do
+      agents_text="${agents_text}${sep}${agent}"
+      sep=', '
+    done
+    printf 'em-skills: inventory from %s\n' "$source_root"
+    printf 'em-skills: agents: %s\n\n' "$agents_text"
+    local description_width=66
+    local w_name=5 w_agent=5 w_target=6 w_status=6
+    for ((r = 0; r < ${#row_skill[@]}; r++)); do
+      (( ${#row_skill[$r]} > w_name )) && w_name=${#row_skill[$r]}
+      (( ${#row_agent[$r]} > w_agent )) && w_agent=${#row_agent[$r]}
+      (( ${#row_target[$r]} > w_target )) && w_target=${#row_target[$r]}
+      (( ${#row_status[$r]} > w_status )) && w_status=${#row_status[$r]}
+    done
+    printf '%s  %s  %s  %s  %s\n' \
+      "$(pad_cell SKILL "$w_name")" \
+      "$(pad_cell DESCRIPTION "$description_width")" \
+      "$(pad_cell AGENT "$w_agent")" \
+      "$(pad_cell TARGET "$w_target")" \
+      "$(pad_cell STATUS "$w_status")"
+    for ((r = 0; r < ${#row_skill[@]}; r++)); do
+      printf '%s  %s  %s  %s  %s\n' \
+        "$(pad_cell "${row_skill[$r]}" "$w_name")" \
+        "$(pad_cell "$(description_cell "${row_description[$r]}" "$description_width")" "$description_width")" \
+        "$(pad_cell "${row_agent[$r]}" "$w_agent")" \
+        "$(pad_cell "${row_target[$r]}" "$w_target")" \
+        "$(pad_cell "${row_status[$r]}" "$w_status")"
+    done
+    printf '\nExternal tools and other entries sharing the scanned roots (not owned by this installer):\n\n'
+    if [[ ${#external_name[@]} -eq 0 ]]; then
+      printf '(none)\n'
+    else
+      local w_e_name=4 w_e_path=4 w_e_resolved=8 w_e_source=6
+      for ((r = 0; r < ${#external_name[@]}; r++)); do
+        (( ${#external_name[$r]} > w_e_name )) && w_e_name=${#external_name[$r]}
+        (( ${#external_path[$r]} > w_e_path )) && w_e_path=${#external_path[$r]}
+        (( ${#external_resolved[$r]} > w_e_resolved )) && w_e_resolved=${#external_resolved[$r]}
+        (( ${#external_source[$r]} > w_e_source )) && w_e_source=${#external_source[$r]}
+      done
+      printf '%s  %s  %s  %s\n' \
+        "$(pad_cell NAME "$w_e_name")" \
+        "$(pad_cell PATH "$w_e_path")" \
+        "$(pad_cell RESOLVED "$w_e_resolved")" \
+        "$(pad_cell SOURCE "$w_e_source")"
+      for ((r = 0; r < ${#external_name[@]}; r++)); do
+        printf '%s  %s  %s  %s\n' \
+          "$(pad_cell "${external_name[$r]}" "$w_e_name")" \
+          "$(pad_cell "${external_path[$r]}" "$w_e_path")" \
+          "$(pad_cell "${external_resolved[$r]}" "$w_e_resolved")" \
+          "$(pad_cell "${external_source[$r]}" "$w_e_source")"
+      done
+    fi
+    printf '\nSummary: %s shipped, %s installed, %s missing, %s stale; %s external entries.\n' \
+      "$shipped_count" "$installed_count" "$missing_count" "$stale_count" \
+      "${#external_name[@]}"
+  fi
+
+  if [[ "$strict" == 1 ]] && [[ $missing_count -gt 0 || $stale_count -gt 0 ]]; then
+    printf 'em-skills: strict: %s missing and %s stale rows\n' "$missing_count" "$stale_count" >&2
+    exit 1
+  fi
+  exit 0
+}
+
 all_agents=(pi opencode codex claude-code)
 selected=()
 select_agent() {
@@ -138,6 +595,8 @@ select_agent() {
 }
 
 mode=install
+json=0
+strict=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --agent | --agent=*)
@@ -160,6 +619,19 @@ while [[ $# -gt 0 ]]; do
       mode=${1#--}
       shift
       ;;
+    list | --list)
+      [[ "$mode" == install ]] || argument_error 'choose one verb: --list, --check, or --uninstall'
+      mode=list
+      shift
+      ;;
+    --json)
+      json=1
+      shift
+      ;;
+    --strict)
+      strict=1
+      shift
+      ;;
     -h | --help)
       usage
       exit 0
@@ -172,6 +644,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ ${#selected[@]} -eq 0 ]]; then selected=("${all_agents[@]}"); fi
+if [[ "$mode" != list && ( "$json" == 1 || "$strict" == 1 ) ]]; then
+  argument_error '--json and --strict require the list verb'
+fi
 
 resolve_path "${BASH_SOURCE[0]}" || fail 'cannot resolve installer path'
 physical_directory "${resolved%/*}/.." || fail 'cannot resolve checkout directory'
@@ -214,6 +689,10 @@ for source in "$source_root"/*; do
   [[ -d "$source" && -f "$source/SKILL.md" ]] || continue
   sources+=("$source")
 done
+
+if [[ "$mode" == list ]]; then
+  list_inventory
+fi
 
 # Preflight every selected destination before creating any directories or links.
 # Config roots must also stay clear of links this installation will create.

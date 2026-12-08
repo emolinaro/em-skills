@@ -2,7 +2,7 @@
 
 Depth for `./install/skills`; the README carries the commands and the essentials.
 
-Selection examples (no arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`):
+Command examples (no arguments selects all four agents; `--agent` accepts repeated selections, comma-separated names, and `all`):
 
 ```sh
 ./install/skills --agent pi
@@ -10,6 +10,10 @@ Selection examples (no arguments selects all four agents; `--agent` accepts repe
 ./install/skills --agent pi,codex,claude-code
 ./install/skills --agent all --check
 ./install/skills --agent claude-code --uninstall
+./install/skills list
+./install/skills --list --agent pi
+./install/skills list --json
+./install/skills list --strict
 ./install/skills --help
 ```
 
@@ -26,3 +30,29 @@ Neither check writes, installs, repairs, or makes network calls. Install and uni
 Empty skill roots and unrelated config files stay intact. Symlinked config-root components are refused so they cannot redirect writes or removals into another tree.
 Config roots nested beneath a skill link planned by the same install are also refused before writing.
 Environment overrides must be absolute paths (a leading `~/` is expanded); no config file is edited.
+
+## Listing the inventory
+
+`list` (positional verb, with `--list` as an alias) prints one read-only inventory for the selected roots; it never writes, installs, uninstalls, repairs, or makes network calls, and it works with no `--agent` selection (default: all four agents, same as install).
+`--json` replaces the table with one stable machine-readable document carrying the same content and no table art, and `--strict` changes the exit code (below).
+
+The table has one row per skill per selected agent root: the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path (from this release's copy when nothing is installed there yet), the agent, the target path, and the status.
+The text table caps the description cell at a fixed readable width ending in `...` when truncated, so columns line up; `--json` carries the full description unchanged.
+Release skills are sorted by name and agents follow the installer's fixed order (pi, opencode, codex, claude-code); extra links found in served roots are reported after them as their own stale rows.
+A broken link or an unreadable SKILL.md leaves the description as a stated gap rather than invented text.
+
+The four statuses:
+
+- `installed`: a link is present and resolves to this release's SKILL.md.
+- `shipped`: the skill is in this release but not installed in that root, and that root holds no entry at all for another release skill.
+- `missing`: that root holds at least one entry for another release skill, this skill is expected there, and no link is present - drift such as a removed link or a skill added since the last install.
+- `stale`: an entry sits in a served root that is not a current install of this release: a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target.
+
+A second section lists the external tools and other real entries that share the scanned roots, each with its path, resolved path, and a provable source label (`directory`, `file`, `symlink`, `broken symlink`, or `other`); this installer does not own them and never claims to.
+The mechanism-owner shims installed under `~/.agents/skills` are the canonical entries, and that shared root is scanned whenever pi, opencode, or codex is selected because those agents read it.
+Non-link entries under a selected root that this installer does not own also appear there, unless they sit at a release skill's target; links in a selected root never do, because they belong to the skills table as installed or stale rows, so no entry is ever listed twice.
+
+Exit codes: the listing exits zero whenever it was produced, even with missing or stale rows, which are reported facts rather than failures; it exits non-zero only when the listing cannot be produced - an unreadable root, an unparseable agent selection, or an invalid or unknown flag (exit 2 with usage).
+`--strict` exits non-zero after printing everything when any row is missing or stale.
+`--json` prints one document with the `source_root`, the selected `agents`, `skills` entries (`name`, `description` - null for a stated gap - `agents`, `target`, `status`), `external_tools` entries (`name`, `path`, `resolved`, `source`), and a `summary` count per status.
+The `skills-inventory` skill wraps this verb for use inside an agent session.

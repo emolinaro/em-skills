@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+Minor release adding a skills and tools inventory in both shapes: a listing verb on the installer and a skill that reports the same table inside an agent session. No existing skill, verb, or check changed behavior.
+
+- Adds `./install/skills list` (alias `--list`) with `--json` and `--strict`: one read-only table from the real state, one row per skill per selected agent root, with the name, the one-line description read from the served SKILL.md frontmatter, the agent, the target path, and a status of shipped, installed, missing, or stale - where stale means a link in a served root this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target. A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source, and never claims ownership of them. The listing exits zero whenever it was produced, missing and stale rows are reported facts, and only `--strict` turns them into a non-zero exit. The existing verbs, their output, and their exit codes are unchanged.
+- Adds the `skills-inventory` skill, a thin wrapper that resolves the checkout from the installed symlink and runs the same listing verb with every flag passed through; it reports and never repairs.
+- Adds the `skill-inventory` intent; the registry now carries 36 intents over 32 skills.
+- README and `docs/install.md` document the listing verb; `docs/agent-discovery.md` counts are re-derived for the 32-skill tree. Nothing else changed.
+
 ## 0.2.0
 
 Documentation release recording measured behaviour of the set; no skill, registry, installer, or tooling changed.

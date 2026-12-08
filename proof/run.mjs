@@ -213,8 +213,12 @@ function loadMatrix(options) {
     };
   });
 
-  if (!options.skills && rows.length !== 31) {
-    throw new Error(`Expected 31 local skills, found ${rows.length}`);
+  if (!options.skills && rows.length !== 32) {
+    throw new Error(`Expected 32 local skills, found ${rows.length}`);
+  }
+  const unknownExclusions = Object.keys(EXCLUSIONS).filter((name) => !skillNames.includes(name));
+  if (unknownExclusions.length > 0) {
+    throw new Error(`Exclusion probe names unknown skill(s): ${unknownExclusions.join(", ")}`);
   }
   return rows;
 }
