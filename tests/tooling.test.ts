@@ -1229,6 +1229,50 @@ test("end-to-end tooling", async (t) => {
     assert.equal(occupiedRow?.status, "stale", "foreign directory occupying a target is not stale");
     assert.equal(occupiedRow?.description, null, "occupied target invented a description");
 
+    // Frontmatter block scalars resolve to their text, and a body line that
+    // looks like the key does not leak into the listing.
+    const blockSkill = path.join(scratch, "block-skill");
+    fs.mkdirSync(blockSkill, { recursive: true });
+    fs.writeFileSync(
+      path.join(blockSkill, "SKILL.md"),
+      "---\nname: block-skill\ndescription: |\n  Use when reporting a literal block scalar\n  that spans two lines.\n---\n\nBody.\n",
+    );
+    const foldedSkill = path.join(scratch, "folded-skill");
+    fs.mkdirSync(foldedSkill, { recursive: true });
+    fs.writeFileSync(
+      path.join(foldedSkill, "SKILL.md"),
+      "---\nname: folded-skill\ndescription: >-\n  Use when reporting a folded block scalar\n  that spans two lines.\n---\n\nBody.\n",
+    );
+    const decoySkill = path.join(scratch, "decoy-skill");
+    fs.mkdirSync(decoySkill, { recursive: true });
+    fs.writeFileSync(
+      path.join(decoySkill, "SKILL.md"),
+      "---\nname: decoy-skill\n---\n\nBody.\n\ndescription: Not the frontmatter description.\n",
+    );
+    fs.symlinkSync(blockSkill, path.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
+    fs.symlinkSync(foldedSkill, path.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
+    fs.symlinkSync(decoySkill, path.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
+    const scalarJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const scalarDocument = JSON.parse(scalarJson.output) as InventoryDocument;
+    for (const [name, expected] of [
+      ["block-test-skill", "Use when reporting a literal block scalar that spans two lines."],
+      ["folded-test-skill", "Use when reporting a folded block scalar that spans two lines."],
+    ]) {
+      assert.equal(
+        scalarDocument.skills.find((entry) => entry.name === name)?.description,
+        expected,
+        `${name} frontmatter was reported as its indicator`,
+      );
+    }
+    assert.equal(
+      scalarDocument.skills.find((entry) => entry.name === "decoy-test-skill")?.description,
+      null,
+      "a body line was read as the frontmatter description",
+    );
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
+    fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
+
     // Non-link entries the installer does not own are external, and the shared
     // root is dropped from the scan when only claude-code is selected.
     fs.mkdirSync(path.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill"));
@@ -1279,6 +1323,43 @@ test("end-to-end tooling", async (t) => {
     const help = run(INSTALL, ["--help"], { home: inventoryHome, path: fast, exitCode: 0 });
     expectContains(help.output, "--list", "usage omits the listing verb");
     expectContains(help.output, "stale", "usage omits the stale status");
+
+    // One directory reached twice is scanned once, whether through the shared
+    // root or through two selections resolving to the same path.
+    const sharedRootRun = run(INSTALL, ["list", "--json", "--agent", "pi"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      overrides: { PI_CODING_AGENT_DIR: path.join(inventoryHome, ".agents") },
+    });
+    const sharedRootDocument = JSON.parse(sharedRootRun.output) as InventoryDocument;
+    assert.deepEqual(
+      sharedRootDocument.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "shared root scan duplicated entries already scanned as a selected root",
+    );
+    const sharedConfig = path.join(inventoryHome, ".config/opencode/skills");
+    fs.mkdirSync(path.join(sharedConfig, "personal-shared-root"), { recursive: true });
+    const sharedConfigRun = run(INSTALL, ["list", "--json", "--agent", "pi,opencode"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      overrides: { PI_CODING_AGENT_DIR: path.join(inventoryHome, ".config/opencode") },
+    });
+    const sharedConfigDocument = JSON.parse(sharedConfigRun.output) as InventoryDocument;
+    assert.equal(
+      sharedConfigDocument.external_tools.filter((entry) => entry.name === "personal-shared-root").length,
+      1,
+      "two selections resolving to one root duplicated its external entries",
+    );
+    assert.equal(
+      new Set(sharedConfigDocument.external_tools.map((entry) => entry.path)).size,
+      sharedConfigDocument.external_tools.length,
+      "the listing reported one external path more than once",
+    );
+    fs.rmSync(sharedConfig, { recursive: true, force: true });
   });
 
   await t.test("discovery report", () => {

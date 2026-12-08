@@ -1206,6 +1206,47 @@ intents:
     const occupiedRow = staleDocument.skills.find((entry) => entry.name === SKILLS[2] && entry.agents[0] === "opencode");
     assert.equal(occupiedRow?.status, "stale", "foreign directory occupying a target is not stale");
     assert.equal(occupiedRow?.description, null, "occupied target invented a description");
+    const blockSkill = path2.join(scratch, "block-skill");
+    fs2.mkdirSync(blockSkill, { recursive: true });
+    fs2.writeFileSync(
+      path2.join(blockSkill, "SKILL.md"),
+      "---\nname: block-skill\ndescription: |\n  Use when reporting a literal block scalar\n  that spans two lines.\n---\n\nBody.\n"
+    );
+    const foldedSkill = path2.join(scratch, "folded-skill");
+    fs2.mkdirSync(foldedSkill, { recursive: true });
+    fs2.writeFileSync(
+      path2.join(foldedSkill, "SKILL.md"),
+      "---\nname: folded-skill\ndescription: >-\n  Use when reporting a folded block scalar\n  that spans two lines.\n---\n\nBody.\n"
+    );
+    const decoySkill = path2.join(scratch, "decoy-skill");
+    fs2.mkdirSync(decoySkill, { recursive: true });
+    fs2.writeFileSync(
+      path2.join(decoySkill, "SKILL.md"),
+      "---\nname: decoy-skill\n---\n\nBody.\n\ndescription: Not the frontmatter description.\n"
+    );
+    fs2.symlinkSync(blockSkill, path2.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
+    fs2.symlinkSync(foldedSkill, path2.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
+    fs2.symlinkSync(decoySkill, path2.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
+    const scalarJson = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const scalarDocument = JSON.parse(scalarJson.output);
+    for (const [name, expected] of [
+      ["block-test-skill", "Use when reporting a literal block scalar that spans two lines."],
+      ["folded-test-skill", "Use when reporting a folded block scalar that spans two lines."]
+    ]) {
+      assert.equal(
+        scalarDocument.skills.find((entry) => entry.name === name)?.description,
+        expected,
+        `${name} frontmatter was reported as its indicator`
+      );
+    }
+    assert.equal(
+      scalarDocument.skills.find((entry) => entry.name === "decoy-test-skill")?.description,
+      null,
+      "a body line was read as the frontmatter description"
+    );
+    fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "block-test-skill"));
+    fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "folded-test-skill"));
+    fs2.rmSync(path2.join(inventoryHome, ROOT_PATHS.pi, "decoy-test-skill"));
     fs2.mkdirSync(path2.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill"));
     fs2.writeFileSync(
       path2.join(inventoryHome, ROOT_PATHS["claude-code"], "personal-claude-skill", "SKILL.md"),
@@ -1250,6 +1291,40 @@ intents:
     const help = run(INSTALL, ["--help"], { home: inventoryHome, path: fast, exitCode: 0 });
     expectContains(help.output, "--list", "usage omits the listing verb");
     expectContains(help.output, "stale", "usage omits the stale status");
+    const sharedRootRun = run(INSTALL, ["list", "--json", "--agent", "pi"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      overrides: { PI_CODING_AGENT_DIR: path2.join(inventoryHome, ".agents") }
+    });
+    const sharedRootDocument = JSON.parse(sharedRootRun.output);
+    assert.deepEqual(
+      sharedRootDocument.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "shared root scan duplicated entries already scanned as a selected root"
+    );
+    const sharedConfig = path2.join(inventoryHome, ".config/opencode/skills");
+    fs2.mkdirSync(path2.join(sharedConfig, "personal-shared-root"), { recursive: true });
+    const sharedConfigRun = run(INSTALL, ["list", "--json", "--agent", "pi,opencode"], {
+      home: inventoryHome,
+      path: fast,
+      readOnly: true,
+      exitCode: 0,
+      overrides: { PI_CODING_AGENT_DIR: path2.join(inventoryHome, ".config/opencode") }
+    });
+    const sharedConfigDocument = JSON.parse(sharedConfigRun.output);
+    assert.equal(
+      sharedConfigDocument.external_tools.filter((entry) => entry.name === "personal-shared-root").length,
+      1,
+      "two selections resolving to one root duplicated its external entries"
+    );
+    assert.equal(
+      new Set(sharedConfigDocument.external_tools.map((entry) => entry.path)).size,
+      sharedConfigDocument.external_tools.length,
+      "the listing reported one external path more than once"
+    );
+    fs2.rmSync(sharedConfig, { recursive: true, force: true });
   });
   await t.test("discovery report", () => {
     const matrixHome = path2.join(scratch, "matrix");

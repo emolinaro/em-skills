@@ -1,6 +1,6 @@
 ---
 name: skills-inventory
-description: Use when asked which skills are available, what is installed where, or what is stale or missing in the served skill roots; runs the installer's read-only listing verb and never repairs, installs, or uninstalls anything.
+description: Use when asked which skills are available, what is installed where, or what is stale or missing in the served skill roots; runs the installer's read-only listing verb and never repairs, installs, or uninstalls anything; do not use for install, check, repair, or uninstall requests.
 ---
 
 # Skills inventory

@@ -137,25 +137,66 @@ owned_link() {
   [[ "$resolved" == "$source_root/"* ]]
 }
 
-# Print the first frontmatter description line of a SKILL.md, or nothing.
+# Print the first frontmatter description of a SKILL.md as one line, or nothing.
 read_description() {
-  local file=$1 line value
+  local file=$1 line value= quote= block=0 in_frontmatter=0
+  local -a frontmatter=() parts=()
   [[ -f "$file" && -r "$file" ]] || return 0
   while IFS= read -r line || [[ -n "$line" ]]; do
-    case "$line" in
-      description:*)
-        value=${line#description:}
-        value=${value#"${value%%[![:space:]]*}"}
-        value=${value%"${value##*[![:space:]]}"}
-        case "$value" in
-          \"*\") value=${value#\"}; value=${value%\"} ;;
-          \'*\') value=${value#\'}; value=${value%\'} ;;
-        esac
-        printf '%s\n' "$value"
-        return 0
-        ;;
-    esac
+    line=${line%$'\r'}
+    if [[ "$in_frontmatter" == 0 ]]; then
+      [[ "$line" == '---' ]] || return 0
+      in_frontmatter=1
+      continue
+    fi
+    [[ "$line" != '---' ]] || break
+    frontmatter+=("$line")
   done < "$file"
+
+  local i=0 count=${#frontmatter[@]}
+  while [[ $i -lt $count ]]; do
+    line=${frontmatter[$i]}
+    i=$((i + 1))
+    case "$line" in
+      description:*) ;;
+      *) continue ;;
+    esac
+    value=${line#description:}
+    value=${value#"${value%%[![:space:]]*}"}
+    value=${value%"${value##*[![:space:]]}"}
+    case "$value" in
+      '|'* | '>'*)
+        block=1
+        value=
+        ;;
+      \"*) quote='"' ;;
+      \'*) quote="'" ;;
+    esac
+    if [[ -z "$value" && "$block" == 0 && -z "$quote" ]]; then
+      return 0
+    fi
+    while [[ $i -lt $count ]]; do
+      line=${frontmatter[$i]}
+      case "$line" in
+        [[:space:]]*) ;;
+        '') [[ "$block" == 1 ]] || break ;;
+        *) break ;;
+      esac
+      i=$((i + 1))
+      line=${line#"${line%%[![:space:]]*}"}
+      line=${line%"${line##*[![:space:]]}"}
+      [[ -z "$line" ]] || parts+=("$line")
+    done
+    for line in "${parts[@]}"; do
+      value="${value:+$value }$line"
+    done
+    if [[ -n "$quote" ]]; then
+      value=${value#"$quote"}
+      value=${value%"$quote"}
+    fi
+    printf '%s\n' "$value"
+    return 0
+  done
   return 0
 }
 
@@ -205,8 +246,9 @@ external_row() {
 # Print the read-only inventory for the selected roots (list mode).
 list_inventory() {
   local agent root source target name entry status description comma
-  local i j r shared_root include_shared is_release
+  local i j r shared_root include_shared is_release canonical seen_root found
   local list_agents=() list_roots=() source_names=()
+  local scan_roots=() scan_agents=()
   local row_skill=() row_description=() row_gap=() row_agent=() row_target=() row_status=()
   local external_name=() external_path=() external_resolved=() external_source=()
   local shipped_count=0 installed_count=0 missing_count=0 stale_count=0
@@ -223,6 +265,25 @@ list_inventory() {
   done
   for source in "${sources[@]}"; do
     source_names+=("${source##*/}")
+  done
+
+  # Every served root is scanned once, even when two different selections
+  # resolve to the same directory; the first agent keeps the stale-row label.
+  for ((i = 0; i < ${#list_roots[@]}; i++)); do
+    root=${list_roots[$i]}
+    canonical=$root
+    if resolve_path "$root" true 2>/dev/null; then canonical=$resolved; fi
+    found=0
+    for seen_root in "${scan_roots[@]}"; do
+      if [[ "$canonical" == "$seen_root" ]]; then
+        found=1
+        break
+      fi
+    done
+    if [[ "$found" == 0 ]]; then
+      scan_roots+=("$canonical")
+      scan_agents+=("${list_agents[$i]}")
+    fi
   done
 
   # Roots that exist must be readable; the listing never works around them.
@@ -306,8 +367,8 @@ list_inventory() {
 
   # Extra links in served roots are stale rows of their own; other entries
   # the installer does not own are external rows.
-  for ((i = 0; i < ${#list_roots[@]}; i++)); do
-    root=${list_roots[$i]}
+  for ((i = 0; i < ${#scan_roots[@]}; i++)); do
+    root=${scan_roots[$i]}
     [[ -d "$root" ]] || continue
     for entry in "$root"/*; do
       [[ -e "$entry" || -L "$entry" ]] || continue
@@ -323,7 +384,7 @@ list_inventory() {
       if [[ -L "$entry" ]]; then
         description=$(read_description "$entry/SKILL.md") || description=
         row_skill+=("$name")
-        row_agent+=("${list_agents[$i]}")
+        row_agent+=("${scan_agents[$i]}")
         row_target+=("$entry")
         row_status+=(stale)
         stale_count=$((stale_count + 1))
@@ -340,10 +401,21 @@ list_inventory() {
     done
   done
   if [[ "$include_shared" == 1 && -d "$shared_root" ]]; then
-    for entry in "$shared_root"/*; do
-      [[ -e "$entry" || -L "$entry" ]] || continue
-      external_row "$entry"
+    canonical=$shared_root
+    if resolve_path "$shared_root" true 2>/dev/null; then canonical=$resolved; fi
+    found=0
+    for seen_root in "${scan_roots[@]}"; do
+      if [[ "$canonical" == "$seen_root" ]]; then
+        found=1
+        break
+      fi
     done
+    if [[ "$found" == 0 ]]; then
+      for entry in "$shared_root"/*; do
+        [[ -e "$entry" || -L "$entry" ]] || continue
+        external_row "$entry"
+      done
+    fi
   fi
 
   if [[ "$json" == 1 ]]; then
