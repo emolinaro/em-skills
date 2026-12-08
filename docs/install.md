@@ -44,8 +44,8 @@ A broken link or an unreadable SKILL.md leaves the description as a stated gap r
 The four statuses:
 
 - `installed`: a link is present and resolves to this release's SKILL.md.
-- `shipped`: the skill is in this release but not installed in that root, and that root holds no current install of this set (no other release skill has an entry there either).
-- `missing`: that root holds an install of this set, the skill is expected there, and no link is present - drift such as a removed link or a skill added since the last install.
+- `shipped`: the skill is in this release but not installed in that root, and that root holds no entry at all for another release skill.
+- `missing`: that root holds at least one entry for another release skill, this skill is expected there, and no link is present - drift such as a removed link or a skill added since the last install.
 - `stale`: an entry sits in a served root that is not a current install of this release: a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target.
 
 A second section lists the external tools and other real entries that share the scanned roots, each with its path, resolved path, and a provable source label (`directory`, `file`, `symlink`, `broken symlink`, or `other`); this installer does not own them and never claims to.

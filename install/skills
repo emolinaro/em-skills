@@ -16,10 +16,10 @@ Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
 
 Inventory statuses, one row per skill per selected agent root:
     shipped     in this release, not installed in that root, and that root
-                holds no current install of this set
+                holds no entry at all for another release skill
     installed   a link is present and resolves to this release's SKILL.md
-    missing     that root holds an install of this set, the skill is expected
-                there, and no link is present
+    missing     that root holds at least one entry for another release skill,
+                this skill is expected there, and no link is present
     stale       an entry in a served root that is not a current install of
                 this release: a link this release does not contain, a link
                 resolving outside the release tree, or a foreign path
