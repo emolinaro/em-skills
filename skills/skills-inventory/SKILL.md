@@ -38,6 +38,6 @@ The inventory is read-only: it never writes, installs, uninstalls, repairs, or m
 
 ## Act on a row
 
-For a `missing` or `stale` row, report it and name the repair to the human rather than performing it: a row reported against an agent's native root is repaired by reinstalling from this checkout, while a row reported against the shared root is not written by this installer's install or uninstall verbs at all, so it needs whatever populates that root, such as a dotfiles or system build.
-Reinstalling refuses to replace unrelated paths, so an occupied target needs a human decision first.
+For a `missing` row, name the repair to the human rather than performing it: one reported against an agent's native root is repaired by reinstalling from this checkout, while one reported against the shared root needs whatever populates that root, such as a dotfiles or system build, because this installer never writes it.
+A `stale` row is not repaired by reinstalling: the installer refuses to replace an existing or foreign entry, and its uninstall removes only links that resolve inside this checkout, so a foreign, dangling or extra link survives a reinstall. Investigate it before anything changes, because it may be a retired skill's leftover, a link left by another checkout, or a foreign path someone placed in the root, and an occupied target needs a human decision first.
 This skill never runs an install, check, repair, or uninstall verb, never writes to a served root, and never performs the repair itself.
