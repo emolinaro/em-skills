@@ -49,7 +49,7 @@ The data comes from the same listing verb's default catalogue, `scripts/inventor
 
 Produce this shape:
 
-- a short header with the counts: skills, agents, installed, stale, external;
+- a short header with the counts, labelled so they cannot be read as skill counts: `skills: 32 · agents: 4 · installed rows: 128 · stale rows: 0 · external: 0`. The installed and stale figures are the terminal summary's own row counts from that same listing - skill-per-root rows across the served roots, not distinct skills, so an all-installed four-agent set is 32 skills but 128 installed rows - while the skill figure counts skill rows, the agent figure counts serving agents, and external counts external entries;
 - one row per skill with the skill name, its own full description, the agents that serve it, and its status;
 - a second table for the external entries, one row per entry with its resolved path and its source.
 
