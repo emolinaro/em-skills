@@ -44,7 +44,7 @@ command -v lavish-axi && LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 lavish-ax
 ```
 
 When this preflight fails, stop, name the missing mechanism, and report it - never substitute another surface and never proceed as if the review surface existed.
-The data comes from the same listing verb's default catalogue, `scripts/inventory.sh` with no flags (or `install/skills list` without `--json`), which already prints one row per skill with the serving agents, the full description and the status, then the external section: the terminal catalogue and the Lavish table are two renderings of that same output, so the Lavish table reads the grouping, agent list, status and description the catalogue already derived, and no status meaning changes.
+The data comes from the same listing verb's default catalogue, `scripts/inventory.sh` with no flags (or `install/skills list` without `--per-agent` or `--json`), which already prints one row per skill with the serving agents, the full description and the status, then the external section: the terminal catalogue and the Lavish table are two renderings of that same output, so the Lavish table reads the grouping, agent list, status and description the catalogue already derived, and no status meaning changes.
 `--json` is the per-agent audit document, not this render's source: its rows carry one agent, one status, and a stale target's description, so collapsing them would be a second implementation.
 
 Produce this shape:
