@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2
+
+The default `list` catalogue (alias `--list`) shows each skill once, lists its serving agents together, and wraps its full description. Use `list --per-agent` for the audit table with one row per skill per agent, including its target and status.
+
 ## 0.3.1
 
 Patch release correcting the inventory's root selection.

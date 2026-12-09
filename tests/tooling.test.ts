@@ -105,6 +105,29 @@ function assertTableAligned(output: string, label: string): void {
   assert.equal(widths.size, 1, `${label}: table rows do not line up: ${[...widths].join(", ")}`);
 }
 
+function catalogueRows(output: string) {
+  const table = output.split("\nExternal tools and other entries")[0].split("\n");
+  const header = table.findIndex((line) => /^SKILL\s+AGENTS\s+DESCRIPTION$/.test(line));
+  assert.ok(header >= 0, "missing catalogue header");
+  const indent = table[header].indexOf("DESCRIPTION");
+  const rows: Array<{ name: string; agents: string; lines: string[]; group: string }> = [];
+  let group = "installed";
+  for (const line of table.slice(header + 1)) {
+    if (!line) continue;
+    if (line.startsWith("[")) {
+      assert.match(line, /^\[(shipped|missing|stale)\]$/);
+      group = line.slice(1, -1);
+    } else if (line.startsWith(" ")) {
+      assert.equal(line.search(/\S/), indent, "misaligned description continuation");
+      rows[rows.length - 1].lines.push(line.slice(indent));
+    } else {
+      const [name, agents, description] = line.split(/ {2,}/);
+      rows.push({ name, agents, lines: description ? [description] : [], group });
+    }
+  }
+  return rows;
+}
+
 function utf8Locale(): string | undefined {
   const probe = "value=$'\\xc3\\xa9'; printf '%s' \"${#value}\"";
   for (const candidate of ["en_US.UTF-8", "C.UTF-8", "C.utf8"]) {
@@ -1181,6 +1204,31 @@ test("end-to-end tooling", async (t) => {
 
     const jsonResult = run(INSTALL, ["list", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
     const document = JSON.parse(jsonResult.output) as InventoryDocument;
+    const catalogue = catalogueRows(positional.output);
+    assert.deepEqual(catalogue.map((row) => row.name), SKILLS, "expected one sorted row per skill");
+    for (const row of catalogue) {
+      assert.equal(row.agents, AGENTS.join(", "));
+      assert.equal(row.group, "installed");
+      assert.equal(row.lines.join(" "), document.skills.find((entry) => entry.name === row.name)?.description);
+    }
+    assert.ok(catalogue[0].lines.length > 1, "long description did not wrap");
+    const audit = run(INSTALL, ["list", "--per-agent", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    const auditTable = audit.output.split("\nExternal tools")[0].trimEnd().split("\n");
+    const auditHeader = auditTable.findIndex((line) => /^SKILL\s+DESCRIPTION\s+AGENT\s+TARGET\s+STATUS\s*$/.test(line));
+    assert.ok(auditHeader >= 0, "missing per-agent table header");
+    const auditRows = auditTable.slice(auditHeader + 1).map((line) => {
+      const [name, , agent, target, status] = line.trimEnd().split(/ {2,}/);
+      return { name, agent, target, status };
+    });
+    assert.deepEqual(auditRows, document.skills.map(({ name, agents, target, status }) => ({
+      name, agent: agents[0], target, status,
+    })));
+    assert.equal(
+      audit.output.slice(audit.output.indexOf("\nExternal tools")),
+      positional.output.slice(positional.output.indexOf("\nExternal tools")),
+    );
+    const auditJson = run(INSTALL, ["list", "--per-agent", "--json"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.equal(auditJson.output, jsonResult.output);
     assert.equal(document.source_root, fs.realpathSync(path.join(ROOT, "skills")));
     assert.deepEqual(document.agents, [...AGENTS]);
     assert.equal(document.skills.length, rows);
@@ -1208,6 +1256,10 @@ test("end-to-end tooling", async (t) => {
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, SKILLS[0]));
     result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
     expectContains(result.output, "missing", "removed link did not report missing");
+    const drift = catalogueRows(result.output);
+    assert.deepEqual(drift.map((row) => row.name), [...SKILLS.slice(1), SKILLS[0]]);
+    assert.equal(drift[drift.length - 1].agents, "pi (missing), opencode, codex, claude-code");
+    assert.equal(drift[drift.length - 1].group, "missing");
     expectContains(
       result.output,
       `Summary: 0 shipped, ${rows - 1} installed, 1 missing, 0 stale; 5 external entries.`,
@@ -1239,6 +1291,10 @@ test("end-to-end tooling", async (t) => {
       "stale listing summary is wrong",
     );
     expectContains(result.output, "(unavailable)", "dangling link description was invented");
+    const staleRows = catalogueRows(result.output).filter((row) => row.group === "stale");
+    assert.deepEqual(staleRows.map((row) => row.name), [SKILLS[1], SKILLS[2], "dangling-test-skill", "retired-test-skill"].sort());
+    assert.equal(staleRows.find((row) => row.name === SKILLS[1])?.agents, "pi, opencode, codex (stale), claude-code");
+    result = run(INSTALL, ["list", "--per-agent", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 1 });
     expectContains(
       result.output,
       "Use when simulating a foreign checkout with a deliberately long...",
@@ -1326,7 +1382,7 @@ test("end-to-end tooling", async (t) => {
       `---\nname: unicode-skill\ndescription: ${unicodeDescription}\n---\n\nBody.\n`,
     );
     fs.symlinkSync(unicodeSkill, path.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
-    const unicodeBytes = run(INSTALL, ["list"], {
+    const unicodeBytes = run(INSTALL, ["list", "--per-agent"], {
       home: inventoryHome,
       path: fast,
       readOnly: true,
@@ -1338,7 +1394,7 @@ test("end-to-end tooling", async (t) => {
     assertTableAligned(unicodeBytes.output, "byte locale");
     const utf8 = utf8Locale();
     if (utf8) {
-      const unicodeText = run(INSTALL, ["list"], {
+      const unicodeText = run(INSTALL, ["list", "--per-agent"], {
         home: inventoryHome,
         path: fast,
         readOnly: true,
@@ -1348,6 +1404,9 @@ test("end-to-end tooling", async (t) => {
       expectContains(unicodeText.output, unicodeDescription, "character locale lost the full description");
       assertTableAligned(unicodeText.output, "UTF-8 locale");
     }
+    const unicodeCatalogue = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0, locale: "C" });
+    const unicode = catalogueRows(unicodeCatalogue.output).find((row) => row.name === "unicode-test-skill");
+    assert.equal(unicode?.lines.join(" "), unicodeDescription, "catalogue split or clipped an oversized word");
     fs.rmSync(path.join(inventoryHome, ROOT_PATHS.pi, "unicode-test-skill"));
 
     // Non-link entries the installer does not own are external, and the shared
@@ -1385,6 +1444,7 @@ test("end-to-end tooling", async (t) => {
     for (const args of [
       ["--bogus"],
       ["--json"],
+      ["--per-agent"],
       ["--strict"],
       ["list", "--bogus"],
       ["list", "extra"],
@@ -1399,6 +1459,7 @@ test("end-to-end tooling", async (t) => {
     }
     const help = run(INSTALL, ["--help"], { home: inventoryHome, path: fast, exitCode: 0 });
     expectContains(help.output, "--list", "usage omits the listing verb");
+    expectContains(help.output, "--per-agent", "usage omits the per-agent table");
     expectContains(help.output, "stale", "usage omits the stale status");
 
     // One directory reached twice is scanned once, whether through the shared
@@ -1483,6 +1544,7 @@ test("end-to-end tooling", async (t) => {
     linkReleaseSkills(sharedHome, ".agents/skills");
     linkReleaseSkills(sharedHome, ".claude/skills");
     result = run(INSTALL, ["list"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(catalogueRows(result.output).map((row) => row.agents), SKILLS.map(() => AGENTS.join(", ")));
     expectContains(
       result.output,
       `Summary: 0 shipped, ${SKILLS.length * AGENTS.length} installed, 0 missing, 0 stale; ${MECHANISMS.length} external entries.`,
@@ -1512,6 +1574,14 @@ test("end-to-end tooling", async (t) => {
       "shared layout external section is wrong",
     );
     run(INSTALL, ["list", "--strict"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    // A retired link is scanned once per root, and all agents served by those
+    // roots belong on its single catalogue row.
+    for (const root of [".agents/skills", ".claude/skills"]) {
+      fs.symlinkSync(path.join(ROOT, "skills/retired"), path.join(sharedHome, root, "retired"));
+    }
+    result = run(INSTALL, ["list", "--strict"], { home: sharedHome, path: fast, readOnly: true, exitCode: 1 });
+    const retired = catalogueRows(result.output).filter((row) => row.name === "retired");
+    assert.deepEqual(retired, [{ name: "retired", agents: AGENTS.join(", "), lines: ["(unavailable)"], group: "stale" }]);
 
     // A single native root for the last selected agent, with no shared root:
     // every row keeps its own agent label even though the earlier agents have
@@ -1519,6 +1589,7 @@ test("end-to-end tooling", async (t) => {
     const claudeHome = path.join(scratch, "claude-only-layout");
     linkReleaseSkills(claudeHome, ".claude/skills");
     result = run(INSTALL, ["list"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(catalogueRows(result.output).map((row) => row.agents), SKILLS.map(() => "claude-code"));
     expectContains(
       result.output,
       `Summary: 0 shipped, ${SKILLS.length} installed, 0 missing, 0 stale; 0 external entries.`,
@@ -1536,6 +1607,25 @@ test("end-to-end tooling", async (t) => {
     assert.deepEqual(claudeOnly.summary, { shipped: 0, installed: SKILLS.length, missing: 0, stale: 0 });
     run(INSTALL, ["list", "--strict"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
 
+    const codexHome = path.join(scratch, "codex-only-layout");
+    linkReleaseSkills(codexHome, ROOT_PATHS.codex);
+    const readCodexFixture = (flags: string[], exitCode = 0) =>
+      run(INSTALL, ["list", ...flags], { home: codexHome, path: fast, readOnly: true, exitCode }).output;
+    const codexRows = catalogueRows(readCodexFixture([]));
+    assert.deepEqual(codexRows.map((row) => [row.name, row.agents]), SKILLS.map((name) => [name, "codex"]));
+
+    // One skill can be installed, shipped, missing, and stale at the same time.
+    // Its group sets its placement, while the labels retain each agent's state.
+    linkReleaseSkills(codexHome, ROOT_PATHS.pi, [SKILLS[0]]);
+    fs.mkdirSync(path.join(codexHome, ROOT_PATHS.opencode), { recursive: true });
+    linkReleaseSkills(codexHome, ROOT_PATHS["claude-code"], [SKILLS[0]]);
+    fs.writeFileSync(path.join(codexHome, ROOT_PATHS["claude-code"], SKILLS[1]), "foreign");
+    const multiStatus = catalogueRows(readCodexFixture(["--strict"], 1));
+    assert.deepEqual(multiStatus.map((row) => row.name), [SKILLS[0], ...SKILLS.slice(2), SKILLS[1]]);
+    assert.deepEqual(multiStatus.map((row) => row.group), ["shipped", ...SKILLS.slice(2).map(() => "missing"), "stale"]);
+    assert.equal(multiStatus[multiStatus.length - 1].agents, "pi (missing), opencode (shipped), codex, claude-code (stale)");
+    assert.deepEqual(catalogueRows(readCodexFixture(["--agent", "codex", "--strict"])), codexRows);
+
     // A root that exists but holds no release entry reports every skill as
     // shipped rather than missing, and an unrelated entry is external.
     const shippedHome = path.join(scratch, "shipped-layout");
@@ -1545,6 +1635,7 @@ test("end-to-end tooling", async (t) => {
       "---\nname: local-only-skill\ndescription: Use when keeping local state.\n---\n\nBody.\n",
     );
     result = run(INSTALL, ["list"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(catalogueRows(result.output).map((row) => row.group), SKILLS.map(() => "shipped"));
     expectContains(
       result.output,
       `Summary: ${SKILLS.length} shipped, 0 installed, 0 missing, 0 stale; 1 external entries.`,
@@ -1574,6 +1665,7 @@ test("end-to-end tooling", async (t) => {
     linkReleaseSkills(mixedHome, ".pi/agent/skills", [SKILLS[0]]);
     fs.mkdirSync(path.join(mixedHome, ".pi/agent/skills/personal-pi-skill"));
     result = run(INSTALL, ["list"], { home: mixedHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(catalogueRows(result.output).map((row) => row.agents), SKILLS.map(() => "pi, opencode, codex"));
     expectContains(
       result.output,
       `Summary: 0 shipped, ${SKILLS.length * 3} installed, 0 missing, 0 stale; ${MECHANISMS.length + 1} external entries.`,
@@ -1609,6 +1701,7 @@ test("end-to-end tooling", async (t) => {
     const absentHome = path.join(scratch, "absent-roots");
     fs.mkdirSync(absentHome);
     result = run(INSTALL, ["list"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
+    assert.deepEqual(catalogueRows(result.output), []);
     expectContains(
       result.output,
       "Summary: 0 shipped, 0 installed, 0 missing, 0 stale; 0 external entries.",
