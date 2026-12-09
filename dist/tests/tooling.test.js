@@ -199,9 +199,9 @@ function linkShippedSkills(home) {
     fs2.symlinkSync(fs2.realpathSync(source), path2.join(destination, "SKILL.md"));
   }
 }
-function linkReleaseSkills(home, root, skills = SKILLS) {
+function linkReleaseSkills(home, root, skills2 = SKILLS) {
   fs2.mkdirSync(path2.join(home, root), { recursive: true });
-  for (const skill of skills) {
+  for (const skill of skills2) {
     fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(home, root, skill));
   }
 }
@@ -1485,6 +1485,31 @@ Body.
     }
     assert.deepEqual(claudeOnly.summary, { shipped: 0, installed: SKILLS.length, missing: 0, stale: 0 });
     run(INSTALL, ["list", "--strict"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
+    const shippedHome = path2.join(scratch, "shipped-layout");
+    fs2.mkdirSync(path2.join(shippedHome, ".claude/skills/local-only-skill"), { recursive: true });
+    fs2.writeFileSync(
+      path2.join(shippedHome, ".claude/skills/local-only-skill/SKILL.md"),
+      "---\nname: local-only-skill\ndescription: Use when keeping local state.\n---\n\nBody.\n"
+    );
+    result = run(INSTALL, ["list"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: ${SKILLS.length} shipped, 0 installed, 0 missing, 0 stale; 1 external entries.`,
+      "shipped layout summary is wrong"
+    );
+    const shipped = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(shipped.skills.length, SKILLS.length, "shipped layout row count is wrong");
+    for (const row of shipped.skills) {
+      assert.deepEqual(row.agents, ["claude-code"], `shipped ${row.name} is labelled with another agent`);
+      assert.equal(row.status, "shipped", `shipped ${row.name} is not shipped`);
+      assert.equal(row.target, path2.join(shippedHome, ".claude/skills", row.name));
+      assert.ok(row.description !== null && row.description.length > 0, `shipped ${row.name} lost its description`);
+    }
+    assert.deepEqual(shipped.summary, { shipped: SKILLS.length, installed: 0, missing: 0, stale: 0 });
+    assert.deepEqual(shipped.external_tools.map((entry) => entry.name), ["local-only-skill"]);
+    run(INSTALL, ["list", "--strict"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 });
     const mixedHome = path2.join(scratch, "mixed-layout");
     linkShippedSkills(mixedHome);
     linkReleaseSkills(mixedHome, ".agents/skills");

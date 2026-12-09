@@ -1536,6 +1536,34 @@ test("end-to-end tooling", async (t) => {
     assert.deepEqual(claudeOnly.summary, { shipped: 0, installed: SKILLS.length, missing: 0, stale: 0 });
     run(INSTALL, ["list", "--strict"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
 
+    // A root that exists but holds no release entry reports every skill as
+    // shipped rather than missing, and an unrelated entry is external.
+    const shippedHome = path.join(scratch, "shipped-layout");
+    fs.mkdirSync(path.join(shippedHome, ".claude/skills/local-only-skill"), { recursive: true });
+    fs.writeFileSync(
+      path.join(shippedHome, ".claude/skills/local-only-skill/SKILL.md"),
+      "---\nname: local-only-skill\ndescription: Use when keeping local state.\n---\n\nBody.\n",
+    );
+    result = run(INSTALL, ["list"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: ${SKILLS.length} shipped, 0 installed, 0 missing, 0 stale; 1 external entries.`,
+      "shipped layout summary is wrong",
+    );
+    const shipped = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 }).output,
+    ) as InventoryDocument;
+    assert.equal(shipped.skills.length, SKILLS.length, "shipped layout row count is wrong");
+    for (const row of shipped.skills) {
+      assert.deepEqual(row.agents, ["claude-code"], `shipped ${row.name} is labelled with another agent`);
+      assert.equal(row.status, "shipped", `shipped ${row.name} is not shipped`);
+      assert.equal(row.target, path.join(shippedHome, ".claude/skills", row.name));
+      assert.ok(row.description !== null && row.description.length > 0, `shipped ${row.name} lost its description`);
+    }
+    assert.deepEqual(shipped.summary, { shipped: SKILLS.length, installed: 0, missing: 0, stale: 0 });
+    assert.deepEqual(shipped.external_tools.map((entry) => entry.name), ["local-only-skill"]);
+    run(INSTALL, ["list", "--strict"], { home: shippedHome, path: fast, readOnly: true, exitCode: 0 });
+
     // Mixed layout: the shared root holds the whole release while one native
     // root keeps a leftover release link and an unowned directory. The shared
     // root serves, so nothing is missing, the leftover link is omitted, and the
