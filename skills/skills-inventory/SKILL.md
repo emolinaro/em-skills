@@ -35,8 +35,17 @@ This installer does not own them, does not manage them, and does not claim to; l
 
 ## Render a Lavish board
 
-When the ask includes a visual or reviewable format - the word lavish, a request for a board, a page, or something to annotate - produce the inventory as a Lavish table instead of the terminal table, through `lavish-axi`, the mechanism owner for visual review surfaces. The render is read-only and adds no dependency: no flag, no template file, no browser, no network; `lavish-axi` is already an installed mechanism this set composes with, not something this skill installs or wraps.
-The data comes from the same listing verb, `install/skills list --json` run here through `scripts/inventory.sh --json`: the render is a presentation of that output, not a second implementation - no new resolver, no new status logic, and nothing in the verb changes.
+When the ask includes a visual or reviewable format - the word lavish, a request for a board, a page, or something to annotate - produce the inventory as a Lavish table instead of the terminal table, through `lavish-axi`, the mechanism owner for visual review surfaces. This adds no new dependency, flag, or template file: `lavish-axi` is already an installed mechanism this set composes with, not something this skill installs or wraps.
+Read its installed `lavish` owner skill, and have that surface write its artifact outside the reviewed worktree, in the task's scratch or evidence location.
+Preflight it read-only before use - a plain `lavish-axi --help` creates its state directory and sends telemetry on every run, so pin the state root at the filesystem root and disable telemetry:
+
+```sh
+command -v lavish-axi && LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 lavish-axi --help >/dev/null 2>&1
+```
+
+When this preflight fails, stop, name the missing mechanism, and report it - never substitute another surface and never proceed as if the review surface existed.
+The data comes from the same listing verb's default catalogue, `scripts/inventory.sh` with no flags (or `install/skills list` without `--json`), which already prints one row per skill with the serving agents, the full description and the status, then the external section: the terminal catalogue and the Lavish table are two renderings of that same output, so the Lavish table reads the grouping, agent list, status and description the catalogue already derived, and no status meaning changes.
+`--json` is the per-agent audit document, not this render's source: its rows carry one agent, one status, and a stale target's description, so collapsing them would be a second implementation.
 
 Produce this shape:
 
