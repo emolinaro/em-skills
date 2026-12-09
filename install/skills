@@ -23,9 +23,10 @@ Inventory statuses, one row per skill per served agent root:
     stale       an entry in a served root that is not a current install of
                 this release: a link this release does not contain, a link
                 resolving outside the release tree, or a foreign path
-                occupying a skill's target; unowned links in the shared
-                root, and unowned entries in a root that does not serve an
-                agent, are external rows instead
+                occupying a skill's target; an unowned entry in the shared
+                root outside a release skill's target, and an unowned
+                entry in a root that does not serve an agent, are external
+                rows instead
 Root selection: the shared root ~/.agents/skills serves pi, OpenCode, and
     Codex whenever it exists, is readable, and holds a link into this
     release, and their native roots then produce no rows. An agent with

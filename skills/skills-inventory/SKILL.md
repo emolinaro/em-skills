@@ -26,7 +26,7 @@ Each agent is reported against one root: the shared root when it holds links int
 - `installed`: a link is present and resolves to this release's SKILL.md.
 - `shipped`: the skill is in this release but not installed in that root, and that root holds no entry at all for another release skill.
 - `missing`: that root holds at least one entry for another release skill, this skill is expected there, and no link is present - drift such as a removed link or a skill added since the last install.
-- `stale`: an entry sits in a served root that is not a current install of this release - a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target. Unowned links in the shared root, and the unowned entries in a root that does not serve its agent, are external entries instead.
+- `stale`: an entry sits in a served root that is not a current install of this release - a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target. An unowned entry in the shared root outside a release skill's target, and the unowned entries in a root that does not serve its agent, are external entries instead.
 
 A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source such as a directory or a symlink.
 This installer does not own them, does not manage them, and does not claim to; links into this release never appear there, because they are skills-table rows when their root serves and are otherwise omitted.
@@ -38,6 +38,6 @@ The inventory is read-only: it never writes, installs, uninstalls, repairs, or m
 
 ## Act on a row
 
-For a `missing` or `stale` row, report it and name the repair to the human rather than performing it: reinstalling from this checkout resolves a missing row, while a stale row may be a leftover from a retired skill, a link left by another checkout, or a foreign path someone placed in the root, so it is investigated before anything changes.
+For a `missing` or `stale` row, report it and name the repair to the human rather than performing it: a row reported against an agent's native root is repaired by reinstalling from this checkout, while a row reported against the shared root is not written by this installer's install or uninstall verbs at all, so it needs whatever populates that root, such as a dotfiles or system build.
 Reinstalling refuses to replace unrelated paths, so an occupied target needs a human decision first.
 This skill never runs an install, check, repair, or uninstall verb, never writes to a served root, and never performs the repair itself.
