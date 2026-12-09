@@ -12,6 +12,7 @@ Command examples (no arguments selects all four agents; `--agent` accepts repeat
 ./install/skills --agent claude-code --uninstall
 ./install/skills list
 ./install/skills --list --agent pi
+./install/skills list --per-agent
 ./install/skills list --json
 ./install/skills list --strict
 ./install/skills --help
@@ -33,13 +34,16 @@ Environment overrides must be absolute paths (a leading `~/` is expanded); no co
 
 ## Listing the inventory
 
-`list` (positional verb, with `--list` as an alias) prints one read-only inventory for the selected roots; it never writes, installs, uninstalls, repairs, or makes network calls, and it works with no `--agent` selection (default: all four agents, same as install).
-`--json` replaces the table with one stable machine-readable document carrying the same content and no table art, and `--strict` changes the exit code (below).
+`list` (alias `--list`) prints a read-only catalogue. It defaults to all four agents. Use `--agent` to narrow either human view or the JSON document. Listing works offline.
 
-The table has one row per skill per served agent root: the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path (from this release's copy when nothing is installed there yet), the agent, the target path, and the status.
+The catalogue has one row per skill. The `AGENTS` column lists every selected agent served by a root containing or expected to contain that skill, in the order pi, opencode, codex, claude-code. Descriptions wrap at word boundaries under `DESCRIPTION` on a 120-column page. A word wider than the column prints in full. For a skill with different descriptions across roots, the catalogue prefers the release description when available.
+
+Skills installed for every serving agent appear first, with just the name, agents, and description. Other skills appear under `shipped`, `missing`, or `stale`, sorted by name within each group. When agents differ, each non-installed agent carries its own status in parentheses. A skill with several such statuses appears under `stale` if present, then `missing`, then `shipped`. The summary counts the underlying audit rows.
+
+`list --per-agent` prints the audit table. Each row gives the skill name, a description from the served SKILL.md frontmatter (from this release when the entry is absent), the agent, target path, and status. This table caps descriptions at 66 characters or bytes, depending on locale, and marks clipping with `...`. Use `--json` for the full description of each individual entry.
+
 Each agent is reported against one root: the shared root `~/.agents/skills` serves pi, OpenCode, and Codex whenever it exists, is readable, and holds a link into this release, and their native roots then produce no rows; an agent with no serving shared root - Claude Code always, and the others when the shared root does not serve them - is reported against its native root when that root exists on disk; and otherwise it has no rows at all, because a root that is absent on disk is never invented as a wall of shipped rows. An installation that populates the shared root is therefore reported as installed there. This installer's install and uninstall verbs write the per-agent native roots and never the shared root, so a missing or stale row reported against the shared root is resolved by whatever populates that root, not by reinstalling from this checkout. A native root that exists while the shared root serves its agent is still scanned: the entries it does not own appear in the external section, while links into this release are omitted because they duplicate an install the agent is served from.
-The text table caps the description cell at a fixed readable width ending in `...` when truncated, so columns line up; `--json` carries the full description unchanged.
-Release skills are sorted by name and agents follow the installer's fixed order (pi, opencode, codex, claude-code); extra links found in a served root that are not external entries are reported after them as their own stale rows.
+In the audit table and JSON, release skills are sorted by name and agents follow the installer's fixed order (pi, opencode, codex, claude-code); extra links found in a served root that are not external entries are reported after them as their own stale rows.
 A broken link or an unreadable SKILL.md leaves the description as a stated gap rather than invented text.
 
 The four statuses:

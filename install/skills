@@ -7,14 +7,15 @@ usage() {
 Usage: skills [--agent NAME[,NAME] ...] [list|--check|--uninstall]
 Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
     --agent NAMES   Repeatable or comma-separated agent selection
-    list, --list    Print the read-only inventory for the selected roots
+    list, --list    Print a read-only catalogue of skills and their serving agents
+    --per-agent     With the list verb, show one audit row per skill per agent with target and status
     --json          With the list verb, print one machine-readable JSON document
     --strict        With the list verb, exit non-zero when any row is missing or stale
     --check         Check selected skills and external mechanisms without writing
     --uninstall     Remove only links into this repository's skills
     -h, --help      Show usage
 
-Inventory statuses, one row per skill per served agent root:
+Inventory statuses for each served agent root:
     shipped     in this release, not installed in that root, and that root
                 holds no entry at all for another release skill
     installed   a link is present and resolves to this release's SKILL.md
@@ -315,6 +316,142 @@ add_scan_root() {
   fi
 }
 
+print_per_agent_table() {
+  local r
+  local description_width=66
+  local w_name=5 w_agent=5 w_target=6 w_status=6
+  for ((r = 0; r < ${#row_skill[@]}; r++)); do
+    (( ${#row_skill[$r]} > w_name )) && w_name=${#row_skill[$r]}
+    (( ${#row_agent[$r]} > w_agent )) && w_agent=${#row_agent[$r]}
+    (( ${#row_target[$r]} > w_target )) && w_target=${#row_target[$r]}
+    (( ${#row_status[$r]} > w_status )) && w_status=${#row_status[$r]}
+  done
+  printf '%s  %s  %s  %s  %s\n' \
+    "$(pad_cell SKILL "$w_name")" \
+    "$(pad_cell DESCRIPTION "$description_width")" \
+    "$(pad_cell AGENT "$w_agent")" \
+    "$(pad_cell TARGET "$w_target")" \
+    "$(pad_cell STATUS "$w_status")"
+  for ((r = 0; r < ${#row_skill[@]}; r++)); do
+    printf '%s  %s  %s  %s  %s\n' \
+      "$(pad_cell "${row_skill[$r]}" "$w_name")" \
+      "$(pad_cell "$(description_cell "${row_description[$r]}" "$description_width")" "$description_width")" \
+      "$(pad_cell "${row_agent[$r]}" "$w_agent")" \
+      "$(pad_cell "${row_target[$r]}" "$w_target")" \
+      "$(pad_cell "${row_status[$r]}" "$w_status")"
+  done
+}
+
+# The prefix contains both left-hand cells. If it is unusually long, give it
+# its own line so the description still has room at the usual indentation.
+print_catalogue_row() (
+  local prefix=$1 description=$2 indent=$3 width=$4 line='' word
+  if ((${#prefix} + 2 > indent)); then
+    printf '%s\n' "$prefix"
+    prefix=''
+  fi
+  pad_cell "$prefix" "$indent"
+  # Split the description into words without expanding any wildcards it quotes.
+  set -f
+  # shellcheck disable=SC2086
+  for word in $description; do
+    if [[ -n "$line" ]] && ((${#line} + 1 + ${#word} > width)); then
+      printf '%s\n%*s' "$line" "$indent" ''
+      line=''
+    fi
+    line="${line:+$line }$word"
+  done
+  printf '%s\n' "$line"
+)
+
+print_catalogue() {
+  local order=() skill_names=() descriptions=() agents=() groups=() status_by_agent=()
+  local i j r name description status group label labels mixed rank best_rank header first
+  local w_name=5 w_agents=6 page_width=120 indent
+
+  # Release rows already arrive in name order. Insert extra links from the
+  # root scans into that order without serializing filenames as delimited text.
+  for ((r = 0; r < ${#row_skill[@]}; r++)); do
+    j=${#order[@]}
+    while ((j > 0)) && [[ "${row_skill[r]}" < "${row_skill[order[j - 1]]}" ]]; do
+      order[j]=${order[j - 1]}
+      j=$((j - 1))
+    done
+    order[j]=$r
+  done
+
+  j=0
+  while ((j < ${#order[@]})); do
+    name=${row_skill[order[j]]}
+    description='(unavailable)'
+    best_rank=0
+    status_by_agent=()
+    while ((j < ${#order[@]})) && [[ "${row_skill[order[j]]}" == "$name" ]]; do
+      r=${order[j]}
+      status=${row_status[r]}
+      # Prefer the release description when a stale target has different text.
+      if [[ "${row_gap[r]}" == 0 ]]; then
+        if [[ "$status" == stale ]]; then rank=1; else rank=2; fi
+        if ((rank > best_rank)); then
+          description=${row_description[r]}
+          best_rank=$rank
+        fi
+      fi
+      # Extra links have one audit row per scanned root. Include every selected
+      # agent served by that root, even when the agents share the same link.
+      for ((i = 0; i < ${#row_roots[@]}; i++)); do
+        if [[ "${row_target[r]}" == "${row_roots[i]}/$name" ]]; then
+          status_by_agent[i]=$status
+        fi
+      done
+      j=$((j + 1))
+    done
+
+    case " ${status_by_agent[*]} " in
+      *' stale '*) group=stale ;;
+      *' missing '*) group=missing ;;
+      *' shipped '*) group=shipped ;;
+      *) group=installed ;;
+    esac
+    mixed=0
+    for status in "${status_by_agent[@]}"; do
+      if [[ "$status" != "$group" ]]; then mixed=1; fi
+    done
+    labels=''
+    for i in "${!status_by_agent[@]}"; do
+      label=${row_agents[i]}
+      status=${status_by_agent[i]}
+      if [[ "$mixed" == 1 && "$status" != installed ]]; then label="$label ($status)"; fi
+      labels="${labels:+$labels, }$label"
+    done
+    skill_names+=("$name")
+    agents+=("$labels")
+    descriptions+=("$description")
+    groups+=("$group")
+    ((${#name} > w_name)) && w_name=${#name}
+    ((${#labels} > w_agents)) && w_agents=${#labels}
+  done
+
+  # Reserve at least 40 columns for prose, even with long stale link names or
+  # several agent annotations. A word wider than its column prints intact.
+  ((w_name > 32)) && w_name=32
+  indent=$((w_name + w_agents + 4))
+  ((indent > page_width - 40)) && indent=$((page_width - 40))
+  header="$(pad_cell SKILL "$w_name")  AGENTS"
+  pad_cell "$header" "$indent"
+  printf 'DESCRIPTION\n'
+  for group in installed shipped missing stale; do
+    first=1
+    for ((i = 0; i < ${#skill_names[@]}; i++)); do
+      [[ "${groups[i]}" == "$group" ]] || continue
+      if [[ "$first" == 1 && "$group" != installed ]]; then printf '\n[%s]\n' "$group"; fi
+      first=0
+      print_catalogue_row "$(pad_cell "${skill_names[i]}" "$w_name")  ${agents[i]}" \
+        "${descriptions[i]}" "$indent" "$((page_width - indent))"
+    done
+  done
+}
+
 # Print the read-only inventory for the selected roots (list mode).
 list_inventory() {
   local agent root source target name entry status description comma
@@ -577,28 +714,11 @@ list_inventory() {
     done
     printf 'em-skills: inventory from %s\n' "$source_root"
     printf 'em-skills: agents: %s\n\n' "$agents_text"
-    local description_width=66
-    local w_name=5 w_agent=5 w_target=6 w_status=6
-    for ((r = 0; r < ${#row_skill[@]}; r++)); do
-      (( ${#row_skill[$r]} > w_name )) && w_name=${#row_skill[$r]}
-      (( ${#row_agent[$r]} > w_agent )) && w_agent=${#row_agent[$r]}
-      (( ${#row_target[$r]} > w_target )) && w_target=${#row_target[$r]}
-      (( ${#row_status[$r]} > w_status )) && w_status=${#row_status[$r]}
-    done
-    printf '%s  %s  %s  %s  %s\n' \
-      "$(pad_cell SKILL "$w_name")" \
-      "$(pad_cell DESCRIPTION "$description_width")" \
-      "$(pad_cell AGENT "$w_agent")" \
-      "$(pad_cell TARGET "$w_target")" \
-      "$(pad_cell STATUS "$w_status")"
-    for ((r = 0; r < ${#row_skill[@]}; r++)); do
-      printf '%s  %s  %s  %s  %s\n' \
-        "$(pad_cell "${row_skill[$r]}" "$w_name")" \
-        "$(pad_cell "$(description_cell "${row_description[$r]}" "$description_width")" "$description_width")" \
-        "$(pad_cell "${row_agent[$r]}" "$w_agent")" \
-        "$(pad_cell "${row_target[$r]}" "$w_target")" \
-        "$(pad_cell "${row_status[$r]}" "$w_status")"
-    done
+    if [[ "$per_agent" == 1 ]]; then
+      print_per_agent_table
+    else
+      print_catalogue
+    fi
     printf '\nExternal tools and other entries sharing the scanned roots (not owned by this installer):\n\n'
     if [[ ${#external_name[@]} -eq 0 ]]; then
       printf '(none)\n'
@@ -655,6 +775,7 @@ select_agent() {
 }
 
 mode=install
+per_agent=0
 json=0
 strict=0
 while [[ $# -gt 0 ]]; do
@@ -684,6 +805,10 @@ while [[ $# -gt 0 ]]; do
       mode=list
       shift
       ;;
+    --per-agent)
+      per_agent=1
+      shift
+      ;;
     --json)
       json=1
       shift
@@ -704,6 +829,9 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 if [[ ${#selected[@]} -eq 0 ]]; then selected=("${all_agents[@]}"); fi
+if [[ "$mode" != list && "$per_agent" == 1 ]]; then
+  argument_error '--per-agent requires the list verb'
+fi
 if [[ "$mode" != list && ( "$json" == 1 || "$strict" == 1 ) ]]; then
   argument_error '--json and --strict require the list verb'
 fi

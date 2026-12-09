@@ -16,11 +16,13 @@ scripts/inventory.sh
 ```
 
 The script resolves this checkout from its own location - the installed skill is a symlink, so it resolves the real path first - and then runs the installer's listing verb with every flag passed through.
-The default output is the human table; `--json` prints one machine-readable document, `--strict` exits non-zero after printing when any row is missing or stale, and `--agent` narrows the listing to the selected agents exactly as the installer does.
+The default catalogue shows each skill once with its serving agents and full, word-wrapped description. Use `--per-agent` for the audit table, `--json` for the per-agent document, and `--agent` to narrow any view. `--strict` exits non-zero after printing when any row is missing or stale.
 
 ## Read the table
 
-Each row is one skill in one served agent root, with the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path, the agent, the target path, and the status.
+Skills installed for all their serving agents appear first. Other skills are grouped by status. When a skill differs across agents, the catalogue labels each non-installed agent with its own status. The summary counts audit rows.
+
+The audit table shows one row per skill per served agent root, with the name, a description from SKILL.md frontmatter, the agent, the target path, and the status.
 Each agent is reported against one root: the shared root when it holds links into this release and the agent reads it; otherwise its native root when that root exists on disk; and otherwise no rows at all, because a root that is absent on disk is never invented. A native root that exists while the shared root serves its agent produces no skill rows, its unowned entries are external entries, and links into this release are omitted as duplicates of the served install.
 
 - `installed`: a link is present and resolves to this release's SKILL.md.
