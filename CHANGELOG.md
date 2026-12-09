@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+Documentation release: the `skills-inventory` skill gains one section on rendering the same inventory as a Lavish table when the ask is visual or reviewable - the word lavish, a request for a board, a page, or something to annotate - through `lavish-axi`, the mechanism owner for visual review surfaces. The render is a presentation of the default catalogue from the skill's `scripts/inventory.sh` (equivalently, `install/skills list` without `--per-agent` or `--json`), not a second implementation; the shape and the `lavish-axi` preflight are documented in that skill section. Nothing else changed: no other skill, verb, installer, status meaning, or tooling, and the repository gained no flag, template, browser, or network dependency.
+
 ## 0.3.2
 
 The default `list` catalogue (alias `--list`) shows each skill once, lists its serving agents together, and wraps its full description. Use `list --per-agent` for the audit table with one row per skill per agent, including its target and status.

@@ -33,6 +33,26 @@ Each agent is reported against one root: the shared root when it holds links int
 A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source such as a directory or a symlink.
 This installer does not own them, does not manage them, and does not claim to; links into this release never appear there, because they are skills-table rows when their root serves and are otherwise omitted.
 
+## Render a Lavish board
+
+When the ask includes a visual or reviewable format - the word lavish, a request for a board, a page, or something to annotate - produce the inventory as a Lavish table instead of the terminal table, through `lavish-axi`, the mechanism owner for visual review surfaces. This adds no new dependency, flag, or template file: `lavish-axi` is already an installed mechanism this set composes with, not something this skill installs or wraps.
+Read its installed `lavish` owner skill, and have that surface write its artifact outside the reviewed worktree, in the task's scratch or evidence location.
+Preflight it read-only before use - a plain `lavish-axi --help` creates its state directory and sends telemetry on every run, so pin the state root at the filesystem root and disable telemetry:
+
+```sh
+command -v lavish-axi && LAVISH_AXI_STATE_DIR=/ LAVISH_AXI_TELEMETRY=0 lavish-axi --help >/dev/null 2>&1
+```
+
+When this preflight fails, stop, name the missing mechanism, and report it - never substitute another surface and never proceed as if the review surface existed.
+The data comes from the same listing verb's default catalogue, `scripts/inventory.sh` with no flags (or `install/skills list` without `--per-agent` or `--json`), which already prints one row per skill with the serving agents, the full description and the status, then the external section: the terminal catalogue and the Lavish table are two renderings of that same output, so the Lavish table reads the grouping, agent list, status and description the catalogue already derived, and no status meaning changes.
+`--json` is the per-agent audit document, not this render's source: its rows carry one agent, one status, and a stale target's description, so collapsing them would be a second implementation.
+
+Produce this shape:
+
+- a short header with the counts, labelled so they cannot be read as skill counts: `skills: 32 · agents: 4 · installed rows: 128 · stale rows: 0 · external: 0`. The installed and stale figures are the terminal summary's own row counts from that same listing - skill-per-root rows across the served roots, not distinct skills, so an all-installed four-agent set is 32 skills but 128 installed rows - while the skill figure counts skill rows, the agent figure counts serving agents, and external counts external entries;
+- one row per skill with the skill name, its own full description, the agents that serve it, and its status;
+- a second table for the external entries, one row per entry with its resolved path and its source.
+
 ## Reports are facts
 
 The inventory is read-only: it never writes, installs, uninstalls, repairs, or makes network calls.
