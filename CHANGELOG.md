@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+Patch release correcting the inventory's root selection; no skill, verb, status, or exit code changed behavior.
+
+- `./install/skills list` and the `skills-inventory` skill now report pi, OpenCode, and Codex against the shared `~/.agents/skills` root when that root holds links into this release and their native roots do not, so an installation that populates the shared root - such as a Home Manager dotfiles setup - is reported as installed there instead of as three native roots that do not exist, a wall of shipped rows, and the shared root's links mislabelled as external entries.
+- Per-agent native roots are now reported only when they exist on disk: an absent root produces no rows instead of shipped rows, and a present, correct link is never classified as shipped-not-installed. The standalone layout that installs into the per-agent native roots reports exactly as before, the status vocabulary is unchanged, and the external-tools section keeps listing only entries this installer does not own.
+
 ## 0.3.0
 
 Minor release adding a skills and tools inventory in both shapes: a listing verb on the installer and a skill that reports the same table inside an agent session. No existing skill, verb, or check changed behavior.

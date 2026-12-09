@@ -20,7 +20,8 @@ The default output is the human table; `--json` prints one machine-readable docu
 
 ## Read the table
 
-Each row is one skill in one selected agent root, with the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path, the agent, the target path, and the status.
+Each row is one skill in one served agent root, with the skill name, the one-line description read from the frontmatter of the SKILL.md at the served path, the agent, the target path, and the status.
+Each agent is reported against one root: its native root when that root exists on disk and holds a link into this release; otherwise the shared root when that root holds links into this release and the agent reads it; otherwise its native root when that root exists on disk; and otherwise no rows at all, because a root that is absent on disk is never invented.
 
 - `installed`: a link is present and resolves to this release's SKILL.md.
 - `shipped`: the skill is in this release but not installed in that root, and that root holds no entry at all for another release skill.
@@ -28,7 +29,7 @@ Each row is one skill in one selected agent root, with the skill name, the one-l
 - `stale`: an entry sits in a served root that is not a current install of this release - a link this release does not contain, a link resolving outside the release tree, or a foreign path occupying a skill's target.
 
 A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source such as a directory or a symlink.
-This installer does not own them, does not manage them, and does not claim to.
+This installer does not own them, does not manage them, and does not claim to; links into this release never appear there, because they are skills-table rows when their root serves and are otherwise omitted.
 
 ## Reports are facts
 

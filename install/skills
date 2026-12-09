@@ -14,7 +14,7 @@ Agents: pi, opencode, codex, claude-code, all (default). Scope: user.
     --uninstall     Remove only links into this repository's skills
     -h, --help      Show usage
 
-Inventory statuses, one row per skill per selected agent root:
+Inventory statuses, one row per skill per served agent root:
     shipped     in this release, not installed in that root, and that root
                 holds no entry at all for another release skill
     installed   a link is present and resolves to this release's SKILL.md
@@ -24,6 +24,13 @@ Inventory statuses, one row per skill per selected agent root:
                 this release: a link this release does not contain, a link
                 resolving outside the release tree, or a foreign path
                 occupying a skill's target
+Root selection: an agent is reported against its native root when that
+    root exists on disk and holds a link into this release; otherwise
+    against the shared root ~/.agents/skills when that root holds links
+    into this release and the agent reads it (pi, OpenCode, and Codex do;
+    Claude Code has no shared root); otherwise against its native root
+    when that root exists on disk; and otherwise an agent with no root
+    on disk yields no rows.
 The listing also reports, in a second section, the external tools and other
 entries that share the scanned roots, each with its resolved path and source;
 this installer does not own them. The listing is read-only: it never writes,
@@ -289,8 +296,10 @@ external_row() {
 list_inventory() {
   local agent root source target name entry status description comma
   local i j r shared_root include_shared is_release canonical seen_root found
+  local shared_canonical shared_holds_release
   local list_agents=() list_roots=() source_names=()
-  local scan_roots=() scan_agents=()
+  local row_agents=() row_roots=() row_in_use=() holds_release=()
+  local scan_roots=() scan_agents=() scan_shared=()
   local row_skill=() row_description=() row_gap=() row_agent=() row_target=() row_status=()
   local external_name=() external_path=() external_resolved=() external_source=()
   local shipped_count=0 installed_count=0 missing_count=0 stale_count=0
@@ -309,32 +318,6 @@ list_inventory() {
     source_names+=("${source##*/}")
   done
 
-  # Every served root is scanned once, even when two different selections
-  # resolve to the same directory; the first agent keeps the stale-row label.
-  for ((i = 0; i < ${#list_roots[@]}; i++)); do
-    root=${list_roots[$i]}
-    canonical=$root
-    if resolve_path "$root" true 2>/dev/null; then canonical=$resolved; fi
-    found=0
-    for seen_root in "${scan_roots[@]}"; do
-      if [[ "$canonical" == "$seen_root" ]]; then
-        found=1
-        break
-      fi
-    done
-    if [[ "$found" == 0 ]]; then
-      scan_roots+=("$canonical")
-      scan_agents+=("${list_agents[$i]}")
-    fi
-  done
-
-  # Roots that exist must be readable; the listing never works around them.
-  for root in "${list_roots[@]}"; do
-    if [[ -d "$root" ]] && { [[ ! -r "$root" ]] || [[ ! -x "$root" ]]; }; then
-      fail "cannot read root $root"
-    fi
-  done
-
   # The mechanism-owner shims live in a shared user root that pi, OpenCode, and
   # Codex also read; scan it when one of those agents is selected.
   shared_root=$user_home/.agents/skills
@@ -351,32 +334,110 @@ list_inventory() {
     fi
   fi
 
-  # A root is an active install of this set when any release skill has an entry
-  # there; only then are absent skills missing rather than shipped.
-  local in_use=()
+  # Roots that exist must be readable; the listing never works around them.
+  for root in "${list_roots[@]}"; do
+    if [[ -d "$root" ]] && { [[ ! -r "$root" ]] || [[ ! -x "$root" ]]; }; then
+      fail "cannot read root $root"
+    fi
+  done
+
+  # A root holds this release when any release skill has a correct link there.
   for ((i = 0; i < ${#list_roots[@]}; i++)); do
-    in_use[i]=0
+    holds_release[i]=0
     root=${list_roots[$i]}
     [[ -d "$root" ]] || continue
+    for ((j = 0; j < ${#sources[@]}; j++)); do
+      if correct_link "$root/${source_names[$j]}" "${sources[$j]}"; then
+        holds_release[i]=1
+        break
+      fi
+    done
+  done
+  shared_holds_release=0
+  if [[ "$include_shared" == 1 && -d "$shared_root" ]]; then
+    for ((j = 0; j < ${#sources[@]}; j++)); do
+      if correct_link "$shared_root/${source_names[$j]}" "${sources[$j]}"; then
+        shared_holds_release=1
+        break
+      fi
+    done
+  fi
+
+  # Root selection: each agent is reported against the root it serves from -
+  # its native root when that root exists on disk and holds a link into
+  # this release; otherwise the shared root when it holds links into this
+  # release and the agent reads it (pi, OpenCode, and Codex do, while Claude
+  # Code has no shared root); otherwise its native root when that root exists
+  # on disk; and otherwise no rows at all, because an absent root is never
+  # invented as a wall of shipped rows.
+  for ((i = 0; i < ${#list_roots[@]}; i++)); do
+    agent=${list_agents[$i]}
+    root=${list_roots[$i]}
+    case "$agent" in
+      pi | opencode | codex)
+        if [[ "${holds_release[$i]}" == 0 && "$shared_holds_release" == 1 ]]; then
+          root=$shared_root
+        fi
+        ;;
+    esac
+    [[ -d "$root" ]] || continue
+    row_agents+=("$agent")
+    row_roots+=("$root")
+  done
+
+  # A root is an active install of this set when any release skill has an entry
+  # there; only then are absent skills missing rather than shipped.
+  for ((i = 0; i < ${#row_roots[@]}; i++)); do
+    row_in_use[i]=0
+    root=${row_roots[$i]}
     for ((j = 0; j < ${#source_names[@]}; j++)); do
       target=$root/${source_names[$j]}
       if [[ -e "$target" || -L "$target" ]]; then
-        in_use[i]=1
+        row_in_use[i]=1
         break
       fi
     done
   done
 
-  # One row per release skill per selected agent root.
+  # Every served root is scanned once, even when two different selections
+  # resolve to the same directory; the first agent keeps the stale-row label.
+  shared_canonical=
+  if [[ "$include_shared" == 1 ]]; then
+    shared_canonical=$shared_root
+    if resolve_path "$shared_root" true 2>/dev/null; then shared_canonical=$resolved; fi
+  fi
+  for ((i = 0; i < ${#row_roots[@]}; i++)); do
+    root=${row_roots[$i]}
+    canonical=$root
+    if resolve_path "$root" true 2>/dev/null; then canonical=$resolved; fi
+    found=0
+    for ((r = 0; r < ${#scan_roots[@]}; r++)); do
+      if [[ "$canonical" == "${scan_roots[$r]}" ]]; then
+        found=1
+        break
+      fi
+    done
+    if [[ "$found" == 0 ]]; then
+      scan_roots+=("$canonical")
+      scan_agents+=("${row_agents[$i]}")
+      if [[ -n "$shared_canonical" && "$canonical" == "$shared_canonical" ]]; then
+        scan_shared+=(1)
+      else
+        scan_shared+=(0)
+      fi
+    fi
+  done
+
+  # One row per release skill per served agent root.
   for ((j = 0; j < ${#sources[@]}; j++)); do
     name=${source_names[$j]}
     source=${sources[$j]}
-    for ((i = 0; i < ${#list_roots[@]}; i++)); do
-      root=${list_roots[$i]}
+    for ((i = 0; i < ${#row_roots[@]}; i++)); do
+      root=${row_roots[$i]}
       target=$root/$name
       description=
       if [[ ! -e "$target" && ! -L "$target" ]]; then
-        if [[ "${in_use[$i]}" == 1 ]]; then
+        if [[ "${row_in_use[$i]}" == 1 ]]; then
           status=missing
           missing_count=$((missing_count + 1))
         else
@@ -423,7 +484,11 @@ list_inventory() {
         fi
       done
       [[ "$is_release" == 1 ]] && continue
-      if [[ -L "$entry" ]]; then
+      if [[ "${scan_shared[$i]}" == 1 ]] && ! owned_link "$entry"; then
+        # The shared root is not this installer's namespace alone: entries
+        # it does not own, links included, stay external rows there.
+        external_row "$entry"
+      elif [[ -L "$entry" ]]; then
         description=$(read_description "$entry/SKILL.md") || description=
         row_skill+=("$name")
         row_agent+=("${scan_agents[$i]}")
@@ -443,8 +508,7 @@ list_inventory() {
     done
   done
   if [[ "$include_shared" == 1 && -d "$shared_root" ]]; then
-    canonical=$shared_root
-    if resolve_path "$shared_root" true 2>/dev/null; then canonical=$resolved; fi
+    canonical=$shared_canonical
     found=0
     for seen_root in "${scan_roots[@]}"; do
       if [[ "$canonical" == "$seen_root" ]]; then
@@ -455,6 +519,11 @@ list_inventory() {
     if [[ "$found" == 0 ]]; then
       for entry in "$shared_root"/*; do
         [[ -e "$entry" || -L "$entry" ]] || continue
+        # Links into this release belong to the skills table, never to the
+        # external section; this installer owns them wherever they sit.
+        if owned_link "$entry"; then
+          continue
+        fi
         external_row "$entry"
       done
     fi

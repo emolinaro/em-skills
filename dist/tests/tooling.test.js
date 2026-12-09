@@ -1133,7 +1133,7 @@ intents:
     let result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
     expectContains(
       result.output,
-      `Summary: ${rows} shipped, 0 installed, 0 missing, 0 stale; 5 external entries.`,
+      `Summary: 0 shipped, 0 installed, 0 missing, 0 stale; 5 external entries.`,
       "fresh listing summary is wrong"
     );
     run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
@@ -1394,6 +1394,90 @@ Body.
       "the listing reported one external path more than once"
     );
     fs2.rmSync(sharedConfig, { recursive: true, force: true });
+  });
+  await t.test("inventory root selection", () => {
+    const fast = fastPath();
+    const standaloneHome = path2.join(scratch, "standalone-layout");
+    linkShippedSkills(standaloneHome);
+    run(INSTALL, [], { home: standaloneHome, path: fast });
+    let result = run(INSTALL, ["list"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length * AGENTS.length} installed, 0 missing, 0 stale; ${MECHANISMS.length} external entries.`,
+      "standalone layout summary is wrong"
+    );
+    const standalone = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(standalone.skills.length, SKILLS.length * AGENTS.length, "standalone layout row count is wrong");
+    for (const row of standalone.skills) {
+      assert.equal(row.status, "installed", `standalone ${row.agents[0]}/${row.name} is not installed`);
+      assert.equal(row.target, path2.join(standaloneHome, ROOT_PATHS[row.agents[0]], row.name));
+    }
+    assert.deepEqual(standalone.summary, {
+      shipped: 0,
+      installed: SKILLS.length * AGENTS.length,
+      missing: 0,
+      stale: 0
+    });
+    assert.deepEqual(
+      standalone.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "standalone layout external section is wrong"
+    );
+    run(INSTALL, ["list", "--strict"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 });
+    const sharedHome = path2.join(scratch, "shared-layout");
+    linkShippedSkills(sharedHome);
+    fs2.mkdirSync(path2.join(sharedHome, ".claude/skills"), { recursive: true });
+    for (const skill of SKILLS) {
+      fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(sharedHome, ".agents/skills", skill));
+      fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(sharedHome, ".claude/skills", skill));
+    }
+    result = run(INSTALL, ["list"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length * AGENTS.length} installed, 0 missing, 0 stale; ${MECHANISMS.length} external entries.`,
+      "shared layout summary is wrong"
+    );
+    const shared = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(shared.skills.length, SKILLS.length * AGENTS.length, "shared layout row count is wrong");
+    for (const row of shared.skills) {
+      assert.equal(row.status, "installed", `shared ${row.agents[0]}/${row.name} is not installed`);
+      const served = row.agents[0] === "claude-code" ? ".claude/skills" : ".agents/skills";
+      assert.equal(row.target, path2.join(sharedHome, served, row.name));
+    }
+    assert.deepEqual(shared.summary, {
+      shipped: 0,
+      installed: SKILLS.length * AGENTS.length,
+      missing: 0,
+      stale: 0
+    });
+    for (const tool of shared.external_tools) {
+      assert.ok(!SKILLS.includes(tool.name), `release link ${tool.name} appeared in the external-tools section`);
+    }
+    assert.deepEqual(
+      shared.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "shared layout external section is wrong"
+    );
+    run(INSTALL, ["list", "--strict"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    const absentHome = path2.join(scratch, "absent-roots");
+    fs2.mkdirSync(absentHome);
+    result = run(INSTALL, ["list"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      "Summary: 0 shipped, 0 installed, 0 missing, 0 stale; 0 external entries.",
+      "absent listing summary is wrong"
+    );
+    const absent = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(absent.skills.length, 0, "absent HOME produced skill rows");
+    assert.deepEqual(absent.summary, { shipped: 0, installed: 0, missing: 0, stale: 0 });
+    assert.equal(absent.external_tools.length, 0, "absent HOME produced external entries");
+    run(INSTALL, ["list", "--strict"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
   });
   await t.test("discovery report", () => {
     const matrixHome = path2.join(scratch, "matrix");

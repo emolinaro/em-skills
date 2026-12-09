@@ -1144,12 +1144,13 @@ test("end-to-end tooling", async (t) => {
     const fast = fastPath();
     const rows = SKILLS.length * AGENTS.length;
 
-    // Nothing installed in the four roots yet: every row is shipped, the shared
-    // root still contributes its five external mechanism shims.
+    // No root exists on disk yet: absent roots are never invented, so there are
+    // no skill rows at all, and the shared root still contributes its five
+    // external mechanism shims.
     let result = run(INSTALL, ["list"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
     expectContains(
       result.output,
-      `Summary: ${rows} shipped, 0 installed, 0 missing, 0 stale; 5 external entries.`,
+      `Summary: 0 shipped, 0 installed, 0 missing, 0 stale; 5 external entries.`,
       "fresh listing summary is wrong",
     );
     run(INSTALL, ["list", "--strict"], { home: inventoryHome, path: fast, readOnly: true, exitCode: 0 });
@@ -1429,6 +1430,102 @@ test("end-to-end tooling", async (t) => {
       "the listing reported one external path more than once",
     );
     fs.rmSync(sharedConfig, { recursive: true, force: true });
+  });
+
+  await t.test("inventory root selection", () => {
+    const fast = fastPath();
+
+    // Standalone layout: the release is linked into each per-agent native
+    // root, and every row is installed against that native root.
+    const standaloneHome = path.join(scratch, "standalone-layout");
+    linkShippedSkills(standaloneHome);
+    run(INSTALL, [], { home: standaloneHome, path: fast });
+    let result = run(INSTALL, ["list"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length * AGENTS.length} installed, 0 missing, 0 stale; ${MECHANISMS.length} external entries.`,
+      "standalone layout summary is wrong",
+    );
+    const standalone = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 }).output,
+    ) as InventoryDocument;
+    assert.equal(standalone.skills.length, SKILLS.length * AGENTS.length, "standalone layout row count is wrong");
+    for (const row of standalone.skills) {
+      assert.equal(row.status, "installed", `standalone ${row.agents[0]}/${row.name} is not installed`);
+      assert.equal(row.target, path.join(standaloneHome, ROOT_PATHS[row.agents[0] as Agent], row.name));
+    }
+    assert.deepEqual(standalone.summary, {
+      shipped: 0,
+      installed: SKILLS.length * AGENTS.length,
+      missing: 0,
+      stale: 0,
+    });
+    assert.deepEqual(
+      standalone.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "standalone layout external section is wrong",
+    );
+    run(INSTALL, ["list", "--strict"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 });
+
+    // Shared-root layout plus the Claude native mirror: the release is linked
+    // into ~/.agents/skills and ~/.claude/skills only, so pi, OpenCode, and
+    // Codex are reported against the shared root and Claude Code against its
+    // native root, with no release link in the external-tools section.
+    const sharedHome = path.join(scratch, "shared-layout");
+    linkShippedSkills(sharedHome);
+    fs.mkdirSync(path.join(sharedHome, ".claude/skills"), { recursive: true });
+    for (const skill of SKILLS) {
+      fs.symlinkSync(path.join(ROOT, "skills", skill), path.join(sharedHome, ".agents/skills", skill));
+      fs.symlinkSync(path.join(ROOT, "skills", skill), path.join(sharedHome, ".claude/skills", skill));
+    }
+    result = run(INSTALL, ["list"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length * AGENTS.length} installed, 0 missing, 0 stale; ${MECHANISMS.length} external entries.`,
+      "shared layout summary is wrong",
+    );
+    const shared = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 }).output,
+    ) as InventoryDocument;
+    assert.equal(shared.skills.length, SKILLS.length * AGENTS.length, "shared layout row count is wrong");
+    for (const row of shared.skills) {
+      assert.equal(row.status, "installed", `shared ${row.agents[0]}/${row.name} is not installed`);
+      const served = row.agents[0] === "claude-code" ? ".claude/skills" : ".agents/skills";
+      assert.equal(row.target, path.join(sharedHome, served, row.name));
+    }
+    assert.deepEqual(shared.summary, {
+      shipped: 0,
+      installed: SKILLS.length * AGENTS.length,
+      missing: 0,
+      stale: 0,
+    });
+    for (const tool of shared.external_tools) {
+      assert.ok(!SKILLS.includes(tool.name), `release link ${tool.name} appeared in the external-tools section`);
+    }
+    assert.deepEqual(
+      shared.external_tools.map((entry) => entry.name).sort(),
+      MECHANISMS.map(([, shim]) => shim).sort(),
+      "shared layout external section is wrong",
+    );
+    run(INSTALL, ["list", "--strict"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+
+    // Absence: a HOME with no roots at all yields no skill rows rather than
+    // a wall of shipped rows.
+    const absentHome = path.join(scratch, "absent-roots");
+    fs.mkdirSync(absentHome);
+    result = run(INSTALL, ["list"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      "Summary: 0 shipped, 0 installed, 0 missing, 0 stale; 0 external entries.",
+      "absent listing summary is wrong",
+    );
+    const absent = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 }).output,
+    ) as InventoryDocument;
+    assert.equal(absent.skills.length, 0, "absent HOME produced skill rows");
+    assert.deepEqual(absent.summary, { shipped: 0, installed: 0, missing: 0, stale: 0 });
+    assert.equal(absent.external_tools.length, 0, "absent HOME produced external entries");
+    run(INSTALL, ["list", "--strict"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
   });
 
   await t.test("discovery report", () => {
