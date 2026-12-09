@@ -34,9 +34,9 @@ Environment overrides must be absolute paths (a leading `~/` is expanded); no co
 
 ## Listing the inventory
 
-`list` (alias `--list`) prints a read-only catalogue. It defaults to all four agents. Use `--agent` to narrow either human view or the JSON document. Listing works offline.
+`list` (alias `--list`) prints a read-only catalogue: it never writes, installs, uninstalls, repairs, or makes network calls. It defaults to all four agents. Use `--agent` to narrow either human view or the JSON document.
 
-The catalogue has one row per skill. The `AGENTS` column lists every selected agent served by a root containing or expected to contain that skill, in the order pi, opencode, codex, claude-code. Descriptions wrap at word boundaries under `DESCRIPTION` on a 120-column page. A word wider than the column prints in full. For a skill with different descriptions across roots, the catalogue prefers the release description when available.
+The catalogue has one row per skill. The `AGENTS` column lists every selected agent served by a root containing or expected to contain that skill, in the order pi, opencode, codex, claude-code. Descriptions wrap at word boundaries under `DESCRIPTION` on a 120-column page. A word wider than the column prints in full. For a skill with different descriptions across roots, the catalogue prefers a non-stale row's description over a stale one.
 
 Skills installed for every serving agent appear first, with just the name, agents, and description. Other skills appear under `shipped`, `missing`, or `stale`, sorted by name within each group. When agents differ, each non-installed agent carries its own status in parentheses. A skill with several such statuses appears under `stale` if present, then `missing`, then `shipped`. The summary counts the underlying audit rows.
 
