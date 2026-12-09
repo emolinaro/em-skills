@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3
+
+The `skills-inventory` skill now states how to render the same inventory as a Lavish table when the ask is visual or reviewable - the word lavish, a request for a board, a page, or something to annotate - through `lavish-axi`, the mechanism owner for visual review surfaces. The section names the shape - a short header with the counts (skills, agents, installed, stale, external), one row per skill with its own full description, the agents that serve it, and its status, then a second table for the external entries with each resolved path and its source - and names the data source: the same `install/skills list --json` document, so the render is a presentation of that output, not a second implementation. Nothing else changed: no skill, verb, installer, status meaning, or tooling, and no flag, template, browser, or network dependency was added.
+
 ## 0.3.2
 
 The default `list` catalogue (alias `--list`) shows each skill once, lists its serving agents together, and wraps its full description. Use `list --per-agent` for the audit table with one row per skill per agent, including its target and status.

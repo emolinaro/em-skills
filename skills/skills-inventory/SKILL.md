@@ -33,6 +33,17 @@ Each agent is reported against one root: the shared root when it holds links int
 A second section lists the external tools and other real entries that share the scanned roots, each with its resolved path and a provable source such as a directory or a symlink.
 This installer does not own them, does not manage them, and does not claim to; links into this release never appear there, because they are skills-table rows when their root serves and are otherwise omitted.
 
+## Render a Lavish board
+
+When the ask includes a visual or reviewable format - the word lavish, a request for a board, a page, or something to annotate - produce the inventory as a Lavish table instead of the terminal table, through `lavish-axi`, the mechanism owner for visual review surfaces. The render is read-only and adds no dependency: no flag, no template file, no browser, no network; `lavish-axi` is already an installed mechanism this set composes with, not something this skill installs or wraps.
+The data comes from the same listing verb, `install/skills list --json` run here through `scripts/inventory.sh --json`: the render is a presentation of that output, not a second implementation - no new resolver, no new status logic, and nothing in the verb changes.
+
+Produce this shape:
+
+- a short header with the counts: skills, agents, installed, stale, external;
+- one row per skill with the skill name, its own full description, the agents that serve it, and its status;
+- a second table for the external entries, one row per entry with its resolved path and its source.
+
 ## Reports are facts
 
 The inventory is read-only: it never writes, installs, uninstalls, repairs, or makes network calls.
