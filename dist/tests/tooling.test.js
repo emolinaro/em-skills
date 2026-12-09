@@ -199,6 +199,12 @@ function linkShippedSkills(home) {
     fs2.symlinkSync(fs2.realpathSync(source), path2.join(destination, "SKILL.md"));
   }
 }
+function linkReleaseSkills(home, root, skills = SKILLS) {
+  fs2.mkdirSync(path2.join(home, root), { recursive: true });
+  for (const skill of skills) {
+    fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(home, root, skill));
+  }
+}
 function mechanismPath(label, omit) {
   const bin = path2.join(scratch, label);
   fs2.mkdirSync(bin, { recursive: true });
@@ -1428,11 +1434,8 @@ Body.
     run(INSTALL, ["list", "--strict"], { home: standaloneHome, path: fast, readOnly: true, exitCode: 0 });
     const sharedHome = path2.join(scratch, "shared-layout");
     linkShippedSkills(sharedHome);
-    fs2.mkdirSync(path2.join(sharedHome, ".claude/skills"), { recursive: true });
-    for (const skill of SKILLS) {
-      fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(sharedHome, ".agents/skills", skill));
-      fs2.symlinkSync(path2.join(ROOT, "skills", skill), path2.join(sharedHome, ".claude/skills", skill));
-    }
+    linkReleaseSkills(sharedHome, ".agents/skills");
+    linkReleaseSkills(sharedHome, ".claude/skills");
     result = run(INSTALL, ["list"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
     expectContains(
       result.output,
@@ -1463,6 +1466,60 @@ Body.
       "shared layout external section is wrong"
     );
     run(INSTALL, ["list", "--strict"], { home: sharedHome, path: fast, readOnly: true, exitCode: 0 });
+    const claudeHome = path2.join(scratch, "claude-only-layout");
+    linkReleaseSkills(claudeHome, ".claude/skills");
+    result = run(INSTALL, ["list"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length} installed, 0 missing, 0 stale; 0 external entries.`,
+      "claude-only layout summary is wrong"
+    );
+    const claudeOnly = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(claudeOnly.skills.length, SKILLS.length, "claude-only layout row count is wrong");
+    for (const row of claudeOnly.skills) {
+      assert.deepEqual(row.agents, ["claude-code"], `claude-only ${row.name} is labelled with another agent`);
+      assert.equal(row.target, path2.join(claudeHome, ".claude/skills", row.name));
+      assert.equal(row.status, "installed", `claude-only ${row.name} is not installed`);
+    }
+    assert.deepEqual(claudeOnly.summary, { shipped: 0, installed: SKILLS.length, missing: 0, stale: 0 });
+    run(INSTALL, ["list", "--strict"], { home: claudeHome, path: fast, readOnly: true, exitCode: 0 });
+    const mixedHome = path2.join(scratch, "mixed-layout");
+    linkShippedSkills(mixedHome);
+    linkReleaseSkills(mixedHome, ".agents/skills");
+    linkReleaseSkills(mixedHome, ".pi/agent/skills", [SKILLS[0]]);
+    fs2.mkdirSync(path2.join(mixedHome, ".pi/agent/skills/personal-pi-skill"));
+    result = run(INSTALL, ["list"], { home: mixedHome, path: fast, readOnly: true, exitCode: 0 });
+    expectContains(
+      result.output,
+      `Summary: 0 shipped, ${SKILLS.length * 3} installed, 0 missing, 0 stale; ${MECHANISMS.length + 1} external entries.`,
+      "mixed layout summary is wrong"
+    );
+    const mixed = JSON.parse(
+      run(INSTALL, ["list", "--json"], { home: mixedHome, path: fast, readOnly: true, exitCode: 0 }).output
+    );
+    assert.equal(mixed.skills.length, SKILLS.length * 3, "mixed layout row count is wrong");
+    assert.deepEqual(
+      [...new Set(mixed.skills.map((row) => row.agents[0]))].sort(),
+      ["codex", "opencode", "pi"],
+      "mixed layout agent labels are wrong"
+    );
+    for (const row of mixed.skills) {
+      const agent = row.agents[0];
+      assert.ok(agent !== "claude-code", `mixed ${row.name} invented a Claude Code row`);
+      assert.equal(row.status, "installed", `mixed ${agent}/${row.name} is not installed`);
+      assert.equal(row.target, path2.join(mixedHome, ".agents/skills", row.name));
+    }
+    assert.deepEqual(mixed.summary, { shipped: 0, installed: SKILLS.length * 3, missing: 0, stale: 0 });
+    const personal = mixed.external_tools.find((entry) => entry.name === "personal-pi-skill");
+    assert.ok(personal, "mixed layout hid the unowned entry in the native root");
+    assert.equal(personal?.path, path2.join(mixedHome, ".pi/agent/skills/personal-pi-skill"));
+    assert.ok(
+      !mixed.external_tools.some((entry) => entry.name === SKILLS[0]),
+      "mixed layout listed a duplicate release link as external"
+    );
+    run(INSTALL, ["list", "--strict"], { home: mixedHome, path: fast, readOnly: true, exitCode: 0 });
     const absentHome = path2.join(scratch, "absent-roots");
     fs2.mkdirSync(absentHome);
     result = run(INSTALL, ["list"], { home: absentHome, path: fast, readOnly: true, exitCode: 0 });
