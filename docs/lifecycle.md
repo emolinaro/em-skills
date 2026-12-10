@@ -72,7 +72,7 @@ What comes next: [`write-plan`](../skills/write-plan/) turns the spec into an or
 ## 5. Turning the requirement into an ordered plan
 
 You are here when the spec is decided and the work needs an ordered, verifiable path to finished work.
-[`write-plan`](../skills/write-plan/) owns the implementation-plan intent: vertical tracer-bullet slices with blocking edges, never re-deciding the spec and never embedding code the interfaces do not fix.
+[`write-plan`](../skills/write-plan/) owns the implementation-plan intent: vertical tracer-bullet slices with blocking edges, never re-deciding the spec and recording decisions as names, signatures, formats, and values rather than bodies of code.
 What comes back: a destination line, global constraints, ordered slices, the interfaces each slice produces for its successors, and the exact per-slice validation that can fail.
 What comes next: [`execute-task-graph`](../skills/execute-task-graph/) drives the graph; slices with no edges between them may go to [`parallel-work`](../skills/parallel-work/).
 
