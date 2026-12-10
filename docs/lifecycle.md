@@ -262,13 +262,13 @@ Some points of work have no owner, and forcing a skill onto them is ceremony:
 
 ## When two skills look alike
 
-The pairs below are the ones a reader cannot separate from the catalog alone; in each, the first sentence says which one wins.
+The pairs below are the ones a reader cannot separate from the catalog alone; in each, the opening sentence names the deciding question and the sentence after it names the winner.
 
 **[`product-intake`](../skills/product-intake/) or [`design-intake`](../skills/design-intake/)?** The question decides the door. If the ask questions whether the idea deserves to exist - demand evidence, who the user is, the narrowest wedge - `product-intake` wins; when a request already assumes the product is worth building, `product-intake` is the wrong door and `design-intake` owns the requirement ambiguity. Each names the other as its boundary.
 
 **[`design-intake`](../skills/design-intake/) or [`write-spec`](../skills/write-spec/)?** Whether the requirement is decided. A request that is still vague goes to `design-intake`, which resolves the ambiguity before anything is written; `write-spec` wins only when the decisions already exist - it records what was decided and treats an undecided input as a defect to send back.
 
-**[`write-spec`](../skills/write-spec/) or [`write-plan`](../skills/write-plan/)?** Recording versus ordering. The decided requirement goes to `write-spec`, whose near misses exclude planning; `write-plan` wins once the spec exists - it orders slices with blocking edges and never re-decides the requirement.
+**[`write-spec`](../skills/write-spec/) or [`write-plan`](../skills/write-plan/)?** Recording versus ordering. The decided requirement goes to `write-spec`, which records decisions that exist and whose near misses are design-intake, ship, and delivery-gate; `write-plan` excludes the recording ask by name and wins once the spec exists, ordering slices with blocking edges and never re-deciding the requirement.
 
 **[`wayfinder`](../skills/wayfinder/) or [`write-plan`](../skills/write-plan/)?** Size and route. Work larger than one session whose route is not yet known goes to `wayfinder`, whose map resolves one decision ticket per session; a decided spec with a known route goes to `write-plan`. `wayfinder` hands off to `write-plan` at its exit condition, and each names the other as its near miss.
 
