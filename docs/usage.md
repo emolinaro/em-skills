@@ -2,6 +2,7 @@
 
 Five worked scenarios showing which owner fires, why that one rather than its nearest neighbour, and what comes back.
 Each scenario names the intent's owner in `registry.yaml`; the README carries the [install path](../README.md#install) and the [design rules](../README.md#design-rules).
+The stage-by-stage map of which skill owns each point of a piece of work lives in [lifecycle.md](lifecycle.md).
 
 ## 1. Implement a change test-first
 
