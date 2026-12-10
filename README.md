@@ -69,6 +69,7 @@ Pi, OpenCode, and Codex use the shared `~/.agents/skills` root when it holds lin
 - "Users see duplicate charges. Reproduce and diagnose the root cause before fixing it" fires `diagnose-bug`; the completion claim that follows belongs to `verify-completion`.
 
 Five worked scenarios, including `document-generate` with `documentation-audit` and `write-spec` into the delivery gate: [docs/usage.md](docs/usage.md).
+The stage-by-stage map of which skill owns each point of a piece of work, with the look-alike pairs separated: [docs/lifecycle.md](docs/lifecycle.md).
 
 ## Portability and developer validation
 
