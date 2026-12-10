@@ -1,9 +1,5 @@
 # Changelog
 
-## Unreleased
-
-Documentation release adding `docs/lifecycle.md`, a stage-by-stage map for a newcomer at any point of a piece of work - which skill owns that point, what invoking it returns, and what normally comes next, from an idea that is not yet decided through delivery. The page opens with a "which one do I want" decision table, walks the stages in the order work happens naming each owning skill with its condition, return, and successor, separates the look-alike skill pairs with which one wins and why, names the stages where no skill applies so none is forced onto work that does not need one, and states the composition rules the catalog hides: a skill never answers a finding raised by its own work, review is read-only unless fixes are explicitly asked for, and delivery through the gate needs an explicit human approval. The README's "Using the skills" section and `docs/usage.md` each gained one line pointing at the page. Nothing about any skill, the installer, the registry, or the tooling changed; the release number carries the new documentation surface only.
-
 ## 0.3.3
 
 Documentation release: the `skills-inventory` skill gains one section on rendering the same inventory as a Lavish table when the ask is visual or reviewable - the word lavish, a request for a board, a page, or something to annotate - through `lavish-axi`, the mechanism owner for visual review surfaces. The render is a presentation of the default catalogue from the skill's `scripts/inventory.sh` (equivalently, `install/skills list` without `--per-agent` or `--json`), not a second implementation; the shape and the `lavish-axi` preflight are documented in that skill section. Nothing else changed: no other skill, verb, installer, status meaning, or tooling, and the repository gained no flag, template, browser, or network dependency.
